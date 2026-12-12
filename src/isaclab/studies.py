@@ -519,7 +519,7 @@ def run_sensitivity(root: Path, study_id: str, cfg: Mapping[str, Any],
     def run_point(tag: str, c2: Mapping[str, Any], seeds2, extra: dict[str, Any],
                   budget: float = 0.05):
         dens2 = assets.densities
-        if "radio__snr_db" in extra:
+        if "x_snr_db" in extra or "radio__snr_db" in extra:
             # densities depend on SNR; refit on training worlds at this SNR
             c3 = json.loads(json.dumps(c2))
             pos, neg = [], []
@@ -612,19 +612,24 @@ def _stress_world(w, scenario: str, seed: int, cfg: Mapping[str, Any]):
             p["available_ns"] += 500 * NS_PER_MS
     elif scenario == "shuffled_cues":
         rng = np.random.default_rng(seed)
-        avail = [p["available_ns"] for p in w.packets]
-        rng.shuffle(avail)
-        for p, a in zip(w.packets, avail):
-            p["available_ns"] = int(a)
+        ready = [p["feature_ready_ns"] for p in w.packets]
+        rng.shuffle(ready)
+        for p, r in zip(w.packets, ready):
+            p["available_ns"] = int(max(p["observed_ns"], r))
+            p["feature_ready_ns"] = p["available_ns"]
+        w.packets.sort(key=lambda x: (x["observed_ns"], x["available_ns"]))
     elif scenario == "misassociation":
-        for p in w.packets:
-            p["device_key"] = "dev-other"
+        donor = generate_world(seed + 100000, cfg, "useful")
+        w.packets = [dict(p, device_key="dev-robot-0") for p in donor.packets]
+        w.packets.sort(key=lambda x: (x["observed_ns"], x["available_ns"]))
     elif scenario == "silent_motion":
         w.packets = []
         w.cue_mode = "none"
     elif scenario == "clock_drift":
         for p in w.packets:
-            p["available_ns"] = int(p["available_ns"] * 1.0001) + 5 * NS_PER_MS
+            p["available_ns"] = int(max(p["observed_ns"],
+                                        p["available_ns"] * 1.0001 + 5 * NS_PER_MS))
+            p["feature_ready_ns"] = p["available_ns"]
     elif scenario == "burst_loss":
         import zlib
         keep = [p for p in w.packets
@@ -635,7 +640,9 @@ def _stress_world(w, scenario: str, seed: int, cfg: Mapping[str, Any]):
         extra = []
         for _ in range(200):
             t = int(rng.integers(0, w.duration_ns))
-            extra.append({"observed_ns": t, "available_ns": t + 10_000_000,
+            extra.append({"issue_ns": t, "observed_ns": t,
+                          "available_ns": t + 10_000_000,
+                          "feature_ready_ns": t + 10_000_000,
                           "direction": "ul", "length_bytes": int(rng.integers(40, 1200)),
                           "protocol": "udp", "capture_point": "application_proxy",
                           "device_key": "dev-new", "payload_stripped": True})
@@ -646,6 +653,17 @@ def _stress_world(w, scenario: str, seed: int, cfg: Mapping[str, Any]):
         for c in extra:
             c["command_type"] = "false_cmd"
         w.commands.extend(extra)
+        for c in extra:
+            t = int(c["issue_ns"])
+            for j in range(4):
+                obs = min(w.duration_ns - 1, t + j * 2_000_000)
+                w.packets.append({"issue_ns": obs, "observed_ns": obs,
+                                  "available_ns": min(w.duration_ns, obs + 10_000_000),
+                                  "feature_ready_ns": min(w.duration_ns, obs + 10_000_000),
+                                  "direction": "ul", "length_bytes": 300,
+                                  "protocol": "udp", "capture_point": "application_proxy",
+                                  "device_key": "dev-robot-0", "payload_stripped": True})
+        w.packets.sort(key=lambda x: (x["observed_ns"], x["available_ns"]))
     return w
 
 

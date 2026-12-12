@@ -322,6 +322,29 @@ def _posterior(forecast: float, statistic: float) -> float:
     return _sigmoid(np.log(p / (1.0 - p)) + float(np.clip(statistic, -8.0, 8.0)))
 
 
+class PriorOnlyFusedPolicy(CommPriorFusedPolicy):
+    """Arm C: radio-only scheduling, communication-informed detector prior."""
+
+    name = "fused_prior_nocomms"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.comms_enabled = False
+
+
+class FixedPriorPolicy(FixedBurstPolicy):
+    """Fixed acquisition trace with a communication-informed detector prior."""
+
+    name = "fixed_burst_prior"
+
+    def decide(self, t_ns, slot, ctx):
+        p = float(np.clip(ctx.get("forecast", 0.0), 1e-4, 1.0 - 1e-4))
+        age = float(ctx.get("age_s", 1e9))
+        self.det.prior_logodds = (np.log(p / (1.0 - p))
+                                  if age * 1e9 <= self.ttl_ns else 0.0)
+        return super().decide(t_ns, slot, ctx)
+
+
 class BayesAdaptivePolicy(BasePolicy):
     """Candidate Bayesian adaptive scheduler (development diagnostic)."""
 
@@ -488,6 +511,8 @@ POLICIES = {
     "oracle": OraclePolicy,
     "oracle_v2": OracleV2Policy,
     "fused_prior": CommPriorFusedPolicy,
+    "fused_prior_nocomms": PriorOnlyFusedPolicy,
+    "fixed_burst_prior": FixedPriorPolicy,
     "bayes_adaptive": BayesAdaptivePolicy,
     "voi_scheduling": VoISchedulingPolicy,
     "predictive_reservation": PredictiveReservationPolicy,

@@ -1,0 +1,12 @@
+           scenario  changed_packets  changed_forecast  changed_decisions  changed_outcomes
+         stale_cues            False              True               True             False
+      shuffled_cues            False              True               True             False
+     misassociation             True              True               True             False
+      silent_motion             True              True               True             False
+     false_commands             True              True              False              True
+        clock_drift            False              True              False              True
+         burst_loss             True              True               True             False
+         new_device             True              True               True             False
+network_delay_200ms            False              True               True             False
+          load_0.95            False              True               True              True
+          snr_-10db            False             False              False              True
