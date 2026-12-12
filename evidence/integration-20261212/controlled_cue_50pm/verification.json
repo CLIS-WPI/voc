@@ -1,0 +1,187 @@
+{
+  "checks": {
+    "alarm_replay_mismatches": 0,
+    "counter_ledger_invariant_failures": 0,
+    "paired_contrasts": [
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -21.83908045977011,
+          -5.35714285714286
+        ],
+        "ci_stored": [
+          -21.764705882352942,
+          -5.232558139534882
+        ],
+        "contrast": "B-A",
+        "point_recomputed": -13.529411764705879,
+        "point_stored": -13.529411764705879
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -24.09638554216866,
+          -6.665662650602423
+        ],
+        "ci_stored": [
+          -23.952095808383234,
+          -6.62650602409639
+        ],
+        "contrast": "D-C",
+        "point_recomputed": -15.294117647058824,
+        "point_stored": -15.294117647058824
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -3.5087719298245617,
+          3.615005476451263
+        ],
+        "ci_stored": [
+          -3.6144578313253017,
+          3.5714285714285703
+        ],
+        "contrast": "C-A",
+        "point_recomputed": 0.0,
+        "point_stored": 0.0
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -8.536585365853666,
+          5.325443786982243
+        ],
+        "ci_stored": [
+          -8.571428571428575,
+          5.00069832402234
+        ],
+        "contrast": "D-B",
+        "point_recomputed": -1.764705882352946,
+        "point_stored": -1.764705882352946
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -25.0,
+          -8.139534883720934
+        ],
+        "ci_stored": [
+          -24.84848484848485,
+          -8.139171511627906
+        ],
+        "contrast": "D-S",
+        "point_recomputed": -16.470588235294127,
+        "point_stored": -16.470588235294127
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -24.310210090142487,
+          -6.3218390804597675
+        ],
+        "ci_stored": [
+          -24.55089820359282,
+          -6.249117231638431
+        ],
+        "contrast": "D-A",
+        "point_recomputed": -15.294117647058824,
+        "point_stored": -15.294117647058824
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -17.96440826212744,
+          -1.754385964912275
+        ],
+        "ci_stored": [
+          -18.07228915662651,
+          -1.8984356341055681
+        ],
+        "contrast": "B4-A4",
+        "point_recomputed": -9.999999999999998,
+        "point_stored": -9.999999999999998
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -15.255234297108677,
+          1.7142857142857129
+        ],
+        "ci_stored": [
+          -15.476190476190476,
+          1.2196992368696675
+        ],
+        "contrast": "D4-C4",
+        "point_recomputed": -7.058823529411773,
+        "point_stored": -7.058823529411773
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -9.714285714285719,
+          2.537798874824104
+        ],
+        "ci_stored": [
+          -9.816216887123655,
+          2.484472049689435
+        ],
+        "contrast": "C4-A4",
+        "point_recomputed": -3.529411764705881,
+        "point_stored": -3.529411764705881
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          23.749470338983055,
+          39.884393063583815
+        ],
+        "ci_stored": [
+          23.49397590361445,
+          39.99999999999999
+        ],
+        "contrast": "B-P0",
+        "point_recomputed": 31.76470588235295,
+        "point_stored": 31.76470588235295
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          21.621204537871204,
+          38.59649122807017
+        ],
+        "ci_stored": [
+          21.51162790697675,
+          38.372093023255815
+        ],
+        "contrast": "D-P0",
+        "point_recomputed": 30.000000000000004,
+        "point_stored": 30.000000000000004
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          36.57142857142858,
+          53.97753416062465
+        ],
+        "ci_stored": [
+          36.36363636363637,
+          53.89221556886227
+        ],
+        "contrast": "C-P0",
+        "point_recomputed": 45.294117647058826,
+        "point_stored": 45.294117647058826
+      }
+    ],
+    "paired_contrasts_not_reproduced": 0,
+    "per_world_csv_inconsistent": 0,
+    "results_snippet_checked": false,
+    "score_mismatches": 0,
+    "summary_rows_inconsistent": 0,
+    "worlds": 200,
+    "worlds_over_cap": 0
+  },
+  "ok": true,
+  "problem_count": 0,
+  "problems": [],
+  "tag": "controlled_cue_50pm"
+}

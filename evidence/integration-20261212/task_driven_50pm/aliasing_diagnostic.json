@@ -1,0 +1,107 @@
+[
+  {
+    "arm": "A",
+    "events": 113,
+    "median_period_ms": 250.0,
+    "onset_phase_resultant": 0.073074585624289,
+    "phase_histogram_5bins": [
+      20,
+      24,
+      23,
+      27,
+      19
+    ],
+    "rayleigh_p_approx": 0.5469443916942922,
+    "resultant_if_uniform": 0.09407208683835973
+  },
+  {
+    "arm": "P0",
+    "events": 113,
+    "median_period_ms": 72.0,
+    "onset_phase_resultant": 0.07541100369120415,
+    "phase_histogram_5bins": [
+      19,
+      19,
+      27,
+      23,
+      25
+    ],
+    "rayleigh_p_approx": 0.5259176691721414,
+    "resultant_if_uniform": 0.09407208683835973
+  },
+  {
+    "arm": "P60",
+    "events": 113,
+    "median_period_ms": 130.0,
+    "onset_phase_resultant": 0.03294079266774062,
+    "phase_histogram_5bins": [
+      27,
+      19,
+      25,
+      28,
+      14
+    ],
+    "rayleigh_p_approx": 0.88460343730528,
+    "resultant_if_uniform": 0.09407208683835973
+  },
+  {
+    "arm": "P100",
+    "events": 113,
+    "median_period_ms": 170.0,
+    "onset_phase_resultant": 0.052639886519791464,
+    "phase_histogram_5bins": [
+      24,
+      20,
+      28,
+      17,
+      24
+    ],
+    "rayleigh_p_approx": 0.7311634731392316,
+    "resultant_if_uniform": 0.09407208683835973
+  },
+  {
+    "arm": "P140",
+    "events": 113,
+    "median_period_ms": 210.0,
+    "onset_phase_resultant": 0.0628658838219137,
+    "phase_histogram_5bins": [
+      23,
+      21,
+      22,
+      26,
+      21
+    ],
+    "rayleigh_p_approx": 0.6398065036400102,
+    "resultant_if_uniform": 0.09407208683835973
+  },
+  {
+    "arm": "P250",
+    "events": 113,
+    "median_period_ms": 320.0,
+    "onset_phase_resultant": 0.07468716088813245,
+    "phase_histogram_5bins": [
+      18,
+      21,
+      24,
+      24,
+      26
+    ],
+    "rayleigh_p_approx": 0.532414245238473,
+    "resultant_if_uniform": 0.09407208683835973
+  },
+  {
+    "arm": "P360",
+    "events": 113,
+    "median_period_ms": 430.0,
+    "onset_phase_resultant": 0.08643050146059991,
+    "phase_histogram_5bins": [
+      31,
+      19,
+      27,
+      19,
+      17
+    ],
+    "rayleigh_p_approx": 0.4299285835530081,
+    "resultant_if_uniform": 0.09407208683835973
+  }
+]

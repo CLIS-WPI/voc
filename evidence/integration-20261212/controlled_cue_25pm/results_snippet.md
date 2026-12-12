@@ -1,0 +1,16 @@
+Development evidence, controlled_cue_25pm; 200 evaluation worlds.
+- A: 32/170 timely, 60 false alarms in 124.4 idle min, used-slot fraction 0.64%.
+- B: 49/170 timely, 76 false alarms in 124.4 idle min, used-slot fraction 0.64%.
+- C: 30/170 timely, 70 false alarms in 124.4 idle min, used-slot fraction 0.64%.
+- D: 41/170 timely, 83 false alarms in 124.4 idle min, used-slot fraction 0.64%.
+- S: 31/170 timely, 83 false alarms in 124.4 idle min, used-slot fraction 0.64%.
+- B-A: -10.0 pp deadline failure (95% world bootstrap -18.1 to -1.9).
+- D-C: -6.5 pp deadline failure (95% world bootstrap -14.6 to +1.8).
+- C-A: +1.2 pp deadline failure (95% world bootstrap -5.7 to +8.3).
+- D-B: +4.7 pp deadline failure (95% world bootstrap -2.4 to +11.9).
+- D-S: -5.9 pp deadline failure (95% world bootstrap -13.8 to +1.9).
+- D-A: -5.3 pp deadline failure (95% world bootstrap -13.6 to +2.9).
+- B-P0: +28.2 pp deadline failure (95% world bootstrap +17.8 to +38.6).
+- D-P0: +32.9 pp deadline failure (95% world bootstrap +22.9 to +42.9).
+- C-P0: +39.4 pp deadline failure (95% world bootstrap +29.9 to +48.9).
+- (D-C)-(B-A): +3.5 pp (95% -6.0 to +13.4).

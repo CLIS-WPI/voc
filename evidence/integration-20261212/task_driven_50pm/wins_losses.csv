@@ -1,0 +1,10 @@
+pair,both_timely,only_B_timely,only_A_timely,neither_timely,events,only_D_timely,only_C_timely,only_S_timely,only_P0_timely
+B|A,50,19,30,71,170,,,,
+D|C,53,,,73,170,17,27,,
+C|A,75,,5,85,170,,5,,
+D|B,61,8,,92,170,9,,,
+D|S,53,,,73,170,17,,27,
+D|A,50,,30,70,170,20,,,
+B|P0,61,8,,6,170,,,,95
+D|P0,60,,,4,170,10,,,96
+C|P0,71,,,5,170,,9,,85

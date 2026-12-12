@@ -1,0 +1,95 @@
+{
+  "aerial_isac.pipeline": "import_ok",
+  "aerial_isac.sensing": "import_ok",
+  "blocked_branches": {
+    "aerial_reference_replay": {
+      "exact_command": "make fetch SOURCE=nvidia RUNS=002,008 TRACE_BYTES=17179869184  # full traces, then a labelled replay",
+      "reason": "The two fetched NVIDIA traces carry no motion-onset labels: 002 has camera target tracks only and 008 has none, and only 32 MiB prefixes were fetched (full traces are ~16 GB each). A detector replay without onset labels cannot score timeliness or false alarms, so it is not run.",
+      "status": "BLOCKED"
+    },
+    "neuralmti": {
+      "exact_command": "python -c 'import neuralmti'",
+      "reason": "NeuralMTI package and model weights are not in any image or vendor tree.",
+      "status": "BLOCKED"
+    }
+  },
+  "decision": "READY_FOR_REVIEW",
+  "delays": {
+    "abs_error_ns": [
+      3.0942869777561555e-07,
+      1.064016643681498e-07
+    ],
+    "expected_ns": [
+      13.342563807926082,
+      14.917439834325585
+    ],
+    "measured_ns": [
+      13.342563498497384,
+      14.91743972792392
+    ],
+    "n_paths": 2,
+    "status": "PASS"
+  },
+  "doppler": {
+    "convention": "positive Doppler when the path shortens; GLRT model y_n = c + a exp(+j 2 pi f t)",
+    "finite_difference_hz": [
+      -0.0,
+      10.432543717797671
+    ],
+    "los_doppler_hz": 0.0,
+    "relative_error_reflected": 0.0009263869449153754,
+    "sign_agrees": true,
+    "solver_hz": [
+      0.0,
+      10.442208290100098
+    ],
+    "status": "PASS"
+  },
+  "drjit": "1.2.0",
+  "fixture": {
+    "criteria": {
+      "moving_detection_ge": 0.9,
+      "stationary_fa_le": 0.007147206129127994
+    },
+    "draws": 2000,
+    "moving": {
+      "detection_rate": 1.0,
+      "median_nlp": 44.60927766149949,
+      "p01_nlp": 38.29267470609734
+    },
+    "nlp_threshold": 4.0,
+    "reflector_speed_mps": 1.0,
+    "sample_times_ms": [
+      0.0,
+      4.0,
+      10.0,
+      22.0,
+      40.0,
+      66.0
+    ],
+    "samples_per_look": 6,
+    "snr_db_on_reflected_path": 10.0,
+    "stationary": {
+      "bonferroni_ceiling": 0.0033,
+      "false_alarm_rate": 0.0,
+      "median_nlp": 1.1541004349938784,
+      "p99_nlp": 2.9906260142481
+    },
+    "status": "PASS",
+    "subcarriers": 16
+  },
+  "gpu": {
+    "cuda_visible_devices": "0",
+    "device_0": "NVIDIA H100 NVL",
+    "device_count": 1,
+    "torch": "2.9.1+cu128"
+  },
+  "gpu_index": "0",
+  "host": "ecd7de6ff40f",
+  "mitsuba": "3.7.1",
+  "scope": "synthetic known-geometry fixture; not an Aerial or field-trace replay",
+  "sionna": "1.2.1",
+  "source_sha": "689d371336247e1b9d8379c11cdea27884e61795",
+  "tree_hash": "2e16dfdaf3496c4d76b4ec764f4035d61a0ee509a72a3a6a19450ab1719e34f0",
+  "variant": "cuda_ad_mono_polarized"
+}

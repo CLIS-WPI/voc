@@ -1,0 +1,51 @@
+budget_tokens_per_slot,start_tokens,family,requested_samples,allow_fewer,granted_samples,feasible,reason,min_gap_slots,slots,span_ms
+0.05,1.5,uniform,6,False,6,True,ok,26,0 26 53 79 106 132,66.0
+0.05,1.5,uniform,6,True,6,True,ok,26,0 26 53 79 106 132,66.0
+0.05,1.5,uniform,8,False,8,True,ok,18,0 19 38 57 75 94 113 132,66.0
+0.05,1.5,uniform,8,True,8,True,ok,18,0 19 38 57 75 94 113 132,66.0
+0.05,1.5,endpoint,6,False,6,True,ok,20,0 20 40 92 112 132,66.0
+0.05,1.5,endpoint,6,True,6,True,ok,20,0 20 40 92 112 132,66.0
+0.05,1.5,endpoint,8,False,8,True,ok,12,0 20 40 60 72 92 112 132,66.0
+0.05,1.5,endpoint,8,True,8,True,ok,12,0 20 40 60 72 92 112 132,66.0
+0.05,1.0,uniform,6,False,6,True,ok,26,0 26 53 79 106 132,66.0
+0.05,1.0,uniform,6,True,6,True,ok,26,0 26 53 79 106 132,66.0
+0.05,1.0,uniform,8,False,0,False,token_bucket,,,
+0.05,1.0,uniform,8,True,7,True,reduced_count,22,0 22 44 66 88 110 132,66.0
+0.05,1.0,endpoint,6,False,6,True,ok,20,0 20 40 92 112 132,66.0
+0.05,1.0,endpoint,6,True,6,True,ok,20,0 20 40 92 112 132,66.0
+0.05,1.0,endpoint,8,False,0,False,token_bucket,,,
+0.05,1.0,endpoint,8,True,7,True,reduced_count,20,0 20 40 72 92 112 132,66.0
+0.05,0.0,uniform,6,False,0,False,token_bucket,,,
+0.05,0.0,uniform,6,True,0,False,token_bucket,,,
+0.05,0.0,uniform,8,False,0,False,token_bucket,,,
+0.05,0.0,uniform,8,True,0,False,token_bucket,,,
+0.05,0.0,endpoint,6,False,0,False,token_bucket,,,
+0.05,0.0,endpoint,6,True,0,False,token_bucket,,,
+0.05,0.0,endpoint,8,False,0,False,token_bucket,,,
+0.05,0.0,endpoint,8,True,0,False,token_bucket,,,
+0.05,1.5,unconstrained_endpoint_cluster,8,False,0,False,token_bucket,1,0 1 2 3 129 130 131 132,66.0
+0.025,1.5,uniform,6,False,0,False,token_bucket,,,
+0.025,1.5,uniform,6,True,4,True,reduced_count,44,0 44 88 132,66.0
+0.025,1.5,uniform,8,False,0,False,token_bucket,,,
+0.025,1.5,uniform,8,True,4,True,reduced_count,44,0 44 88 132,66.0
+0.025,1.5,endpoint,6,False,0,False,no_feasible_member,,,
+0.025,1.5,endpoint,6,True,4,True,reduced_count,40,0 40 92 132,66.0
+0.025,1.5,endpoint,8,False,0,False,no_feasible_member,,,
+0.025,1.5,endpoint,8,True,4,True,reduced_count,40,0 40 92 132,66.0
+0.025,1.0,uniform,6,False,0,False,token_bucket,,,
+0.025,1.0,uniform,6,True,4,True,reduced_count,44,0 44 88 132,66.0
+0.025,1.0,uniform,8,False,0,False,token_bucket,,,
+0.025,1.0,uniform,8,True,4,True,reduced_count,44,0 44 88 132,66.0
+0.025,1.0,endpoint,6,False,0,False,no_feasible_member,,,
+0.025,1.0,endpoint,6,True,4,True,reduced_count,40,0 40 92 132,66.0
+0.025,1.0,endpoint,8,False,0,False,no_feasible_member,,,
+0.025,1.0,endpoint,8,True,4,True,reduced_count,40,0 40 92 132,66.0
+0.025,0.0,uniform,6,False,0,False,token_bucket,,,
+0.025,0.0,uniform,6,True,0,False,token_bucket,,,
+0.025,0.0,uniform,8,False,0,False,token_bucket,,,
+0.025,0.0,uniform,8,True,0,False,token_bucket,,,
+0.025,0.0,endpoint,6,False,0,False,no_feasible_member,,,
+0.025,0.0,endpoint,6,True,0,False,no_feasible_member,,,
+0.025,0.0,endpoint,8,False,0,False,no_feasible_member,,,
+0.025,0.0,endpoint,8,True,0,False,no_feasible_member,,,
+0.025,1.5,unconstrained_endpoint_cluster,8,False,0,False,token_bucket,1,0 1 2 3 129 130 131 132,66.0

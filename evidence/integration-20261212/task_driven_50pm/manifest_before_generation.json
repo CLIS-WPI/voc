@@ -1,0 +1,141 @@
+{
+  "aperture_slots": 132,
+  "bootstrap_resamples": 10000,
+  "budget_fraction": 0.05,
+  "calibration_rule": "smallest threshold with Garwood 95% upper bound <= 1 per idle minute",
+  "cohorts": {
+    "calibration": [
+      23000,
+      23059
+    ],
+    "evaluation": [
+      24200,
+      24399
+    ],
+    "validation": [
+      23100,
+      23239
+    ]
+  },
+  "config_file": "configs/confirmatory.yaml",
+  "config_fingerprint_after_overrides": "f981855fbb50ea126a70d948a05ea0a8bf26174ea0e191ac388b4a4ecb3f8c99",
+  "config_sha256": "3b4d56a0df65c20deb6f9ba58edc8d0230e51c567fa51ca687896da937270248",
+  "deadline_ms": 200.0,
+  "fa_target_per_idle_min": 1.0,
+  "mode": "TASK_DRIVEN",
+  "model_hash": "835f74d3ca9e4554462ff65550389a98a8e42e761ec4e836e2210e1b0bd91e75",
+  "pilot": false,
+  "raw_dir": "/workspace/artifacts/integration-20261212/task_driven_50pm_2e16dfdaf349",
+  "seed_plan": {
+    "cue_validation": [
+      23100,
+      23239
+    ],
+    "detector_calibration": [
+      23000,
+      23059
+    ],
+    "development_evaluation": [
+      24200,
+      24399
+    ],
+    "excluded": {
+      "detector_audit_calibration": [
+        4200,
+        4239
+      ],
+      "detector_audit_evaluation": [
+        4300,
+        4419
+      ],
+      "historical_pilot": [
+        3000,
+        3009
+      ],
+      "historical_test": [
+        5000,
+        5029
+      ],
+      "historical_train": [
+        1000,
+        1029
+      ],
+      "historical_validation": [
+        2000,
+        2009
+      ],
+      "integration_run1_evaluation_unread": [
+        24000,
+        24199
+      ],
+      "integration_wip_calibration": [
+        21000,
+        21029
+      ],
+      "integration_wip_evaluation": [
+        22000,
+        22139
+      ],
+      "prior_audit": [
+        4000,
+        4119
+      ],
+      "recovery_development": [
+        20000,
+        20149
+      ],
+      "reserved_confirmatory": [
+        10000,
+        11499
+      ],
+      "sensitivity": [
+        7000,
+        7002
+      ],
+      "stress": [
+        9000,
+        9002
+      ]
+    },
+    "forecast_train": [
+      21200,
+      21219
+    ],
+    "forecast_validation": [
+      21220,
+      21229
+    ],
+    "pilot_calibration": [
+      21900,
+      21929
+    ],
+    "pilot_controls": [
+      21960,
+      21969
+    ],
+    "pilot_evaluation": [
+      21940,
+      21959
+    ],
+    "pilot_validation": [
+      21930,
+      21939
+    ],
+    "robustness": [
+      23400,
+      23439
+    ],
+    "smoke": [
+      21980,
+      21982
+    ],
+    "stationary_control": [
+      23300,
+      23339
+    ]
+  },
+  "snr_db": 10.0,
+  "source_sha": "689d371336247e1b9d8379c11cdea27884e61795",
+  "source_tree_hash": "2e16dfdaf3496c4d76b4ec764f4035d61a0ee509a72a3a6a19450ab1719e34f0",
+  "tag": "task_driven_50pm"
+}

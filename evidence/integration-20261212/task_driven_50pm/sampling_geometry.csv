@@ -1,0 +1,3 @@
+geometry,sensing_only_arm,assisted_arm,sensing_only_failure,assisted_failure,sensing_only_used_slot_fraction,assisted_used_slot_fraction
+n=6 uniform,A,B,0.5294117647058824,0.5941176470588235,0.009578,0.0096043125
+n=6 endpoint,C,D,0.5294117647058824,0.5882352941176471,0.009598062499999999,0.0096235625

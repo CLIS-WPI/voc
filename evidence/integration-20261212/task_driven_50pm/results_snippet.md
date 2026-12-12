@@ -1,0 +1,16 @@
+Development evidence, task_driven_50pm; 200 evaluation worlds.
+- A: 80/170 timely, 89 false alarms in 124.4 idle min, used-slot fraction 0.96%.
+- B: 69/170 timely, 89 false alarms in 124.4 idle min, used-slot fraction 0.96%.
+- C: 80/170 timely, 83 false alarms in 124.4 idle min, used-slot fraction 0.96%.
+- D: 70/170 timely, 87 false alarms in 124.4 idle min, used-slot fraction 0.96%.
+- S: 80/170 timely, 87 false alarms in 124.4 idle min, used-slot fraction 0.96%.
+- B-A: +6.5 pp deadline failure (95% world bootstrap -1.7 to +14.5).
+- D-C: +5.9 pp deadline failure (95% world bootstrap -1.7 to +13.5).
+- C-A: +0.0 pp deadline failure (95% world bootstrap -3.6 to +3.6).
+- D-B: -0.6 pp deadline failure (95% world bootstrap -5.4 to +4.2).
+- D-S: +5.9 pp deadline failure (95% world bootstrap -1.7 to +13.5).
+- D-A: +5.9 pp deadline failure (95% world bootstrap -2.2 to +14.1).
+- B-P0: +51.2 pp deadline failure (95% world bootstrap +42.4 to +59.6).
+- D-P0: +50.6 pp deadline failure (95% world bootstrap +41.5 to +59.4).
+- C-P0: +44.7 pp deadline failure (95% world bootstrap +35.7 to +53.5).
+- (D-C)-(B-A): -0.6 pp (95% -4.8 to +3.6).

@@ -1,0 +1,145 @@
+{
+  "checks": {
+    "alarm_replay_mismatches": 0,
+    "counter_ledger_invariant_failures": 0,
+    "paired_contrasts": [
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -17.96440826212744,
+          -1.754385964912275
+        ],
+        "ci_stored": [
+          -18.07228915662651,
+          -1.8984356341055681
+        ],
+        "contrast": "B-A",
+        "point_recomputed": -9.999999999999998,
+        "point_stored": -9.999999999999998
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -14.371351047904195,
+          1.266228497241156
+        ],
+        "ci_stored": [
+          -14.607070109731259,
+          1.7857142857142794
+        ],
+        "contrast": "D-C",
+        "point_recomputed": -6.470588235294117,
+        "point_stored": -6.470588235294117
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -5.525629220380599,
+          8.227848101265822
+        ],
+        "ci_stored": [
+          -5.747126436781613,
+          8.280254777070063
+        ],
+        "contrast": "C-A",
+        "point_recomputed": 1.17647058823529,
+        "point_stored": 1.17647058823529
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -2.3668639053254448,
+          11.976646706586823
+        ],
+        "ci_stored": [
+          -2.39520958083832,
+          11.905438311688304
+        ],
+        "contrast": "D-B",
+        "point_recomputed": 4.70588235294117,
+        "point_stored": 4.70588235294117
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -13.714285714285712,
+          1.7859816082121476
+        ],
+        "ci_stored": [
+          -13.772455089820369,
+          1.8750000000000044
+        ],
+        "contrast": "D-S",
+        "point_recomputed": -5.882352941176472,
+        "point_stored": -5.882352941176472
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -13.333333333333341,
+          2.994011976047895
+        ],
+        "ci_stored": [
+          -13.580246913580252,
+          2.92397660818714
+        ],
+        "contrast": "D-A",
+        "point_recomputed": -5.294117647058827,
+        "point_stored": -5.294117647058827
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          17.283399470899468,
+          38.28571428571428
+        ],
+        "ci_stored": [
+          17.750549450549453,
+          38.63636363636363
+        ],
+        "contrast": "B-P0",
+        "point_recomputed": 28.235294117647058,
+        "point_stored": 28.235294117647058
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          22.857142857142865,
+          42.85714285714285
+        ],
+        "ci_stored": [
+          22.890705679862315,
+          42.85714285714286
+        ],
+        "contrast": "D-P0",
+        "point_recomputed": 32.94117647058823,
+        "point_stored": 32.94117647058823
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          29.876711596063334,
+          49.112426035502956
+        ],
+        "ci_stored": [
+          29.87804878048781,
+          48.87640449438202
+        ],
+        "contrast": "C-P0",
+        "point_recomputed": 39.41176470588235,
+        "point_stored": 39.41176470588235
+      }
+    ],
+    "paired_contrasts_not_reproduced": 0,
+    "per_world_csv_inconsistent": 0,
+    "results_snippet_checked": false,
+    "score_mismatches": 0,
+    "summary_rows_inconsistent": 0,
+    "worlds": 200,
+    "worlds_over_cap": 0
+  },
+  "ok": true,
+  "problem_count": 0,
+  "problems": [],
+  "tag": "controlled_cue_25pm"
+}
