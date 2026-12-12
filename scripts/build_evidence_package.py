@@ -87,7 +87,7 @@ def main() -> int:
     for name in ("ORACLE_ROOT_CAUSE_REPORT.md", "ALGORITHM_DESIGN.md",
                  "SIONNA_VALIDATION_REPORT.md", "STATISTICAL_POWER_ANALYSIS.md",
                  "MATHEMATICAL_ANALYSIS.tex", "EXPERIMENTAL_RESULTS.tex",
-                 "LIMITATIONS.tex", "NEXT_STUDY_DESIGN.md"):
+                 "LIMITATIONS.tex", "NEXT_STUDY_DESIGN.md", "PHASE_STATUS.md"):
         src = ROOT / name
         if src.exists():
             shutil.copy2(src, pkg / name)
