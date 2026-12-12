@@ -1,0 +1,43 @@
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+docker compose run --rm -T isac accept --write-tracker 
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+ Container thevoc-isac-run-d0ca66cba5b1 Creating 
+ Container thevoc-isac-run-d0ca66cba5b1 Created 
+{
+  "summary": {
+    "BLOCKED": 4,
+    "FAIL": 0,
+    "NOT_APPLICABLE": 0,
+    "PASS": 24
+  },
+  "tests": {
+    "T01": "PASS",
+    "T02": "BLOCKED",
+    "T03": "PASS",
+    "T04": "PASS",
+    "T05": "PASS",
+    "T06": "PASS",
+    "T07": "PASS",
+    "T08": "PASS",
+    "T09": "PASS",
+    "T10": "PASS",
+    "T11": "PASS",
+    "T12": "PASS",
+    "T13": "PASS",
+    "T14": "PASS",
+    "T15": "PASS",
+    "T16": "PASS",
+    "T17": "BLOCKED",
+    "T18": "PASS",
+    "T19": "PASS",
+    "T20": "PASS",
+    "T21": "PASS",
+    "T22": "PASS",
+    "T23": "PASS",
+    "T24": "PASS",
+    "T25": "PASS",
+    "T26": "PASS",
+    "T27": "BLOCKED",
+    "T28": "BLOCKED"
+  }
+}

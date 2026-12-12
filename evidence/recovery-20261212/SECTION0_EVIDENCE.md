@@ -43,3 +43,13 @@ new image build.
 - Tracked evidence: `evidence/recovery-20261212/`
 - Ignored working artifacts: `artifacts/recovery-20261212/`
 - Existing studies and frozen plans were not modified.
+
+## Final Section 0 state
+
+- Image rebuilt: `sha256:40b4b4b8d67db6dbac3b4e1ec68c715340693a8a48c9a4ca277fe9fe97756f5d`.
+- Acceptance after correction: **24 PASS, 0 FAIL, 4 BLOCKED** (T02, T17, T27, T28).
+- Host suite: 40 passed before adding the concurrency test; `tests/test_study_atomicity.py` has 3 tests (failed freeze, atomic resume, concurrent lock).
+- Container suite: 37 passed, 1 skipped (packaged-data test skipped because `deliverables/` is intentionally outside the image), 2 deselected.
+- Failure suite: 2 passed.
+- T26 now selects `study-0ba4f0ea665f4eb300d1` (latest COMPLETE study) and passes.
+- Failed freeze leaves no study directory or pointer. Atomic run promotion and deterministic resume are tested. Concurrent writers are serialized by `study_lock`.
