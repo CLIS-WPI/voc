@@ -1,0 +1,53 @@
+services:
+  isac:
+    image: ${ISAC_IMAGE:-isaclab:1.0.0}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    user: "1000:1000"
+    working_dir: /workspace
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g,mode=1777
+    volumes:
+      - ./artifacts:/workspace/artifacts:rw
+      - ./configs:/workspace/configs:ro
+      - ./data:/workspace/data:ro
+      - ./locks:/workspace/locks:ro
+      - ./docs:/workspace/docs:rw
+      - ./ISAC_Acceptance_Tracker.csv:/workspace/ISAC_Acceptance_Tracker.csv:rw
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - NVIDIA_VISIBLE_DEVICES=0
+      - ISAC_ROOT=/workspace
+      - ISAC_GPU=0
+      - MPLCONFIGDIR=/tmp/matplotlib
+      - XDG_CACHE_HOME=/tmp/cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    shm_size: 1g
+
+  fetch:
+    image: ${ISAC_IMAGE:-isaclab:1.0.0}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    user: "1000:1000"
+    working_dir: /workspace
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g,mode=1777
+    volumes:
+      - ./artifacts:/workspace/artifacts:rw
+      - ./data:/workspace/data:rw
+      - ./locks:/workspace/locks:rw
+      - ./configs:/workspace/configs:ro
+    environment:
+      - ISAC_ROOT=/workspace
+    shm_size: 512m

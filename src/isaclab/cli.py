@@ -1,0 +1,218 @@
+"""Project CLI.  One entrypoint for local and container jobs."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from .config import load_config
+
+
+def _project_root() -> Path:
+    env = os.environ.get("ISAC_ROOT")
+    if env:
+        return Path(env).resolve()
+    pkg = Path(__file__).resolve()
+    for cand in (pkg.parents[2], Path.cwd(), Path("/workspace")):
+        if (cand / "configs").is_dir():
+            return cand.resolve()
+    return pkg.parents[2]
+
+
+ROOT = _project_root()
+
+
+def _print(obj) -> None:
+    print(json.dumps(obj, indent=2, sort_keys=True, default=str))
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="isaclab")
+    p.add_argument("--root", default=str(ROOT))
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    for name in ("preflight", "lock", "doctor"):
+        sp = sub.add_parser(name)
+        sp.add_argument("--config", default=None)
+
+    sp = sub.add_parser("audit-sources")
+    sp.add_argument("--offline", action="store_true")
+    sp = sub.add_parser("fetch")
+    sp.add_argument("--source", default="nvidia")
+    sp.add_argument("--runs", default="002,008")
+    sp.add_argument("--include-trace-bytes", type=int, default=0)
+    sub.add_parser("verify-data")
+
+    sp = sub.add_parser("replay")
+    sp.add_argument("--runs", default="002,008")
+    sp.add_argument("--gpu", type=int, default=0)
+    sp.add_argument("--config", default=None)
+
+    sp = sub.add_parser("smoke")
+    sp.add_argument("--gpu", type=int, default=0)
+    sp.add_argument("--config", default=str(ROOT / "configs" / "smoke.yaml"))
+
+    sp = sub.add_parser("pilot")
+    sp.add_argument("--plan", default=str(ROOT / "configs" / "pilot.yaml"))
+    sp.add_argument("--gpu", type=int, default=0)
+
+    sp = sub.add_parser("freeze")
+    sp.add_argument("--plan", default=str(ROOT / "configs" / "confirmatory.yaml"))
+
+    sp = sub.add_parser("evaluate")
+    sp.add_argument("--plan", default=str(ROOT / "configs" / "confirmatory.yaml"))
+    sp.add_argument("--gpus", default="0")
+
+    for name in ("report", "verify"):
+        sp = sub.add_parser(name)
+        sp.add_argument("--study-id", default=None)
+
+    sp = sub.add_parser("reproduce")
+    sp.add_argument("--run-id", required=True)
+    sp = sub.add_parser("resume")
+    sp.add_argument("--run-id", required=True)
+    sp = sub.add_parser("paired")
+    sp.add_argument("--study-id", default=None)
+
+    sp = sub.add_parser("test")
+    sp.add_argument("--kind", default="cpu", choices=["cpu", "gpu", "failure", "all"])
+    sp.add_argument("--gpu", type=int, default=0)
+
+    sp = sub.add_parser("accept")
+    sp.add_argument("--ids", default=None)
+    sp.add_argument("--write-tracker", action="store_true")
+
+    sp = sub.add_parser("run")
+    sp.add_argument("--policy", default="fused_s2")
+    sp.add_argument("--seed", type=int, default=3000)
+    sp.add_argument("--cue", default="useful", choices=["none", "delayed", "useful"])
+    sp.add_argument("--budget", type=float, default=0.05)
+    sp.add_argument("--config", default=str(ROOT / "configs" / "smoke.yaml"))
+
+    sub.add_parser("status")
+
+    a = p.parse_args(argv)
+    root = Path(a.root).resolve()
+    from . import studies, reporting
+
+    if a.cmd == "preflight":
+        _print(studies.preflight(root, load_config(a.config)))
+    elif a.cmd == "lock":
+        _print(studies.lock(root, load_config(a.config) if getattr(a, "config", None) else None))
+    elif a.cmd == "doctor":
+        _print(studies.doctor(root, load_config(a.config)))
+    elif a.cmd == "audit-sources":
+        from .ingest import audit_sources
+        _print(audit_sources(root, network=not a.offline))
+    elif a.cmd == "fetch":
+        from .ingest import fetch_nvidia
+        if a.source != "nvidia":
+            raise SystemExit("only nvidia source is fetchable here")
+        _print(fetch_nvidia(root, tuple(a.runs.split(",")), a.include_trace_bytes))
+    elif a.cmd == "verify-data":
+        from .ingest import verify_data
+        _print(verify_data(root))
+    elif a.cmd == "replay":
+        from .replay import run_replay_checks
+        _print(run_replay_checks(root, a.runs.split(","), a.gpu, load_config(a.config)))
+    elif a.cmd == "smoke":
+        cfg = load_config(a.config)
+        _print(studies.smoke(root, cfg, a.gpu))
+    elif a.cmd == "pilot":
+        cfg = load_config(a.plan)
+        if int(a.gpu) != int(cfg["devices"]["gpu_index"]):
+            raise SystemExit("this pilot is pinned to the authorized GPU 0")
+        _print(studies.pilot(root, cfg, Path(a.plan).stem))
+    elif a.cmd == "freeze":
+        _print(studies.freeze(root, load_config(a.plan), Path(a.plan).stem))
+    elif a.cmd == "evaluate":
+        _print(studies.evaluate(root, load_config(a.plan), Path(a.plan).stem, a.gpus))
+    elif a.cmd == "report":
+        sid = a.study_id or _latest_study(root)
+        sd = root / "artifacts" / sid
+        _print(reporting.build_study_report(sd, sid))
+    elif a.cmd == "verify":
+        sid = a.study_id or _latest_study(root)
+        _print(reporting.verify_study(root / "artifacts" / sid))
+    elif a.cmd == "reproduce":
+        rd = _find_run(root, a.run_id)
+        _print(reporting.reproduce_run(rd, root))
+    elif a.cmd == "resume":
+        rd = _find_run(root, a.run_id)
+        _print(reporting.resume_run(rd, root))
+    elif a.cmd == "paired":
+        sid = a.study_id or _latest_study(root)
+        sd = root / "artifacts" / sid
+        from .reporting import load_run_metrics
+        from .experiment import paired_comparison
+        df = load_run_metrics(sd)
+        _print(paired_comparison(df.to_dict("records"), "fused_s2", "s0_decusum",
+                                 "useful", 0.05, n_boot=10000))
+    elif a.cmd == "test":
+        import subprocess
+        args = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--basetemp=/tmp/pytest"]
+        if a.kind == "gpu":
+            args += ["tests/gpu", "-m", "gpu"]
+        elif a.kind == "failure":
+            args += ["tests/failure"]
+        elif a.kind == "all":
+            args += ["tests"]
+        else:
+            args += ["tests", "-m", "not gpu"]
+        raise SystemExit(subprocess.call(args, cwd=str(root)))
+    elif a.cmd == "accept":
+        from .acceptance import run_acceptance
+        ids = a.ids.split(",") if a.ids else None
+        _print(run_acceptance(root, ids, write_tracker=a.write_tracker))
+    elif a.cmd == "run":
+        cfg = load_config(a.config)
+        from .events import generate_world
+        from .experiment import fit_assets
+        from .engine import run_episode
+        from .metrics import score_episode
+        assets = fit_assets(cfg, [1000], [2000], a.cue)
+        w = generate_world(a.seed, cfg, a.cue)
+        res = run_episode(w, cfg, a.policy, densities=assets.densities,
+                          model=assets.model, budget_fraction=a.budget, seed=a.seed)
+        sc = score_episode(w, res.alarms_ns, cfg["scheduler"]["deadline_ms"],
+                           cfg["study"]["warmup_s"])
+        _print({"policy": res.policy, "alarms": res.alarms_ns, "score": sc.to_dict(),
+                "scheduler": res.scheduler})
+    elif a.cmd == "status":
+        _print(_status(root))
+    return 0
+
+
+def _latest_study(root: Path) -> str:
+    base = root / "artifacts"
+    cands = [d for d in base.glob("study-*") if (d / "study").is_dir()]
+    if not cands:
+        raise SystemExit("no study found")
+    return max(cands, key=lambda d: (d / "study").stat().st_mtime).name
+
+
+def _find_run(root: Path, run_id: str) -> Path:
+    for p in (root / "artifacts").glob(f"study-*/{run_id}"):
+        if p.is_dir():
+            return p
+    raise SystemExit(f"run {run_id} not found")
+
+
+def _status(root: Path) -> dict:
+    from .reporting import load_run_metrics
+    out = {"gates": {}, "studies": {}}
+    for name in ("host.json", "doctor.json", "smoke.json", "data_verification.json"):
+        out["gates"][name] = (root / "artifacts" / name).exists()
+    for sd in (root / "artifacts").glob("study-*"):
+        try:
+            out["studies"][sd.name] = {"runs": int(len(load_run_metrics(sd)))}
+        except Exception:
+            pass
+    return out
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,245 @@
+"""Deterministic discrete-event episode engine.
+
+Per slot: release completed deliveries, update visible features, decide, apply
+admission and budget rules, acquire permitted samples, then enqueue processed
+observations after the modeled delay.  A decision cannot consume its own
+measurement.  Queue wait, processing, delivery, stalls and drops are recorded
+separately.  Modelled and measured delays are never summed.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Mapping
+
+import numpy as np
+import pandas as pd
+
+from .constants import NS_PER_MS, NS_PER_S
+from .policies import BasePolicy, Look
+from .radio import RadioConfig, RadioLink, motion_score
+from .scheduler import CommonScheduler
+from .traffic import forecast_at, window_features
+
+
+@dataclass
+class EpisodeResult:
+    policy: str
+    seed: int
+    cue_mode: str
+    budget_fraction: float
+    alarms_ns: list[int]
+    decisions: pd.DataFrame
+    ledger: pd.DataFrame
+    scheduler: dict[str, Any]
+    world_summary: dict[str, Any]
+    detector: dict[str, Any]
+    diagnostics: dict[str, Any] = field(default_factory=dict)
+    evidence_class: str = "SYNTHETIC"
+
+
+def forecast_series(world, model, cfg: Mapping[str, Any], step_ns: int = 10 * NS_PER_MS):
+    n_steps = world.duration_ns // step_ns + 1
+    p = np.zeros(n_steps, dtype=float)
+    age = np.full(n_steps, 1e9, dtype=float)
+    if model is None:
+        return p, age, step_ns
+    windows = cfg["traffic"]["windows_ms"]
+    for i in range(n_steps):
+        t = i * step_ns
+        prob, meta, _ = forecast_at(world, model, int(t), windows)
+        p[i] = prob
+        age[i] = meta["last_age_s"]
+    return p, age, step_ns
+
+
+def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
+                densities: Mapping[str, float] | None = None,
+                model=None, budget_fraction: float | None = None,
+                comms_enabled: bool = True, seed: int | None = None,
+                max_slots: int | None = None,
+                forecast: tuple | None = None) -> EpisodeResult:
+    from .policies import build_policy
+
+    tm = cfg["time"]
+    n_slots = world.duration_ns // world.slot_duration_ns
+    if max_slots is not None:
+        n_slots = min(n_slots, int(max_slots))
+    budget = float(budget_fraction if budget_fraction is not None else cfg["scheduler"]["budget_fraction"])
+    seed = int(world.seed if seed is None else seed)
+    policy: BasePolicy = build_policy(policy_name, cfg, densities=densities,
+                                      seed=seed, comms_enabled=comms_enabled)
+    scheduler = CommonScheduler(budget, n_slots, cfg["scheduler"]["bucket_capacity_probes"],
+                                cfg["scheduler"]["shared_acquisition"])
+    radio_cfg = RadioConfig.from_cfg(cfg)
+    link = RadioLink(radio_cfg, world.rng_seeds["channel"], "tx0-rx0")
+    sigma2 = radio_cfg.noise_floor ** 2
+    if forecast is None:
+        p_series, age_series, step_ns = forecast_series(world, model, cfg)
+    else:
+        p_series, age_series, step_ns = forecast
+    ticks = int(tm["tick_slots"])
+    ctrl = int(tm["ctrl_delay_slots"])
+    lead = int(tm["lead_slots"])
+    proc = int(tm["proc_delay_slots"])
+
+    arrivals: dict[int, list[tuple[Look, list]]] = {}
+    slot_to_looks: dict[int, list[tuple[int, Look]]] = {}
+    look_samples: dict[int, list[tuple[int, np.ndarray]]] = {}
+    look_meta: dict[int, dict[str, Any]] = {}
+    completions: dict[int, list[int]] = {}
+    decisions: list[dict[str, Any]] = []
+    alarm_slots: list[int] = []
+    pending_grants: dict[int, int] = {}
+
+    for slot in range(n_slots):
+        t_ns = slot * world.slot_duration_ns
+        i_series = min(t_ns // step_ns, len(p_series) - 1)
+        # 1) request arrivals precede decisions (explicit tie rule)
+        for look, reqs in arrivals.pop(slot, []):
+            adm = scheduler.admit(reqs, slot, world.opportunities)
+            granted = [a for a in adm if a.granted and not a.shared]
+            shared = [a for a in adm if a.granted and a.shared]
+            look_meta[look.gid]["admissions"] = adm
+            look_meta[look.gid]["granted_slots"] = {a.slot for a in adm if a.granted}
+            if not any(a.granted for a in adm):
+                # no measurement will arrive; complete immediately after processing
+                completions.setdefault(slot + proc, []).append(look.gid)
+                continue
+            for a in adm:
+                if a.granted:
+                    slot_to_looks.setdefault(a.slot, []).append((look.gid, look))
+        # 2) scheduled completions (deliveries) precede decisions at the same tick
+        for gid in completions.pop(slot, []):
+            meta = look_meta.get(gid, {})
+            samples = sorted(look_samples.pop(gid, []), key=lambda x: x[0])
+            z = motion_score([s for _, s in samples], [t for t, _ in samples],
+                             sigma2=sigma2, min_samples=max(2, policy.L // 3))
+            meta["n_samples"] = len(samples)
+            meta["score"] = z
+            meta["complete_ns"] = int(t_ns)
+            policy.on_complete(gid, t_ns)
+            alarm = policy.det.update(z, t_ns, key=(policy.name, gid))
+            dm = meta.get("decision_row")
+            if dm is not None:
+                dm["statistic"] = float(z) if z is not None else float("nan")
+                decisions.append(dm)
+            if alarm:
+                alarm_slots.append(slot)
+                decisions.append(_decision_row(cfg, policy.name, int(t_ns), int(t_ns),
+                                               meta.get("prior", 0.0), policy.det.W,
+                                               "alarm", 0, 0, ""))
+        # 3) policy decision at tick boundaries
+        if slot % ticks == 0:
+            if policy.name == "oracle":
+                ctx_onsets = [e["onset_ns"] for e in world.events]
+            else:
+                ctx_onsets = []
+            ctx = {
+                "n_slots": n_slots, "forecast": float(p_series[i_series]),
+                "age_s": float(age_series[i_series]), "oracle_onsets": ctx_onsets,
+                "slot": slot,
+            }
+            looks = policy.decide(int(t_ns), slot, ctx)
+            for look in looks:
+                look_meta[look.gid] = {
+                    "decision_ns": int(t_ns), "slots": list(look.slots),
+                    "prior": float(p_series[i_series]), "decision_row": _decision_row(
+                        cfg, policy.name, int(t_ns), int(t_ns), float(p_series[i_series]),
+                        0.0, "request_look", len(look.slots), 0, ""),
+                }
+                reqs = policy.to_requests(look)
+                arr_slot = min(look.slots) - lead
+                arr_slot = max(slot + ctrl, arr_slot)
+                arrivals.setdefault(arr_slot, []).append((look, reqs))
+                completions.setdefault(max(look.slots) + proc, []).append(look.gid)
+        # 4) acquire permitted samples for this slot
+        if slot in slot_to_looks:
+            busy = bool(world.opportunities[slot])
+            used = scheduler.apply(slot, busy)
+            y = link.sample(t_ns, world) if used else None
+            for gid, look in slot_to_looks[slot]:
+                look_meta[gid].setdefault("applied", 0)
+                look_meta[gid]["applied"] += 1
+                if used:
+                    look_samples.setdefault(gid, []).append((int(t_ns), y))
+
+    # finalise decision rows with granted cost
+    for gid, meta in look_meta.items():
+        dm = meta.get("decision_row")
+        if dm is not None:
+            adm = meta.get("admissions", [])
+            dm["granted_cost"] = int(sum(1 for a in adm if a.granted and not a.shared))
+            if not adm:
+                dm["denial_reason"] = "no_arrival"
+            elif all(not a.granted for a in adm):
+                dm["denial_reason"] = adm[0].reason
+            if dm not in decisions:
+                decisions.append(dm)
+
+    # resource ledger
+    led = []
+    for a in scheduler.admissions:
+        led.append({
+            "request_ns": int(a.arrival_slot * world.slot_duration_ns),
+            "apply_ns": int(a.slot * world.slot_duration_ns),
+            "cost": int(1 if a.granted and not a.shared else 0),
+            "cost_unit": "resource_element",
+            "granted": bool(a.granted),
+            "shared": bool(a.shared),
+            "denial_reason": "" if a.granted else a.reason,
+            "budget_tokens": float(scheduler.s.tokens),
+            "x_slot": int(a.slot),
+        })
+    led_df = pd.DataFrame(led)
+
+    dec_df = pd.DataFrame(decisions)
+    diag = {
+        "n_slots": n_slots,
+        "slot_duration_ns": world.slot_duration_ns,
+        "n_look_requests": policy.requests_made,
+        "n_detector_updates": policy.det.updates,
+        "discarded_stale": policy.det.discarded,
+        "alarm_slots": alarm_slots,
+        "modelled_delay_ns": int((ctrl + lead + proc) * world.slot_duration_ns),
+        "timing_mode": "simulated_time",
+        "world_exogenous_hash": world.exogenous_hash(),
+    }
+    return EpisodeResult(
+        policy=policy.name, seed=seed, cue_mode=world.cue_mode,
+        budget_fraction=budget,
+        alarms_ns=[int(s * world.slot_duration_ns) for s in alarm_slots],
+        decisions=dec_df, ledger=led_df, scheduler=scheduler.summary(),
+        world_summary={"n_events": len(world.events),
+                       "exogenous_hash": world.exogenous_hash()},
+        detector={"W_final": float(policy.det.W), "updates": policy.det.updates,
+                  "discarded": policy.det.discarded},
+        diagnostics=diag,
+    )
+
+
+def _decision_row(cfg, policy, decision_ns, cutoff_ns, prior, statistic, action,
+                  requested_cost, granted_cost, denial_reason) -> dict[str, Any]:
+    return {
+        "schema_version": "1.0.0", "source_id": "synthetic_isac", "session_id": "synthetic",
+        "episode_id": "episode", "evidence_class": "SYNTHETIC", "row_id": "",
+        "policy": policy, "decision_ns": int(decision_ns), "input_cutoff_ns": int(cutoff_ns),
+        "prior": float(prior), "statistic": float(statistic), "action": action,
+        "requested_cost": int(requested_cost), "granted_cost": int(granted_cost),
+        "denial_reason": denial_reason,
+        "deadline_ns": int(cfg["scheduler"]["deadline_ms"] * NS_PER_MS),
+    }
+
+
+def run_cutoff_check(world, cfg, policy_name, cutoff_ns: int, densities=None,
+                     model=None) -> dict[str, Any]:
+    """T07 support: compare earlier decisions when the future is replaced.
+
+    The caller must supply a modified world for the second call; this helper only
+    exposes the prefix of recorded decisions.
+    """
+    full = run_episode(world, cfg, policy_name, densities=densities, model=model)
+    if full.decisions.empty:
+        return {"prefix_empty": True}
+    d = full.decisions
+    return {"prefix": d[d["decision_ns"] <= cutoff_ns].to_dict("records")}

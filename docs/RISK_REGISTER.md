@@ -1,0 +1,20 @@
+# Risk register
+
+| ID | Risk | Likelihood | Impact | Mitigation / status |
+|---|---|---|---|---|
+| R01 | Synthetic world is a poor proxy for real robot/OTA motion | High | High | Evidence class is SYNTHETIC; OTA replay limited to metadata; claims scoped accordingly; RAY_TRACED/SDK BLOCKED |
+| R02 | Traffic forecast leaks future information | Medium | High | Pre-decision causal features; `available_ns <= t`; test T12 guards this |
+| R03 | Forecast/identity confusion | Medium | High | Separate onset predictor; probability only; no identity claim |
+| R04 | Clock alignment selected by outcome | Low | High | Alignment fitted from markers only; T06; no outcome-based selection |
+| R05 | Scheduler double-charges shared acquisitions | Medium | Medium | Charge/sample once per slot; T15 and conservation checks |
+| R06 | Token bucket accounting impossible to reconcile | Low | High | Deterministic ledger; T20 hand count; conservation assertion |
+| R07 | Early traffic burst harms timely detection | Observed | High | Confirmatory useful-cue difference was -0.087 with CI [-0.217, 0.000]; no detectable benefit; future work: align burst to predicted onset |
+| R08 | False-alarm target not certified | High | High | Validation selected A=8; test point estimates are below 1/min for the primary pair but one-sided upper bounds exceed 1/min; reported, not hidden |
+| R09 | Pilot worlds reused as test | Low | High | Disjoint seed ranges; test seeds 5000–5029 only after freeze |
+| R10 | Code drift after freeze | High | High | Repository has no git commit (`UNKNOWN`); current confirmatory result is provisional until code is committed and refrozen |
+| R11 | GPU1 accidentally used | Low | High | `allowed_gpus=[0]`, `CUDA_VISIBLE_DEVICES=0`, physician checks; only GPU0 queried |
+| R12 | 16 GB traces or disk exhaustion | Medium | Medium | Metadata-only fetch; storage guard; full traces never implicit |
+| R13 | Docker base/model/SDK revision drift | Medium | High | Base image digest pinned; SDK absent and marked BLOCKED; image digest recorded |
+| R14 | Host/container environment mismatch | High | Medium | Confirmatory runs only in pinned image; host numbers treated as smoke only |
+| R15 | G08 private data unavailable | High | High | T27/T28 BLOCKED; no G08 claim |
+| R16 | MDSense reproduction overclaim | Medium | High | Baseline preserved read-only; implementation labelled reimplementation |

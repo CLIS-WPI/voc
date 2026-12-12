@@ -1,0 +1,23 @@
+study:
+  title: "The Value of Communication Side Information in Adaptive Integrated Sensing and Communications"
+  evidence_class: SYNTHETIC
+  mode: pilot
+  duration_s: 40.0
+  warmup_s: 2.0
+plan:
+  name: pilot
+  train_seeds: [1000,1001,1002,1003,1004,1005,1006,1007,1008,1009,
+                1010,1011,1012,1013,1014,1015,1016,1017,1018,1019]
+  validation_seeds: [2000,2001,2002,2003,2004,2005,2006,2007,2008,2009]
+  pilot_seeds: [3000,3001,3002,3003,3004,3005,3006,3007,3008,3009]
+  test_seeds: [5000,5001,5002,5003,5004,5005,5006,5007,5008,5009]
+  main_worlds: 30
+  policies: [periodic, randomized, fixed_burst, s0_decusum, traffic_only, fused_s2, oracle]
+  budgets: [0.025, 0.05]
+  cues: [none, delayed, useful]
+  alarm_grid: [3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0]
+scheduler:
+  budget_fraction: 0.05
+  deadline_ms: 200.0
+traffic:
+  cue_mode: useful
