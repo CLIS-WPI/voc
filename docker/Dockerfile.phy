@@ -1,0 +1,25 @@
+# Versioned physical-layer environment. Offline execution after build.
+FROM isaclab:1.0.0
+
+USER root
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+
+RUN python3.12 -m venv /opt/venvs/phy && \
+    /opt/venvs/phy/bin/pip install --upgrade pip==25.0.1 && \
+    /opt/venvs/phy/bin/pip install --no-cache-dir \
+        numpy==2.4.6 scipy==1.17.1 array-api-compat==1.15.0 tqdm \
+        torch==2.13.0 sionna==2.2.0 sionna-rt==2.2.0 \
+        mitsuba==3.9.1 drjit==1.5.0 matplotlib
+
+COPY vendor/aerial-isac-sdk /opt/aerial-isac-sdk
+RUN /opt/venvs/phy/bin/pip install --no-cache-dir --no-deps /opt/aerial-isac-sdk
+COPY pyproject.toml /tmp/voc/pyproject.toml
+COPY src /tmp/voc/src
+RUN /opt/venvs/phy/bin/pip install --no-cache-dir --no-deps /tmp/voc
+
+USER 1000:1000
+WORKDIR /workspace
+ENV PATH=/opt/venvs/phy/bin:$PATH
+ENTRYPOINT ["/usr/local/bin/isac-entrypoint"]
+CMD ["status"]

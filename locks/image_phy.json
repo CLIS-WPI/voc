@@ -1,0 +1,10 @@
+{
+  "image": "isaclab-phy:1.0.0",
+  "image_digest": "sha256:99c0fffe6905fdc021049dbe8d5e7ca74ba7d64503f6f79b5148e87d95c8228e",
+  "sionna": "2.2.0",
+  "sionna_rt": "2.2.0",
+  "mitsuba": "3.9.1",
+  "drjit": "1.5.0",
+  "torch": "2.13.0+cu130",
+  "aerial_isac_sdk": "1.1.0"
+}

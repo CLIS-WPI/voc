@@ -1,0 +1,35 @@
+services:
+  phy:
+    image: isaclab-phy:1.0.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.phy
+      network: host
+    user: "1000:1000"
+    working_dir: /workspace
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=4g,mode=1777
+    volumes:
+      - ./artifacts:/workspace/artifacts:rw
+      - ./configs:/workspace/configs:ro
+      - ./data:/workspace/data:ro
+      - ./locks:/workspace/locks:ro
+      - ./docs:/workspace/docs:rw
+      - ./evidence:/workspace/evidence:rw
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - NVIDIA_VISIBLE_DEVICES=0
+      - ISAC_ROOT=/workspace
+      - ISAC_GPU=0
+      - MPLCONFIGDIR=/tmp/matplotlib
+      - XDG_CACHE_HOME=/tmp/cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    shm_size: 2g

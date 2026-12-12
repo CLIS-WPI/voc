@@ -1,0 +1,29 @@
+jitc_llvm_init(): LLVM API initialization failed ..
+jit_optix_log(): [DEVICECTX] Error initializing RTX library
+Dr.Jit encountered an unrecoverable error and will now shut
+down. Please re-run your program in debug mode to check for
+out-of-bounds reads, writes, and other sources of undefined
+behavior. You can do so by calling
+
+   dr.set_flag(dr.JitFlag.Debug, True)
+
+at the beginning of the program. If these additional checks
+fail to pinpoint the problem, then you have likely found a
+bug. We are happy to help investigate and fix the problem if
+you can you create a self-contained reproducer and submit it
+at https://github.com/mitsuba-renderer/drjit.
+
+The error message of this specific failure is as follows:
+>>> jit_optix_check(): API error 7999 (OPTIX_ERROR_UNKNOWN): "Unknown error" in /project/ext/drjit-core/src/optix_core.cpp:66.
+bash: line 11:     8 Aborted                 (core dumped) CUDA_VISIBLE_DEVICES=0 DRJIT_LIBOPTIX_PATH=/usr/lib/x86_64-linux-gnu/libnvoptix.so.1 python - <<'PY'
+import json, torch, sionna, sionna.rt as rt, mitsuba, drjit, numpy as np
+from aerial_isac import sensing, pipeline
+scene=rt.load_scene(rt.scene.simple_reflector)
+scene.tx_array=rt.PlanarArray(num_rows=1,num_cols=1,vertical_spacing=0.5,horizontal_spacing=0.5,pattern="iso",polarization="V")
+scene.rx_array=rt.PlanarArray(num_rows=1,num_cols=1,vertical_spacing=0.5,horizontal_spacing=0.5,pattern="iso",polarization="V")
+scene.add(rt.Transmitter("tx",position=[-2,0,1],velocity=[1,0,0]))
+scene.add(rt.Receiver("rx",position=[2,0,1]))
+paths=rt.PathSolver()(scene,max_depth=2,samples_per_src=100000)
+print(json.dumps({"torch":torch.__version__,"sionna":sionna.__version__,"mitsuba":mitsuba.__version__,"drjit":drjit.__version__,"tau":np.array(paths.tau).reshape(-1).tolist(),"doppler":np.array(paths.doppler).reshape(-1).tolist(),"valid":np.array(paths.valid).reshape(-1).tolist()},indent=2))
+PY
+
