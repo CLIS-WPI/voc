@@ -777,14 +777,33 @@ def t25(root: Path) -> dict[str, Any]:
                time.time() - t0)
 
 
+def latest_completed_study(root: Path) -> Path | None:
+    """Most recently modified study with at least one COMPLETE run and a report."""
+    completed = []
+    for d in (root / "artifacts").glob("study-*"):
+        if not (d / "study" / "report_manifest.json").exists():
+            continue
+        for run in d.iterdir():
+            if not run.is_dir() or run.name == "study":
+                continue
+            st = run / "status.json"
+            if st.exists():
+                try:
+                    if json.loads(st.read_text()).get("status") == "COMPLETE":
+                        completed.append(d)
+                        break
+                except Exception:
+                    continue
+    return max(completed, key=lambda d: (d / "study").stat().st_mtime) if completed else None
+
+
 def t26(root: Path) -> dict[str, Any]:
     t0 = time.time()
-    studies = [d for d in (root / "artifacts").glob("study-*") if (d / "study").is_dir()]
-    if not studies:
-        return _ev(root, "T26", "BLOCKED", {"studies": 0},
+    sd = latest_completed_study(root)
+    if sd is None:
+        return _ev(root, "T26", "BLOCKED", {"completed_studies": 0},
                    "offline figure regeneration and claim-link verification",
                    time.time() - t0, "no completed study present")
-    sd = max(studies, key=lambda d: (d / "study").stat().st_mtime)
     from .reporting import verify_study
     v1 = verify_study(sd)
     rep = sd / "study" / "report_manifest.json"

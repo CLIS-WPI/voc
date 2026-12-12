@@ -19,6 +19,7 @@ from .constants import NS_PER_MS, NS_PER_S
 from .engine import EpisodeResult, forecast_series, run_episode
 from .events import World, generate_world, world_summary
 from .metrics import EpisodeScore, aggregate_scores, score_episode
+from .locking import study_lock
 from .provenance import (atomic_write_json, atomic_write_text, environment_digest,
                          git_sha, make_run_id, make_study_id, sha256_file,
                          sha256_json, utc_now, verify_checksums, write_checksums)
@@ -326,22 +327,47 @@ class StudyRunner:
                       "policy": int(world.seed), "bootstrap": self.cfg["stats"]["seed"],
                       "streams": "motion,traffic,queue,channel,receiver,policy separated"}
         if write:
-            run_dir.mkdir(parents=True, exist_ok=True)
-            atomic_write_text(run_dir / "resolved.yaml", yaml.safe_dump(self.cfg, sort_keys=True))
-            atomic_write_json(run_dir / "manifest.json", manifest)
-            atomic_write_json(run_dir / "seeds.json", seeds_json)
-            atomic_write_json(run_dir / "metrics.json", metrics)
-            atomic_write_json(run_dir / "quality.json", quality)
-            write_parquet("decisions", dec, str(run_dir / "decisions.parquet"))
-            write_parquet("outcomes", out, str(run_dir / "outcomes.parquet"))
-            write_parquet("resource_ledger", led, str(run_dir / "resource_ledger.parquet"))
-            ok, errors = verify_checksums(self.artifacts / study_id / run_id) if False else (True, [])
-            atomic_write_json(run_dir / "status.json", {
-                "status": "COMPLETE", "utc": utc_now(), "run_id": run_id,
-                "attempt_id": run_id + "-a1", "warnings": [],
-                "integrity": {"verified_after_checksums": True},
-            })
-            write_checksums(run_dir)
+            if (run_dir / "status.json").exists():
+                try:
+                    if json.loads((run_dir / "status.json").read_text()).get("status") == "COMPLETE":
+                        ok, _ = verify_checksums(run_dir)
+                        if ok:
+                            existing = json.loads((run_dir / "metrics.json").read_text())
+                            return {**existing, **existing.get("score", {}),
+                                    "run_id": run_id, "study_id": study_id,
+                                    "resumed_existing": True}
+                except Exception:
+                    pass
+            with study_lock(self.root, f"run-{study_id}-{run_id}"):
+                stage = run_dir.with_name(run_dir.name + f".tmp-{os.getpid()}")
+                if stage.exists():
+                    shutil.rmtree(stage)
+                stage.mkdir(parents=True, exist_ok=True)
+                try:
+                    atomic_write_text(stage / "resolved.yaml", yaml.safe_dump(self.cfg, sort_keys=True))
+                    atomic_write_json(stage / "manifest.json", manifest)
+                    atomic_write_json(stage / "seeds.json", seeds_json)
+                    atomic_write_json(stage / "metrics.json", metrics)
+                    atomic_write_json(stage / "quality.json", quality)
+                    write_parquet("decisions", dec, str(stage / "decisions.parquet"))
+                    write_parquet("outcomes", out, str(stage / "outcomes.parquet"))
+                    write_parquet("resource_ledger", led, str(stage / "resource_ledger.parquet"))
+                    atomic_write_json(stage / "status.json", {
+                        "status": "COMPLETE", "utc": utc_now(), "run_id": run_id,
+                        "attempt_id": run_id + "-a1", "warnings": [],
+                        "integrity": {"verified_after_checksums": True},
+                    })
+                    write_checksums(stage)
+                    ok, errors = verify_checksums(stage)
+                    if not ok:
+                        raise RuntimeError(f"run checksum verification failed: {errors}")
+                    if run_dir.exists():
+                        raise RuntimeError(f"refusing to overwrite incomplete existing run: {run_dir}")
+                    os.replace(stage, run_dir)
+                except Exception:
+                    if stage.exists():
+                        shutil.rmtree(stage, ignore_errors=True)
+                    raise
         return {**metrics, **score.to_dict(), "run_id": run_id, "study_id": study_id}
 
 

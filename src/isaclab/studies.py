@@ -22,6 +22,7 @@ from .events import generate_world, world_summary
 from .experiment import (StudyRunner, fit_assets, load_forecast, save_forecast,
                          paired_comparison, summarize_runs)
 from .metrics import aggregate_scores, score_episode
+from .locking import study_lock
 from .provenance import (atomic_write_json, atomic_write_text, environment_digest,
                          git_sha, make_study_id, sha256_file, sha256_json, utc_now)
 from .radio import fit_score_densities
@@ -327,7 +328,7 @@ def pilot(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "pilot") ->
             "study_dir": str(study_dir)}
 
 
-def freeze(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "confirmatory") -> dict[str, Any]:
+def _freeze_impl(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "confirmatory") -> dict[str, Any]:
     root = Path(root)
     plan = _plan(cfg)
     assets = fit_assets(cfg, plan["train_seeds"], plan["validation_seeds"], "useful")
@@ -363,27 +364,54 @@ def freeze(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "confirmat
     study_id = _study_id_from_payload(payload, root)
     payload["study_id"] = study_id
     study_dir = root / "artifacts" / study_id
-    (study_dir / "study").mkdir(parents=True, exist_ok=True)
-    _write_assets(study_dir, assets)
-    frozen_split_hash = freeze_split(split, study_dir / "study" / "split_manifest.json")
-    atomic_write_json(study_dir / "study" / "frozen_plan.json", payload)
-    atomic_write_json(study_dir / "study" / "parameters.json", params)
-    atomic_write_text(study_dir / "study" / "analysis_plan.md", analysis_plan)
+    manifest_path = study_dir / "study" / "freeze_manifest.json"
+    if manifest_path.exists():
+        existing = json.loads(manifest_path.read_text())
+        if (existing.get("study_id") == study_id and
+                existing.get("payload_hash") == sha256_json(payload)):
+            return {"study_id": study_id, "study_dir": str(study_dir),
+                    "params": params, "model_hash": existing.get("model_hash"),
+                    "split_hash": existing.get("split_hash"), "reused": True}
+        raise SystemExit(f"refusing to overwrite different frozen study {study_id}")
+    if study_dir.exists():
+        raise SystemExit(f"partial study directory exists without a valid freeze manifest: {study_dir}")
+    staging_root = root / "artifacts" / ".staging"
+    staging = staging_root / f"{study_id}-{os.getpid()}"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True, exist_ok=True)
+    try:
+        (staging / "study").mkdir(parents=True, exist_ok=True)
+        _write_assets(staging, assets)
+        frozen_split_hash = freeze_split(split, staging / "study" / "split_manifest.json")
+        atomic_write_json(staging / "study" / "frozen_plan.json", payload)
+        atomic_write_json(staging / "study" / "parameters.json", params)
+        atomic_write_text(staging / "study" / "analysis_plan.md", analysis_plan)
+        if grid:
+            pd.DataFrame(grid).to_csv(staging / "study" / "validation_threshold_grid.csv", index=False)
+        write_methods_and_limitations(staging, study_id, payload)
+        atomic_write_json(staging / "study" / "freeze_manifest.json", {
+            "utc": utc_now(), "study_id": study_id, "git_sha": git_sha(root),
+            "image_digest": _image_digest(root), "model_hash": assets.model_hash,
+            "split_hash": frozen_split_hash, "payload_hash": sha256_json(payload),
+            "threshold_grid": grid,
+        })
+        os.replace(staging, study_dir)
+    except Exception:
+        if staging.exists():
+            shutil.rmtree(staging, ignore_errors=True)
+        raise
     atomic_write_json(root / "artifacts" / "frozen" / f"{plan_name}.json",
                       {"study_id": study_id, "plan_name": plan_name,
                        "plan_fingerprint": config_fingerprint(cfg),
                        "frozen_utc": utc_now()})
-    if grid:
-        pd.DataFrame(grid).to_csv(study_dir / "study" / "validation_threshold_grid.csv", index=False)
-    write_methods_and_limitations(study_dir, study_id, payload)
-    atomic_write_json(study_dir / "study" / "freeze_manifest.json", {
-        "utc": utc_now(), "study_id": study_id, "git_sha": git_sha(root),
-        "image_digest": _image_digest(root), "model_hash": assets.model_hash,
-        "split_hash": frozen_split_hash, "payload_hash": sha256_json(payload),
-        "threshold_grid": grid,
-    })
     return {"study_id": study_id, "study_dir": str(study_dir), "params": params,
             "model_hash": assets.model_hash, "split_hash": split["split_hash"]}
+
+
+def freeze(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "confirmatory") -> dict[str, Any]:
+    with study_lock(root, f"freeze-{plan_name}"):
+        return _freeze_impl(root, cfg, plan_name)
 
 
 def _image_digest(root: Path) -> str | None:
@@ -414,8 +442,8 @@ def _load_frozen(root: Path, plan_name: str, cfg: Mapping[str, Any]) -> tuple[Pa
     return study_dir, frozen
 
 
-def evaluate(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "confirmatory",
-             gpus: str = "0") -> dict[str, Any]:
+def _evaluate_impl(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "confirmatory",
+                   gpus: str = "0") -> dict[str, Any]:
     root = Path(root)
     allowed = {str(g) for g in cfg["devices"]["allowed_gpus"]}
     req = {x.strip() for x in gpus.split(",") if x.strip()}
@@ -461,6 +489,12 @@ def evaluate(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "confirm
     return {"study_id": study_id, "n_primary": len(rows), "n_sensitivity": len(sens_rows),
             "n_stress": len(stress_rows), "report": rep, "verification": v,
             "study_dir": str(study_dir)}
+
+
+def evaluate(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "confirmatory",
+             gpus: str = "0") -> dict[str, Any]:
+    with study_lock(root, f"evaluate-{plan_name}"):
+        return _evaluate_impl(root, cfg, plan_name, gpus)
 
 
 def _cfg_override(cfg: Mapping[str, Any], **overrides: Any) -> dict[str, Any]:
