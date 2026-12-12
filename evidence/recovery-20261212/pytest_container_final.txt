@@ -1,0 +1,14 @@
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+docker compose run --rm -T isac test --kind cpu
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+ Container thevoc-isac-run-365a50a9cfe2 Creating 
+ Container thevoc-isac-run-365a50a9cfe2 Created 
+......................s...........................                       [100%]
+=============================== warnings summary ===============================
+tests/test_study_atomicity.py::test_study_lock_serializes_concurrent_writers
+tests/test_study_atomicity.py::test_study_lock_serializes_concurrent_writers
+  /usr/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=73) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+49 passed, 1 skipped, 2 deselected, 2 warnings in 6.79s
