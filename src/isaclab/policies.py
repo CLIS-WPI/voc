@@ -54,7 +54,7 @@ class DetectorState:
             return False
         self.updates += 1
         llr = log_likelihood_ratio(float(z), self.densities) if self.densities else float(z)
-        llr += float(self.prior_logodds)
+        llr += float(np.clip(self.prior_logodds, -8.0, 8.0))
         self.W = max(-self.h, self.W + llr)
         if self.W >= self.A:
             if t_ns >= self.reset_ns:
