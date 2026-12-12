@@ -1,0 +1,11 @@
+{
+  "image": "isaclab-phy-host:1.0.0",
+  "image_digest": "sha256:c296a9d979a943d3474d49eedbb27a00462298084170eb831e81174061d16488",
+  "sionna": "1.2.1",
+  "sionna_rt": "1.2.1",
+  "mitsuba": "3.7.1",
+  "drjit": "1.2.0",
+  "torch": "2.9.1+cu128",
+  "aerial_isac_sdk": "1.1.0",
+  "requires_host_optix_mount": true
+}

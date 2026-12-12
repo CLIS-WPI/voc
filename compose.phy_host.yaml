@@ -1,0 +1,32 @@
+services:
+  phy-host:
+    image: isaclab-phy-host:1.0.0
+    user: "1000:1000"
+    working_dir: /workspace
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=4g,mode=1777
+    volumes:
+      - ./artifacts:/workspace/artifacts:rw
+      - ./configs:/workspace/configs:ro
+      - ./data:/workspace/data:ro
+      - ./locks:/workspace/locks:ro
+      - ./evidence:/workspace/evidence:rw
+      - /usr/lib/x86_64-linux-gnu:/hostlibs:ro
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - NVIDIA_VISIBLE_DEVICES=0
+      - ISAC_ROOT=/workspace
+      - ISAC_GPU=0
+      - LD_LIBRARY_PATH=/hostlibs
+      - DRJIT_LIBOPTIX_PATH=/hostlibs/libnvoptix.so.1
+      - PYTHONPATH=/opt/venvs/core/lib/python3.12/site-packages
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    shm_size: 2g

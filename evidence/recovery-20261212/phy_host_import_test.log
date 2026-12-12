@@ -1,0 +1,3 @@
+jitc_llvm_init(): LLVM API initialization failed ..
+{"torch": "2.9.1+cu128", "sionna": "1.2.1", "mitsuba": "3.7.1", "drjit": "1.2.0", "cuda": true}
+{"tau": [1.3342563498497384e-08, 1.491743972792392e-08], "doppler": [11.674744606018066, 10.442191123962402], "valid": [true, true]}

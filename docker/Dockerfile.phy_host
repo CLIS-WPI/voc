@@ -1,0 +1,10 @@
+FROM isaclab:1.0.0
+USER root
+COPY vendor/phy_wheels /tmp/wheels
+RUN python3.12 -m venv --system-site-packages /opt/venvs/phy_host && \
+    /opt/venvs/phy_host/bin/pip install --no-cache-dir --no-deps /tmp/wheels/*.whl && \
+    /opt/venvs/phy_host/bin/pip install --no-cache-dir importlib_resources pythreejs ipywidgets typing_extensions
+COPY vendor/aerial-isac-sdk /opt/aerial-isac-sdk
+RUN /opt/venvs/phy_host/bin/pip install --no-cache-dir --no-deps /opt/aerial-isac-sdk || true
+USER 1000:1000
+ENV PATH=/opt/venvs/phy_host/bin:$PATH

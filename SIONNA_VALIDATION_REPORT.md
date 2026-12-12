@@ -57,3 +57,28 @@ claimed. Conventional analytic processing remains the only executed path.
 - Aerial IQ replay: BLOCKED (missing authorized IQ).
 - NeuralMTI: BLOCKED.
 - No synthetic result is relabeled as measured.
+
+## Controlled compatibility matrix
+
+| Runtime | OptiX/library exposure | RT result |
+|---|---|---|
+| Host Python environment | host driver + OptiX visible | **PASS** |
+| Container, Sionna 1.2.1 / Mitsuba 3.7.1 / Dr.Jit 1.2.0 | host `/usr/lib/x86_64-linux-gnu` and `libnvoptix.so.1` mounted | **PASS** |
+| Container, Sionna 2.2.0 / Mitsuba 3.9.1 / Dr.Jit 1.5.0 | host OptiX library mounted | **FAIL** (`OPTIX_ERROR_UNKNOWN`) |
+
+Working isolated image: `isaclab-phy-host:1.0.0`,
+`sha256:c296a9d979a943d3474d49eedbb27a00462298084170eb831e81174061d16488`.
+It requires the host OptiX/driver libraries to be mounted read-only at
+`/hostlibs` and `DRJIT_LIBOPTIX_PATH=/hostlibs/libnvoptix.so.1`. This is a
+host-coupled OptiX dependency, not a fully self-contained image.
+
+Observed in the isolated working container:
+
+- torch `2.9.1+cu128`, Sionna `1.2.1`, Mitsuba `3.7.1`, Dr.Jit `1.2.0`
+- GPU `NVIDIA H100 NVL`, CUDA available
+- LOS delay `1.3342563498497384e-08 s`
+- reflected delay `1.491743972792392e-08 s`
+- Doppler `11.674744606018066 Hz` and `10.442191123962402 Hz`
+- both paths valid
+
+The newer stack remains blocked for container OptiX even with the host libraries.
