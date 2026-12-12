@@ -1,8 +1,8 @@
 {
   "image": "isaclab:1.0.0",
-  "image_digest": "sha256:1c3e1db92368ceda6f3f14b3eef46fccb767e24913b94f39f36c089ea88bcf91",
-  "size_bytes": 15333022032,
-  "recorded_utc": "2026-12-12T02:31:47Z",
+  "image_digest": "sha256:13aacafccec2b64f386ad661e084c089b3cac2631b239ca7bc5f6fa6ff9a5617",
+  "size_bytes": 15333056115,
+  "recorded_utc": "2026-12-12T04:30:58Z",
   "base": "nvidia/cuda:13.0.0-devel-ubuntu22.04@sha256:e2643be902109ce09777070c45834c74c76f89a1df84ade6455c0e8013312f3f",
   "note": "local image ID; registry digest is not assigned without push"
 }
