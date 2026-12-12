@@ -635,6 +635,29 @@ def _stress_world(w, scenario: str, seed: int, cfg: Mapping[str, Any]):
         keep = [p for p in w.packets
                 if np.random.default_rng(zlib.crc32(f"{seed}:{p['observed_ns']}".encode())).random() > 0.5]
         w.packets = keep
+    elif scenario == "correlated_loss":
+        # Drop runs of 5 packets, matched to the independent-loss mean of 0.5.
+        rng = np.random.default_rng(seed)
+        keep, i = [], 0
+        while i < len(w.packets):
+            if rng.random() < 0.5:
+                keep.append(w.packets[i])
+                i += 1
+            else:
+                i += 5
+        w.packets = keep
+    elif scenario == "sham_cue":
+        # Rotate all packet histories by half a world: burst frequency and
+        # duration are preserved, but association with onset is destroyed.
+        shift = w.duration_ns // 2
+        for p in w.packets:
+            obs = int((p["observed_ns"] + shift) % w.duration_ns)
+            delta = int(p["available_ns"] - p["observed_ns"])
+            p["issue_ns"] = obs
+            p["observed_ns"] = obs
+            p["available_ns"] = min(w.duration_ns, obs + max(0, delta))
+            p["feature_ready_ns"] = p["available_ns"]
+        w.packets.sort(key=lambda p: (p["observed_ns"], p["available_ns"]))
     elif scenario == "new_device":
         rng = np.random.default_rng(seed)
         extra = []

@@ -124,9 +124,14 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
             policy.on_complete(gid, t_ns)
             w_before = float(policy.det.W)
             alarm = policy.det.update(z, t_ns, key=(policy.name, gid))
+            sample_times = sorted(int(t) for t, _ in samples)
+            gaps = [b - a for a, b in zip(sample_times, sample_times[1:])]
             detector_updates.append({
                 "time_ns": int(t_ns), "look_gid": int(gid),
                 "n_samples": int(meta.get("n_samples", 0)),
+                "first_sample_ns": sample_times[0] if sample_times else None,
+                "last_sample_ns": sample_times[-1] if sample_times else None,
+                "max_gap_ns": max(gaps) if gaps else None,
                 "z": float(z) if z is not None else None,
                 "W_before": w_before, "W_after": float(policy.det.W),
                 "alarm": bool(alarm),

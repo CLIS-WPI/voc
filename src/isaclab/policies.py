@@ -189,6 +189,27 @@ class DeCuSumPolicy(BasePolicy):
         return []
 
 
+class CorrectedDeCuSumPolicy(BasePolicy):
+    """Explicit fallback/recovery DE-CuSum variant for scheduler semantics."""
+
+    name = "de_cusum_corrected"
+
+    def decide(self, t_ns, slot, ctx):
+        if self.pending is not None:
+            return []
+        if not self.can_start(t_ns):
+            return []
+        self.det.recover()
+        stale = (self.last_complete_ns < 0 or
+                 (t_ns - self.last_complete_ns) >= self.max_gap_ns)
+        if self.det.W >= 0 or stale:
+            st = slot + int(self.cfg["time"]["ctrl_delay_slots"] +
+                            self.cfg["time"]["lead_slots"])
+            look = self.make_look(st, ctx["n_slots"])
+            return [look] if look else []
+        return []
+
+
 class TrafficOnlyPolicy(BasePolicy):
     name = "traffic_only"
     uses_traffic = True
@@ -303,13 +324,19 @@ class CommPriorFusedPolicy(FusedPolicy):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.prior_weight = 1.0
+        self._prior_consumed = False
+        self._last_prior = None
 
     def decide(self, t_ns, slot, ctx):
+        self.det.prior_logodds = 0.0
         p = float(np.clip(ctx.get("forecast", 0.0), 1e-4, 1.0 - 1e-4))
         age = float(ctx.get("age_s", 1e9))
         usable = age * 1e9 <= self.ttl_ns
-        self.det.prior_logodds = (self.prior_weight * np.log(p / (1.0 - p))
-                                  if usable else 0.0)
+        vintage = (round(p, 6), round(age, 6))
+        if usable and (not self._prior_consumed or vintage != self._last_prior):
+            self.det.prior_logodds = self.prior_weight * np.log(p / (1.0 - p))
+            self._last_prior = vintage
+            self._prior_consumed = True
         return super().decide(t_ns, slot, ctx)
 
 
@@ -506,6 +533,7 @@ POLICIES = {
     "randomized": RandomizedPolicy,
     "fixed_burst": FixedBurstPolicy,
     "s0_decusum": DeCuSumPolicy,
+    "de_cusum_corrected": CorrectedDeCuSumPolicy,
     "traffic_only": TrafficOnlyPolicy,
     "fused_s2": FusedPolicy,
     "oracle": OraclePolicy,

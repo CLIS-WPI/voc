@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "checks": {
+    "sensitivity_rows": 28,
+    "stress_rows": 20,
+    "delay_rows": 4,
+    "load_rows": 4,
+    "snr_rows": 4,
+    "misassociation_rows": 2,
+    "false_command_rows": 2,
+    "correlated_loss_rows": 2,
+    "sham_cue_rows": 2
+  }
+}

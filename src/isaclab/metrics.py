@@ -22,6 +22,9 @@ class EpisodeScore:
     idle_s: float
     latency_ms: list[float]
     classifications: list[dict[str, Any]]
+    mask_start_ns: int = 0
+    mask_end_ns: int = 0
+    excluded_events: int = 0
 
     @property
     def p_fail(self) -> float:
@@ -41,6 +44,8 @@ class EpisodeScore:
             "latency_ms_median": float(np.median(self.latency_ms)) if self.latency_ms else None,
             "latency_ms_p95": float(np.percentile(self.latency_ms, 95)) if self.latency_ms else None,
             "latency_ms_n": len(self.latency_ms),
+            "mask_start_ns": self.mask_start_ns, "mask_end_ns": self.mask_end_ns,
+            "excluded_events": self.excluded_events,
         }
 
 
@@ -57,8 +62,12 @@ def score_episode(world, alarms_ns: Sequence[int], deadline_ms: float = 200.0,
                   warmup_s: float = 2.0, target_key: str = "robot-0") -> EpisodeScore:
     deadline_ns = int(deadline_ms * NS_PER_MS)
     warmup_ns = int(warmup_s * NS_PER_S)
-    events = [e for e in world.events if e["onset_ns"] >= warmup_ns]
-    alarms = sorted(int(a) for a in alarms_ns)
+    valid_end_ns = int(world.duration_ns)
+    events = [e for e in world.events
+              if warmup_ns <= e["onset_ns"] and e["end_ns"] <= valid_end_ns]
+    excluded = len(world.events) - len(events)
+    alarms = sorted(int(a) for a in alarms_ns
+                    if warmup_ns <= int(a) <= valid_end_ns)
     matched_events: set[int] = set()
     classifications: list[dict[str, Any]] = []
     latency: list[float] = []
@@ -118,6 +127,8 @@ def score_episode(world, alarms_ns: Sequence[int], deadline_ms: float = 200.0,
         n_eligible=len(events), timely=timely, late=late, missed=missed, early=early,
         duplicate=duplicate, false_alarms=fa, idle_s=idle_ns / NS_PER_S,
         latency_ms=latency, classifications=classifications,
+        mask_start_ns=warmup_ns, mask_end_ns=valid_end_ns,
+        excluded_events=excluded,
     )
 
 
