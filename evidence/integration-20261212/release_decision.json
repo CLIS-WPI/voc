@@ -1,0 +1,44 @@
+{
+  "branch": "integration/voc-glrt-docker",
+  "source_commit": "689d371336247e1b9d8379c11cdea27884e61795",
+  "source_tree_hash": "2e16dfdaf3496c4d76b4ec764f4035d61a0ee509a72a3a6a19450ab1719e34f0",
+  "large_scale_confirmation": "HOLD",
+  "reason_for_hold": "Awaiting independent review of integration and development evidence, as ordered. Open scientific issues: no cue benefit under TASK_DRIVEN traffic, 0.5 Hz oscillator drift breaks false-alarm calibration, stationary-control upper bounds 1.0 to 1.2 per minute on 40 worlds, nonuniform sampling shows no effect.",
+  "decisions": {
+    "docker_environment_and_make_targets": "READY_FOR_REVIEW",
+    "glrt_kernel_and_independent_reference": "READY_FOR_REVIEW",
+    "detector_parity_with_audit": "READY_FOR_REVIEW",
+    "scheduler_and_feasible_sampling": "READY_FOR_REVIEW",
+    "historical_regression": "READY_FOR_REVIEW",
+    "development_study_controlled_cue_5pct": "READY_FOR_REVIEW",
+    "development_study_controlled_cue_2p5pct": "HOLD",
+    "development_study_task_driven": "HOLD",
+    "nonuniform_sampling_claim": "HOLD",
+    "robustness_to_oscillator_drift": "HOLD",
+    "physical_path_known_geometry_fixture": "READY_FOR_REVIEW",
+    "physical_path_aerial_reference_replay": "BLOCKED",
+    "neuralmti_secondary": "BLOCKED"
+  },
+  "blocked_details": {
+    "aerial_reference_replay": {
+      "reason": "NVIDIA traces 002 and 008 carry no motion-onset labels (002 has camera target tracks only, 008 none); only 32 MiB prefixes are fetched, full traces are about 16 GB each.",
+      "exact_command": "make fetch SOURCE=nvidia RUNS=002,008 TRACE_BYTES=17179869184"
+    },
+    "neuralmti_secondary": {
+      "reason": "Package and weights absent from every image and vendor tree.",
+      "exact_command": "python -c 'import neuralmti'",
+      "error": "ModuleNotFoundError: No module named 'neuralmti'"
+    }
+  },
+  "not_done_by_design": [
+    "merge into main",
+    "confirmatory execution",
+    "use of reserved or consumed seeds",
+    "external messages"
+  ],
+  "frozen_studies_untouched": [
+    "study-d7cb97256544f7018e43",
+    "study-0ba4f0ea665f4eb300d1",
+    "study-68b55a0ec461da283d6b (never executed)"
+  ]
+}
