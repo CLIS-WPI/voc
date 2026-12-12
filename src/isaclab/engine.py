@@ -148,7 +148,9 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
             ctx = {
                 "n_slots": n_slots, "forecast": float(p_series[i_series]),
                 "age_s": float(age_series[i_series]), "oracle_onsets": ctx_onsets,
-                "slot": slot,
+                "slot": slot, "budget_tokens": float(scheduler.s.tokens),
+                "budget_capacity": float(scheduler.s.capacity),
+                "budget_remaining": int(scheduler.s.total_cap - scheduler.s.granted),
             }
             looks = policy.decide(int(t_ns), slot, ctx)
             for look in looks:

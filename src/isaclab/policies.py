@@ -293,6 +293,171 @@ class OracleV2Policy(OraclePolicy):
         return []
 
 
+def _sigmoid(x: float) -> float:
+    return 1.0 / (1.0 + np.exp(-float(np.clip(x, -30.0, 30.0))))
+
+
+def _posterior(forecast: float, statistic: float) -> float:
+    p = float(np.clip(forecast, 1e-6, 1.0 - 1e-6))
+    return _sigmoid(np.log(p / (1.0 - p)) + float(np.clip(statistic, -8.0, 8.0)))
+
+
+class BayesAdaptivePolicy(BasePolicy):
+    """Candidate Bayesian adaptive scheduler (development diagnostic)."""
+
+    name = "bayes_adaptive"
+    uses_traffic = True
+
+    def decide(self, t_ns, slot, ctx):
+        self.det.recover()
+        p = float(ctx.get("forecast", 0.0))
+        age = float(ctx.get("age_s", 1e9))
+        posterior = _posterior(p, self.det.W)
+        armed = posterior >= 0.55 and age * 1e9 <= self.ttl_ns
+        if armed:
+            self.trigger_latch_ns = t_ns
+        latched = (self.trigger_latch_ns is not None and
+                   (t_ns - self.trigger_latch_ns) <= self.ttl_ns)
+        stale = (self.last_complete_ns < 0 or
+                 (t_ns - self.last_complete_ns) >= self.max_gap_ns)
+        if self.pending is not None:
+            return []
+        if latched or (self.can_start(t_ns) and (posterior >= 0.55 or self.det.W >= 0 or stale)):
+            self.trigger_latch_ns = None
+            st = slot + int(self.cfg["time"]["ctrl_delay_slots"] + self.cfg["time"]["lead_slots"])
+            look = self.make_look(st, ctx["n_slots"])
+            return [look] if look else []
+        return []
+
+
+class VoISchedulingPolicy(BasePolicy):
+    """Candidate value-of-information scheduler using a declared loss model."""
+
+    name = "voi_scheduling"
+    uses_traffic = True
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.detect_prob = 0.80
+        self.cost = 0.25
+        self.false_alarm_cost = 0.10
+
+    def decide(self, t_ns, slot, ctx):
+        self.det.recover()
+        p = float(ctx.get("forecast", 0.0))
+        age = float(ctx.get("age_s", 1e9))
+        posterior = _posterior(p, self.det.W)
+        if self.pending is not None or not self.can_start(t_ns):
+            return []
+        q_wait = posterior
+        q_sense = (self.cost + (1.0 - posterior) * self.false_alarm_cost +
+                   posterior * (1.0 - self.detect_prob))
+        stale = (self.last_complete_ns < 0 or
+                 (t_ns - self.last_complete_ns) >= self.max_gap_ns)
+        cue_action = (q_wait - q_sense > 0.0 and posterior >= 0.25 and
+                      age * 1e9 <= self.ttl_ns)
+        if not cue_action and not stale:
+            return []
+        st = slot + int(self.cfg["time"]["ctrl_delay_slots"] + self.cfg["time"]["lead_slots"])
+        look = self.make_look(st, ctx["n_slots"])
+        return [look] if look else []
+
+
+class PredictiveReservationPolicy(BasePolicy):
+    """Candidate reservation scheduler that shifts the burst after a cue."""
+
+    name = "predictive_reservation"
+    uses_traffic = True
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.reserve_slots = 20
+
+    def decide(self, t_ns, slot, ctx):
+        self.det.recover()
+        p = float(ctx.get("forecast", 0.0))
+        age = float(ctx.get("age_s", 1e9))
+        if self.pending is not None or not self.can_start(t_ns):
+            return []
+        if p >= self.theta and age * 1e9 <= self.ttl_ns:
+            st = slot + int(self.cfg["time"]["ctrl_delay_slots"] +
+                            self.cfg["time"]["lead_slots"]) + self.reserve_slots
+            look = self.make_look(st, ctx["n_slots"])
+            return [look] if look else []
+        stale = (self.last_complete_ns < 0 or
+                 (t_ns - self.last_complete_ns) >= self.max_gap_ns)
+        if stale:
+            st = slot + int(self.cfg["time"]["ctrl_delay_slots"] + self.cfg["time"]["lead_slots"])
+            look = self.make_look(st, ctx["n_slots"])
+            return [look] if look else []
+        return []
+
+
+class CommAssistedDeCuSumPolicy(BasePolicy):
+    """Candidate communication-assisted DE-CuSum with an onset-aligned burst."""
+
+    name = "comm_de_cusum"
+    uses_traffic = True
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.extra_lead_slots = 10
+
+    def decide(self, t_ns, slot, ctx):
+        self.det.recover()
+        p = float(ctx.get("forecast", 0.0))
+        age = float(ctx.get("age_s", 1e9))
+        trigger = p >= self.theta and age * 1e9 <= self.ttl_ns
+        if trigger:
+            self.trigger_latch_ns = t_ns
+        latched = (self.trigger_latch_ns is not None and
+                   (t_ns - self.trigger_latch_ns) <= self.ttl_ns)
+        stale = (self.last_complete_ns < 0 or
+                 (t_ns - self.last_complete_ns) >= self.max_gap_ns)
+        if self.pending is not None:
+            return []
+        if latched or (self.can_start(t_ns) and (self.det.W >= 0 or stale)):
+            self.trigger_latch_ns = None
+            extra = self.extra_lead_slots if trigger else 0
+            st = slot + int(self.cfg["time"]["ctrl_delay_slots"] +
+                            self.cfg["time"]["lead_slots"]) + extra
+            look = self.make_look(st, ctx["n_slots"])
+            return [look] if look else []
+        return []
+
+
+class BayesianVoIPolicy(BayesAdaptivePolicy):
+    """Candidate combined Bayesian posterior and VoI scheduler."""
+
+    name = "bayes_voi"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.detect_prob = 0.80
+        self.cost = 0.20
+        self.false_alarm_cost = 0.08
+
+    def decide(self, t_ns, slot, ctx):
+        self.det.recover()
+        p = float(ctx.get("forecast", 0.0))
+        age = float(ctx.get("age_s", 1e9))
+        posterior = _posterior(p, self.det.W)
+        if self.pending is not None or not self.can_start(t_ns):
+            return []
+        q_wait = posterior
+        q_sense = (self.cost + (1.0 - posterior) * self.false_alarm_cost +
+                   posterior * (1.0 - self.detect_prob))
+        stale = (self.last_complete_ns < 0 or
+                 (t_ns - self.last_complete_ns) >= self.max_gap_ns)
+        cue_action = (q_wait - q_sense > 0.0 and posterior >= 0.35 and
+                      age * 1e9 <= self.ttl_ns)
+        if not cue_action and not stale:
+            return []
+        st = slot + int(self.cfg["time"]["ctrl_delay_slots"] + self.cfg["time"]["lead_slots"])
+        look = self.make_look(st, ctx["n_slots"])
+        return [look] if look else []
+
+
 POLICIES = {
     "periodic": PeriodicPolicy,
     "randomized": RandomizedPolicy,
@@ -302,6 +467,11 @@ POLICIES = {
     "fused_s2": FusedPolicy,
     "oracle": OraclePolicy,
     "oracle_v2": OracleV2Policy,
+    "bayes_adaptive": BayesAdaptivePolicy,
+    "voi_scheduling": VoISchedulingPolicy,
+    "predictive_reservation": PredictiveReservationPolicy,
+    "comm_de_cusum": CommAssistedDeCuSumPolicy,
+    "bayes_voi": BayesianVoIPolicy,
 }
 
 
