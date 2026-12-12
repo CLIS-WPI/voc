@@ -1,0 +1,10 @@
+{
+  "n_events": 24,
+  "n_worlds_with_events": 23,
+  "both_timely": 4,
+  "fused_only": 2,
+  "nocomms_only": 0,
+  "neither": 18,
+  "fused_timely": 6,
+  "nocomms_timely": 4
+}

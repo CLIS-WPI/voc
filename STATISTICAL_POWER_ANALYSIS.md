@@ -20,33 +20,48 @@ trajectory do not increase the event count.
 
 ## 2. Event-level paired outcomes
 
-The eligible-event analysis is 24 events. The observed discordance pattern is
-approximately:
+The exact paired table was reconstructed directly from the event-level outcome
+records. Timely means a matched alarm at or before the 200 ms deadline; a late
+matched alarm is not counted as timely.
 
 | Outcome | Count |
 |---|---:|
-| both timely | 12 |
+| both timely | 4 |
 | fused only timely | 2 |
 | no-comms only timely | 0 |
-| neither timely | 10 |
+| neither timely | 18 |
+| **total** | **24** |
 
-This is consistent with the reported two-event difference. It is a small
-sample, and the confidence interval includes zero.
+Marginal checks: fused timely = 4 + 2 = 6; no-comms timely = 4 + 0 = 4;
+4 + 2 + 0 + 18 = 24. The previous 12/2/0/10 table was impossible because it
+counted late matched alarms as successes. Source:
+`artifacts/audit/study-0ba4f0ea665f4eb300d1/primary_event_table/event_paired.csv`.
+
+The 24 events occur in 23 worlds; 22 worlds contribute one event and one world
+contributes two. The two discordant events are in different worlds. This
+within-world dependence is small but is retained in the cluster calculation.
 
 ## 3. Normal-approximation power
 
 Using a paired binary normal approximation with two-sided α = 0.05 and the
-observed discordance proportions (2/24 vs 0/24):
+verified discordance (2 fused-only, 0 no-comms-only):
 
-| Target power | Required independent eligible events |
+| Target power | Required independent eligible events (event-level) |
 |---|---:|
 | 80% | 92 |
 | 90% | 122 |
 
-These are approximate design numbers, not guarantees. They assume the observed
-discordance is stable and that events are independent. A conservative design
-should add margin for uncertainty in the event rate and for heterogeneity across
-worlds.
+A cluster-aware calculation uses the 23 world clusters and resamples whole
+worlds, not events. The observed world differences are 21 zeros and two +1
+differences (mean +0.0870, SD 0.2881). The corresponding approximate requirement
+is 86 worlds for 80% power and 116 worlds for 90% power, or about 90 and 121
+events at the observed 24/23 event rate. Both calculations are approximate; the
+design uses 1,500 worlds, which exceeds either requirement and leaves margin for
+event-rate heterogeneity. The event count must still be reported from the actual
+run; world count is not evidence.
+
+These are design numbers, not guarantees. They assume stable discordance and do
+not use future confirmatory outcomes.
 
 ## 4. False-alarm exposure
 

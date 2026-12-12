@@ -95,6 +95,9 @@ def main() -> int:
         src = audit / name
         if src.exists():
             shutil.copytree(src, pkg / "supplement" / name, dirs_exist_ok=True)
+    src = audit / "primary_event_table"
+    if src.exists():
+        shutil.copytree(src, pkg / "data" / "primary_event_table", dirs_exist_ok=True)
 
     shutil.copytree(study / "study", pkg / "frozen_study", dirs_exist_ok=True)
     for f in ("configs/confirmatory.yaml", "compose.yaml", "docker/Dockerfile",

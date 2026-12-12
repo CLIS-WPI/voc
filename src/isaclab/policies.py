@@ -33,6 +33,7 @@ class DetectorState:
         self.h = float(s["decusum_h"])
         self.mu = float(s["decusum_mu"])
         self.W = 0.0
+        self.prior_logodds = 0.0
         self.densities = densities
         self.refractory_ns = int(s["refractory_s"] * 1e9)
         self.reset_ns = 0
@@ -53,6 +54,7 @@ class DetectorState:
             return False
         self.updates += 1
         llr = log_likelihood_ratio(float(z), self.densities) if self.densities else float(z)
+        llr += float(self.prior_logodds)
         self.W = max(-self.h, self.W + llr)
         if self.W >= self.A:
             if t_ns >= self.reset_ns:
@@ -293,6 +295,24 @@ class OracleV2Policy(OraclePolicy):
         return []
 
 
+class CommPriorFusedPolicy(FusedPolicy):
+    """Fused scheduling with a causal communication-derived detector prior."""
+
+    name = "fused_prior"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.prior_weight = 1.0
+
+    def decide(self, t_ns, slot, ctx):
+        p = float(np.clip(ctx.get("forecast", 0.0), 1e-4, 1.0 - 1e-4))
+        age = float(ctx.get("age_s", 1e9))
+        usable = age * 1e9 <= self.ttl_ns
+        self.det.prior_logodds = (self.prior_weight * np.log(p / (1.0 - p))
+                                  if usable else 0.0)
+        return super().decide(t_ns, slot, ctx)
+
+
 def _sigmoid(x: float) -> float:
     return 1.0 / (1.0 + np.exp(-float(np.clip(x, -30.0, 30.0))))
 
@@ -467,6 +487,7 @@ POLICIES = {
     "fused_s2": FusedPolicy,
     "oracle": OraclePolicy,
     "oracle_v2": OracleV2Policy,
+    "fused_prior": CommPriorFusedPolicy,
     "bayes_adaptive": BayesAdaptivePolicy,
     "voi_scheduling": VoISchedulingPolicy,
     "predictive_reservation": PredictiveReservationPolicy,
