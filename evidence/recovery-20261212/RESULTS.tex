@@ -1,0 +1,52 @@
+% Synthetic-only Results section draft. Compile with the manuscript preamble.
+\section{Results}
+
+The confirmatory synthetic comparison is inconclusive. At the 5\% operating
+point with a useful cue, fused S2 produced 6 timely detections among 24 eligible
+events, whereas the communication-disabled controller produced 4. The mean
+per-world deadline-failure difference was $-8.70$ percentage points (95\% CI
+$-21.74$ to $0.00$), and the pooled event-weighted difference was $-8.33$
+percentage points (95\% CI $-21.05$ to $0.00$). Both intervals include zero.
+The result therefore does not establish a benefit of communication side
+information in this sample.
+
+At the 2.5\% operating point, the descriptive direction reversed. Fused S2
+produced 3 timely detections and the communication-disabled controller produced
+5; the world-mean difference was $+8.70$ percentage points (95\% CI $0.00$ to
+$21.74$). This reversal is reported rather than suppressed.
+
+Realized sensing cost was effectively equal. At 5\%, fused S2 used 1.007\% of
+eligible resource elements and the disabled-fusion controller used 0.999\%, a
+difference of 0.0079 percentage points, inside the prespecified 0.1-point
+tolerance. No cost saving is claimed because the policies were not matched at a
+common reliability and no false-alarm-compliant operating point was established.
+At 5\%, fused S2 recorded 17 false alarms and no-comms 16 over 1,124.79
+eligible idle seconds. The point rates were 0.907/min and 0.853/min, but the
+one-sided 95\% upper bounds were 1.360/min and 1.296/min, above the 1/min
+target. The false-alarm constraint is not certified. At 2.5\%, the point rates
+were above the target.
+
+Seven of 30 worlds contained no eligible events. Those worlds did not enter
+either deadline-failure estimate, but they contributed idle exposure and
+realized cost. The 23 event-bearing worlds contained 24 eligible events and
+supplied the paired failure analysis.
+
+The Oracle diagnostic explains why perfect onset knowledge did not imply timely
+detection. Every onset was covered by a look and every event had post-onset
+samples before the deadline. The original Oracle requested exactly two
+near-event looks: one covering look straddled the onset, and one post-onset look
+followed. The best post-onset log-likelihood ratio was about 7.36; with an
+accumulator of $-2$ and threshold $A=8$, that look reached about 5.36. Across
+event-bearing worlds, the Oracle produced 0 timely, 10 late and 14 missed
+detections. A versioned 1-s post-onset horizon improved the diagnostic to 7
+timely, 12 late and 5 missed, but remained detector-limited. The Oracle is a
+diagnostic reference, not an upper bound.
+
+Candidate Bayesian and value-of-information schedulers were evaluated only on
+development seeds 2000--2009, not on the confirmatory test seeds. None improved
+on the sensing-only baseline in that nine-event diagnostic; several tied it and
+some underperformed. These are negative/neutral engineering results and are
+retained in the record.
+
+All numbers above are SYNTHETIC. No ray-traced, measured-IQ, NeuralMTI or
+paired-lab result is reported.

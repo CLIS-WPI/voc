@@ -1,0 +1,32 @@
+\section{Methods}
+
+This recovery revision preserves the historical synthetic study and separates
+four evidence classes: synthetic simulation, ray-traced simulation, measured
+replay, and paired physical measurement. The primary historical comparison is
+fused S2 versus the communication-disabled fused controller at the 5\% budget
+and 200 ms deadline with a useful cue. The 2.5\% budget is secondary. The
+sensing-only S0 DE-CuSum reference is reported separately. All results below are
+SYNTHETIC unless explicitly labelled otherwise.
+
+The event generator uses a latent task, command transport, actuation lag,
+physical trajectory and speed-derived labels. Packet issue, observation,
+availability, feature-ready, decision, request, admission, acquisition, delivery
+and detector-update times are integer nanoseconds. Features require all timestamps
+to be at or before the decision time; future packets and labels are causally
+excluded. Controlled-cue worlds are identified separately from task-driven
+worlds. The repaired generator is not used to rewrite the historical frozen
+study.
+
+The scheduler is a common causal token bucket with explicit request, denial,
+grant, busy-opportunity and delivery records. Detector thresholds were selected
+only on development data. The primary inference units are independent worlds;
+pooled event-weighted failure is the primary estimand and the mean paired world
+difference is secondary. A false alarm is counted only outside eligible event
+windows; late alarms are failures. The false-alarm target is one per eligible
+idle minute, with a one-sided upper bound.
+
+Host Sionna RT 1.2.1 validation used the approved GPU 0 and an unmodified
+single-reflector scene. A separate physical-layer image with Sionna 2.2.0,
+Mitsuba 3.9.1 and the Aerial ISAC SDK 1.1.0 was built and imports successfully.
+Container OptiX execution is blocked; measured IQ and NeuralMTI are unavailable.
+No synthetic result is described as measured or ray-traced.

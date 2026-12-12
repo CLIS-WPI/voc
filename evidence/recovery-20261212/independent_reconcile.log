@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "checks": {
+    "events": true,
+    "worlds": true,
+    "fused_marginal": true,
+    "nocomms_marginal": true,
+    "both": true,
+    "fused_only": true,
+    "nocomms_only": true,
+    "neither": true,
+    "contingency_file": true,
+    "2p5_marginals": true,
+    "2p5_total": true
+  },
+  "sha256": {
+    "event_pairs.csv": "fa4fcfbead54a1c3923b9b388e9546dc0a0124f7dfa40779fa87f2e0170dc7f4",
+    "event_pairs_2p5pct.csv": "9be5350c1a3c32c059efbd659388fdd4b783e07344406426162d9de71267e74f",
+    "event_pairs_contingency_5pct.csv": "ae9dbe4cf98b2cdfd1f75bbaed1f813c2ae8c0516e123390a498c63bc9eaa96c"
+  }
+}
