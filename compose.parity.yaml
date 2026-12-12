@@ -1,0 +1,8 @@
+# Read-only mount of the audit branch's raw per-world score arrays, for the
+# look-level detector parity check only. Nothing is written there.
+services:
+  isac:
+    environment:
+      - ISAC_AUDIT_REF=/audit_ref
+    volumes:
+      - ${AUDIT_REF_DIR:?set AUDIT_REF_DIR to the audit worlds directory}:/audit_ref:ro

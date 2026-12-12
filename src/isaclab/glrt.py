@@ -78,11 +78,16 @@ def score_glrt(samples: list[np.ndarray] | np.ndarray,
                fmax_hz: float = 40.0,
                cap: int = 16,
                frequency_hz: float | None = None,
-               sigma2: float = 1.0) -> LookScore:
+               sigma2: float = 1.0,
+               bank_span_s: float | None = None) -> LookScore:
     """Score one look. `frequency_hz` selects the known-Doppler diagnostic.
 
     `sigma2` is accepted so callers can pass the radio noise floor. The F ratio
     does not use it. The coherent power diagnostic does.
+
+    `bank_span_s` sizes the Doppler bank from the nominal (scheduled) look span,
+    as the audit does, so the bank does not change with the realized mask. When
+    it is None the span of the usable samples is used.
     """
     y, times, m, err = _as_matrix(samples, times_s, mask)
     if err:
@@ -98,7 +103,7 @@ def score_glrt(samples: list[np.ndarray] | np.ndarray,
     # Constant clutter, per subcarrier, on the observed samples only.
     centered = obs - obs.mean(axis=0, keepdims=True)
     e0 = float(np.sum(np.abs(centered) ** 2))
-    duration = float(t.max() - t.min())
+    duration = float(t.max() - t.min()) if bank_span_s is None else float(bank_span_s)
     if frequency_hz is None:
         freqs = doppler_bank(duration, fmax_hz=fmax_hz, cap=cap)
     else:

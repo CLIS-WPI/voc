@@ -1,0 +1,90 @@
+{
+  "elapsed_s": 10.404892444610596,
+  "energy_66ms": {
+    "audit_detections": 0,
+    "audit_false_alarms": 39,
+    "detections": 0,
+    "false_alarms": 39,
+    "statistic": "exp(motion_score) equals the audit's e/(2 sigma^2)",
+    "threshold_from_audit": 1.1548272061347946
+  },
+  "geometries": {
+    "e8_66ms": {
+      "audit_detections": 100,
+      "audit_fa_upper95_per_min": 0.9498538738578952,
+      "audit_false_alarms": 57,
+      "audit_idle_looks": null,
+      "audit_idle_s": 4489.264000000004,
+      "detections": 100,
+      "events": 100,
+      "fa_per_min": 0.7618175273274194,
+      "fa_upper95_per_min": 0.949853873857896,
+      "false_alarms": 57,
+      "idle_looks": 67349,
+      "idle_mean": 1.0762582717768574,
+      "idle_s": 4489.264,
+      "idle_std": 0.13125950175577916,
+      "threshold_from_audit": 1.5497574609518034
+    },
+    "u12_66ms": {
+      "audit_detections": 99,
+      "audit_fa_upper95_per_min": 1.243939434936889,
+      "audit_false_alarms": 77,
+      "audit_idle_looks": 67349,
+      "audit_idle_s": 4489.264000000004,
+      "detections": 99,
+      "events": 100,
+      "fa_per_min": 1.0291219228808999,
+      "fa_upper95_per_min": 1.2439394349368902,
+      "false_alarms": 77,
+      "idle_looks": 67349,
+      "idle_mean": 1.2101752964204349,
+      "idle_s": 4489.264,
+      "idle_std": 0.0909451366403016,
+      "threshold_from_audit": 1.576025924086568
+    },
+    "u17_96ms": {
+      "audit_detections": 100,
+      "audit_fa_upper95_per_min": 0.8458456543756008,
+      "audit_false_alarms": 50,
+      "audit_idle_looks": 46330,
+      "audit_idle_s": 4489.264000000004,
+      "detections": 100,
+      "events": 100,
+      "fa_per_min": 0.6682609888837012,
+      "fa_upper95_per_min": 0.8458456543756014,
+      "false_alarms": 50,
+      "idle_looks": 46330,
+      "idle_mean": 1.229932575246494,
+      "idle_s": 4489.264,
+      "idle_std": 0.0860865640585842,
+      "threshold_from_audit": 1.5824515914917023
+    }
+  },
+  "lookwise": {
+    "e8_66ms": {
+      "looks_compared": 67449,
+      "max_abs_diff": 3.7843089550904097e-07,
+      "max_rel_diff": 5.945027965956936e-08,
+      "worlds_with_length_mismatch": 0
+    },
+    "u12_66ms": {
+      "looks_compared": 67449,
+      "max_abs_diff": 2.3667934634374888e-07,
+      "max_rel_diff": 5.889803603191426e-08,
+      "worlds_with_length_mismatch": 0
+    },
+    "u17_96ms": {
+      "looks_compared": 46430,
+      "max_abs_diff": 9.067629740400207e-07,
+      "max_rel_diff": 5.714057742489538e-08,
+      "worlds_with_length_mismatch": 0
+    }
+  },
+  "note": "Audit seeds are historical diagnostics. Thresholds are the audit's frozen values and are not refitted here.",
+  "seeds": [
+    4300,
+    4419
+  ],
+  "worlds": 120
+}

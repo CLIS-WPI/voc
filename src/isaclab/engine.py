@@ -72,7 +72,8 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
     policy: BasePolicy = build_policy(policy_name, cfg, densities=densities,
                                       seed=seed, comms_enabled=comms_enabled)
     scheduler = CommonScheduler(budget, n_slots, cfg["scheduler"]["bucket_capacity_probes"],
-                                cfg["scheduler"]["shared_acquisition"])
+                                cfg["scheduler"]["shared_acquisition"],
+                                strict_order=bool(cfg["scheduler"].get("strict_order", False)))
     radio_cfg = RadioConfig.from_cfg(cfg)
     link = RadioLink(radio_cfg, world.rng_seeds["channel"], "tx0-rx0")
     sigma2 = radio_cfg.noise_floor ** 2

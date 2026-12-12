@@ -94,6 +94,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("status")
     sub.add_parser("detector-check")
+    sub.add_parser("detector-parity")
     sub.add_parser("dev-pilot")
     sub.add_parser("dev-compare")
     sub.add_parser("verify-dev")
@@ -200,6 +201,9 @@ def main(argv: list[str] | None = None) -> int:
             "--basetemp=/tmp/pytest", "tests/test_glrt_kernel.py",
         ], cwd=str(root))
         raise SystemExit(code)
+    elif a.cmd == "detector-parity":
+        from .parity import run_parity
+        _print(run_parity(root))
     elif a.cmd == "dev-pilot":
         from .integration_study import run_study
         _print(run_study(root, "pilot", workers=2))

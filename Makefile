@@ -11,7 +11,7 @@ GPU ?= 0
 
 .PHONY: help preflight lock build doctor test-cpu test-gpu test-failure test-all \
 	smoke audit-sources fetch verify-data replay pilot freeze evaluate report \
-	verify reproduce resume paired clean detector-check dev-pilot dev-compare \
+	verify reproduce resume paired clean detector-check detector-unit detector-parity dev-pilot dev-compare \
 	phy-check verify-dev report-dev clean-preview
 
 help:
@@ -119,9 +119,19 @@ accept:
 	@echo "$(RUN) accept --write-tracker $(if $(IDS),--ids $(IDS),)"
 	@$(RUN) accept --write-tracker $(if $(IDS),--ids $(IDS),)
 
-detector-check:
+AUDIT_REF_DIR ?= $(abspath ../TheVOC-oracle-audit/artifacts/detector-feasibility/worlds)
+
+detector-check: detector-unit detector-parity
+
+detector-unit:
 	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0"
 	@$(RUN) detector-check
+
+# The raw audit arrays are mounted read-only only when the directory exists.
+# Without them the parity still compares every aggregate reference row.
+detector-parity:
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) audit_ref=$(if $(wildcard $(AUDIT_REF_DIR)),$(AUDIT_REF_DIR):ro,not mounted)"
+	@AUDIT_REF_DIR=$(AUDIT_REF_DIR) $(COMPOSE) $(if $(wildcard $(AUDIT_REF_DIR)),-f compose.parity.yaml,) run --rm -T isac detector-parity
 
 dev-pilot:
 	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0 output=evidence/integration-20261212"

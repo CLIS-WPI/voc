@@ -179,3 +179,177 @@ def test_lower_sample_count_is_used_when_the_request_does_not_fit():
     assert placed.reason == "reduced_count"
     assert len(placed.slots) < 8
     assert len(placed.slots) >= 2
+
+
+# ---- Independent mathematical reference -----------------------------------
+# A different formulation of the same test: complex least squares of
+# y = c + a exp(j 2 pi f t) per subcarrier, F from the two residual sums.
+# It shares no code with the projection used in `score_glrt`.
+
+def _regression_reference(y, t, freqs):
+    n, k = y.shape
+    rss0 = float(np.sum(np.abs(y - y.mean(axis=0, keepdims=True)) ** 2))
+    best = None
+    for f in freqs:
+        x = np.stack([np.ones(n, dtype=complex), np.exp(1j * 2 * np.pi * f * t)], axis=1)
+        if np.linalg.matrix_rank(x, tol=1e-6) < 2:
+            continue
+        beta, *_ = np.linalg.lstsq(x, y, rcond=None)
+        rss1 = float(np.sum(np.abs(y - x @ beta) ** 2))
+        stat = ((rss0 - rss1) / k) / (rss1 / (k * (n - 2)))
+        best = stat if best is None or stat > best else best
+    return best
+
+
+def test_matches_independent_regression_reference_on_irregular_masked_looks():
+    from isaclab.glrt import doppler_bank
+    rng = np.random.default_rng(11)
+    for trial in range(6):
+        n = int(rng.integers(5, 14))
+        t = np.sort(rng.uniform(0.0, 0.07, size=n))
+        t[0] = 0.0
+        t[-1] = 0.066
+        y = _tone(n, 16, t, freq=float(rng.uniform(-6, 6)), amp=2.0, noise=1.0, seed=trial)
+        mask = rng.random(n) > 0.2
+        if mask.sum() < 4:
+            mask[:5] = True
+        got = score_glrt(y, t, mask, bank_span_s=0.066)
+        freqs = doppler_bank(0.066)
+        want = _regression_reference(y[mask], t[mask], freqs)
+        assert got.reason == "ok"
+        assert abs(got.value - want) / want < 1e-9
+
+
+def test_bank_is_sized_from_the_nominal_span_not_the_mask():
+    t = np.linspace(0.0, 0.066, 12)
+    y = _tone(12, 8, t, freq=-1.0, amp=3.0, noise=0.5, seed=5)
+    mask = np.ones(12, dtype=bool)
+    mask[[0, 11]] = False  # the observed span shrinks to 0.054 s
+    nominal = score_glrt(y, t, mask, bank_span_s=0.066)
+    observed = score_glrt(y, t, mask)
+    unmasked = score_glrt(y, t, bank_span_s=0.066)
+    assert nominal.n_bins == unmasked.n_bins          # same bank as the full look
+    assert observed.n_bins != nominal.n_bins          # the observed-span bank differs
+    assert nominal.value != observed.value
+
+
+def test_empty_and_short_masks_abstain_with_a_reason():
+    t = np.linspace(0.0, 0.066, 8)
+    y = _tone(8, 4, t, freq=-1.0, amp=1.0)
+    none = score_glrt(y, t, np.zeros(8, dtype=bool))
+    assert none.value is None and none.reason == "insufficient_samples"
+    three = np.zeros(8, dtype=bool)
+    three[:3] = True
+    assert score_glrt(y, t, three).reason == "insufficient_samples"
+
+
+def test_nanoseconds_convert_to_the_same_score_and_wrong_units_do_not():
+    t_ns = (np.linspace(0.0, 0.066, 10) * 1e9).astype(np.int64) + 20_000_000_000
+    y = _tone(10, 8, t_ns / 1e9, freq=-2.0, amp=4.0, noise=0.2, seed=4)
+    right = score_glrt(y, t_ns / 1e9)
+    wrong = score_glrt(y, t_ns / 1e6)  # milliseconds read as seconds
+    assert right.reason == "ok"
+    # F depends on frequency x time only, so a unit slip leaves the best-bin score
+    # unchanged. It shows up in the bank: 33 bins instead of 11 would inflate the
+    # null maximum under a fixed threshold. The bank size is the guard.
+    assert wrong.n_bins != right.n_bins
+    assert right.n_bins == 11
+
+
+def test_single_precision_input_matches_double_precision():
+    t = np.linspace(0.0, 0.066, 12)
+    y = _tone(12, 32, t, freq=-1.0, amp=3.0, noise=1.0, seed=8)
+    a = score_glrt(y, t)
+    b = score_glrt(y.astype(np.complex64), t)
+    assert abs(a.value - b.value) / a.value < 1e-5
+
+
+def test_zero_doppler_bin_is_dropped_and_the_rest_are_usable():
+    t = np.linspace(0.0, 0.066, 12)
+    y = _tone(12, 8, t, freq=0.05, amp=1.0, noise=1.0, seed=9)
+    s = score_glrt(y, t, bank_span_s=0.066)
+    assert s.reason == "ok"
+    assert s.n_usable_bins == s.n_bins - 1
+
+
+def test_non_finite_values_are_rejected_not_scored():
+    t = np.linspace(0.0, 0.066, 8)
+    y = _tone(8, 4, t, freq=-1.0, amp=1.0)
+    y[2, 1] = np.nan
+    assert score_glrt(y, t).reason == "non_finite"
+
+
+# ---- Scheduler order, independent bucket reference, config identity --------
+
+HISTORICAL_FINGERPRINTS = {
+    "confirmatory": "729fec6d4510e85cb8090cee1551c98f528ce3c7261bf5a117c401dc671758df",
+    "pilot": "ed466b6faa81b0a176a3bbdc4a497de445d9009d2dd78c01ece649c7e8f50199",
+    "smoke": "f71df8f763f43f63280e8dd1ab8f8eb5c9d928cee70935c39ac0e403c64c0c42",
+    "followup_primary": "b345ecc71b48be089a89f30e6f6a30e3c60a92b3c9051e647c058cc63142002b",
+}
+
+
+def test_historical_config_fingerprints_did_not_change():
+    from pathlib import Path
+    from isaclab.config import config_fingerprint
+    root = Path(__file__).resolve().parents[1]
+    for name, fingerprint in HISTORICAL_FINGERPRINTS.items():
+        got = config_fingerprint(load_config(root / "configs" / f"{name}.yaml"))
+        assert got == fingerprint, name
+
+
+def test_strict_order_denies_a_retroactive_slot_and_legacy_does_not_inflate():
+    strict = CommonScheduler(0.05, 80_000, 3.0, True, strict_order=True)
+    assert strict.admit([SlotRequest(100)], 0)[0].granted
+    got = strict.admit([SlotRequest(50)], 0)[0]
+    assert not got.granted and got.reason == "retroactive"
+    assert strict.conservation_ok()
+    # Historical rule at the study capacity: never more permissive than in-order.
+    legacy = CommonScheduler(0.05, 80_000, 1.5, True)
+    assert legacy.admit([SlotRequest(100)], 0)[0].granted
+    assert not legacy.admit([SlotRequest(50)], 0)[0].granted
+
+
+def _slotwise_bucket(slots, tokens, capacity, refill, start_slot, cap_left):
+    """Independent reference: advance one slot at a time."""
+    wanted = set(slots)
+    t = float(tokens)
+    for s in range(int(start_slot) + 1, max(slots) + 1):
+        t = min(capacity, t + refill)
+        if s in wanted:
+            # Slot-by-slot accumulation drifts by ~1e-16 from k*refill; the kernel
+            # multiplies. A boundary exactly at one token is decided with a tolerance.
+            if cap_left < 1 or t < 1.0 - 1e-12:
+                return False
+            t -= 1.0
+            cap_left -= 1
+    return True
+
+
+def test_replay_agrees_with_a_slot_by_slot_bucket_reference():
+    rng = np.random.default_rng(3)
+    agree = 0
+    for _ in range(300):
+        tokens = float(rng.uniform(0.0, 1.5))
+        refill = float(rng.choice([0.025, 0.05, 0.1]))
+        k = int(rng.integers(2, 7))
+        slots = sorted(int(x) for x in rng.choice(np.arange(1, 160), size=k, replace=False))
+        view = TokenView(tokens=tokens, capacity=1.5, refill_per_slot=refill,
+                         last_slot=0, remaining_cap=10_000)
+        ok, _reason, _ = replay(slots, view, arrival_slot=0)
+        assert ok == _slotwise_bucket(slots, tokens, 1.5, refill, 0, 10_000)
+        agree += 1
+    assert agree == 300
+
+
+def test_replay_rejects_double_spend_and_episode_cap():
+    view = TokenView(tokens=1.5, capacity=1.5, refill_per_slot=0.05, last_slot=0,
+                     granted_slots={40}, remaining_cap=10)
+    ok, reason, _ = replay([40], view, 0)
+    assert not ok and reason == "already_reserved"
+    capped = TokenView(tokens=1.5, capacity=1.5, refill_per_slot=0.05, last_slot=0,
+                       remaining_cap=0)
+    ok, reason, _ = replay([10], capped, 0)
+    assert not ok and reason == "episode_cap"
+    ok, reason, _ = replay([3], TokenView(1.5, 1.5, 0.05, 0), arrival_slot=5)
+    assert not ok and reason == "too_late"

@@ -58,7 +58,16 @@ class SchedulerState:
 
 class CommonScheduler:
     def __init__(self, budget_fraction: float, n_slots: int, capacity: float = 1.5,
-                 shared: bool = True):
+                 shared: bool = True, strict_order: bool = False):
+        """`strict_order` guarantees the bucket is replayed in slot order.
+
+        The default keeps the historical admission rule, which charges a request
+        for an earlier slot against the later bucket state. With capacity 1.5
+        and unit spends that rule can only deny more, never grant more, than an
+        in-order replay, so it did not inflate any historical result. With
+        `strict_order` such a request is denied explicitly as `retroactive`.
+        """
+        self.strict_order = bool(strict_order)
         self.s = SchedulerState(budget_fraction=float(budget_fraction), n_slots=int(n_slots),
                                 capacity=float(capacity))
         self.ledger: list[dict[str, Any]] = []
@@ -106,6 +115,11 @@ class CommonScheduler:
             # Refill continuously up to the requested slot.
             refill = self.s.refill_per_slot or 0.0
             ann = getattr(self, "_last_slot", now_slot)
+            if self.strict_order and r.slot < ann:
+                emit(Admission(r.slot, r.tag, r.group, False, False,
+                               "retroactive", now_slot))
+                self.s.denied_other += 1
+                continue
             self.s.tokens = min(self.s.capacity, self.s.tokens + max(0, r.slot - ann) * refill)
             self._last_slot = max(ann, r.slot)
             if self.s.tokens < 1.0:
