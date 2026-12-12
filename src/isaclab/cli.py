@@ -105,6 +105,9 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("verify-dev", "report-dev"):
         vp = sub.add_parser(name)
         vp.add_argument("--tags", nargs="*", default=None)
+    al = sub.add_parser("dev-aliasing")
+    al.add_argument("--raw", required=True, help="a stage2_validation directory of per-world gz files")
+    al.add_argument("--out", required=True)
     sub.add_parser("phy-check")
 
     a = p.parse_args(argv)
@@ -223,6 +226,13 @@ def main(argv: list[str] | None = None) -> int:
         _print({"tag": s["tag"], "elapsed_s": s["elapsed_s"], "placement": s["placement"],
                 "thresholds": s["thresholds"], "paired": s["paired"],
                 "interaction": s.get("interaction")})
+    elif a.cmd == "dev-aliasing":
+        from .integration_study import _read_gz, _write, aliasing_diagnostic, sensing_candidates
+        rows = [r for r in (_read_gz(f) for f in sorted((root / a.raw).glob("seed_*.json.gz"))) if r]
+        res = {"raw": a.raw, "worlds": len(rows),
+               "arms": aliasing_diagnostic(rows, [x.id for x in sensing_candidates()])}
+        _write(root / a.out, res)
+        _print(res)
     elif a.cmd == "verify-dev":
         from .integration_study import reconcile_negative_value
         from .verify_dev import verify_run

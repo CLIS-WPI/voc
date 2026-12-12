@@ -1,0 +1,107 @@
+[
+  {
+    "arm": "A",
+    "events": 7,
+    "median_period_ms": 250.0,
+    "onset_phase_resultant": 0.1613403235000764,
+    "phase_histogram_5bins": [
+      1,
+      3,
+      1,
+      0,
+      2
+    ],
+    "rayleigh_p_approx": 0.8334222188101976,
+    "resultant_if_uniform": 0.3779644730092272
+  },
+  {
+    "arm": "P0",
+    "events": 7,
+    "median_period_ms": 72.0,
+    "onset_phase_resultant": 0.20508916714482345,
+    "phase_histogram_5bins": [
+      3,
+      1,
+      3,
+      0,
+      0
+    ],
+    "rayleigh_p_approx": 0.7449553722916192,
+    "resultant_if_uniform": 0.3779644730092272
+  },
+  {
+    "arm": "P60",
+    "events": 7,
+    "median_period_ms": 130.0,
+    "onset_phase_resultant": 0.24960312174754268,
+    "phase_histogram_5bins": [
+      1,
+      3,
+      0,
+      1,
+      2
+    ],
+    "rayleigh_p_approx": 0.6465452902478899,
+    "resultant_if_uniform": 0.3779644730092272
+  },
+  {
+    "arm": "P100",
+    "events": 7,
+    "median_period_ms": 170.0,
+    "onset_phase_resultant": 0.26472610783915557,
+    "phase_histogram_5bins": [
+      1,
+      2,
+      2,
+      2,
+      0
+    ],
+    "rayleigh_p_approx": 0.6122837958764976,
+    "resultant_if_uniform": 0.3779644730092272
+  },
+  {
+    "arm": "P140",
+    "events": 7,
+    "median_period_ms": 210.0,
+    "onset_phase_resultant": 0.22198411729675444,
+    "phase_histogram_5bins": [
+      0,
+      2,
+      1,
+      3,
+      1
+    ],
+    "rayleigh_p_approx": 0.7082638123889132,
+    "resultant_if_uniform": 0.3779644730092272
+  },
+  {
+    "arm": "P250",
+    "events": 7,
+    "median_period_ms": 320.0,
+    "onset_phase_resultant": 0.29562247961709504,
+    "phase_histogram_5bins": [
+      2,
+      0,
+      2,
+      2,
+      1
+    ],
+    "rayleigh_p_approx": 0.5424016213288999,
+    "resultant_if_uniform": 0.3779644730092272
+  },
+  {
+    "arm": "P360",
+    "events": 7,
+    "median_period_ms": 430.0,
+    "onset_phase_resultant": 0.07064291972969894,
+    "phase_histogram_5bins": [
+      2,
+      2,
+      0,
+      3,
+      0
+    ],
+    "rayleigh_p_approx": 0.9656701576790131,
+    "resultant_if_uniform": 0.3779644730092272
+  }
+]

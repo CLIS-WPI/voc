@@ -1,10 +1,19 @@
-FROM isaclab:1.0.0
+# Physical-path service: Sionna RT 1.2.1 / Mitsuba 3.7.1 on the host-compatible OptiX path,
+# plus the Aerial ISAC SDK. Built on the exact base image recorded below.
+#   make build-phy-host   (checks the base image ID, then builds isaclab-phy-host:1.1.0)
+ARG BASE_IMAGE=isaclab:1.0.0
+FROM ${BASE_IMAGE}
+ARG BASE_IMAGE
+ARG BASE_IMAGE_ID=unset
+LABEL org.voc.base_image=${BASE_IMAGE} org.voc.base_image_id=${BASE_IMAGE_ID}
 USER root
 COPY vendor/phy_wheels /tmp/wheels
 RUN python3.12 -m venv --system-site-packages /opt/venvs/phy_host && \
     /opt/venvs/phy_host/bin/pip install --no-cache-dir --no-deps /tmp/wheels/*.whl && \
     /opt/venvs/phy_host/bin/pip install --no-cache-dir importlib_resources pythreejs ipywidgets typing_extensions
 COPY vendor/aerial-isac-sdk /opt/aerial-isac-sdk
-RUN /opt/venvs/phy_host/bin/pip install --no-cache-dir --no-deps /opt/aerial-isac-sdk
+# No error suppression: if the SDK does not install, the build fails.
+RUN /opt/venvs/phy_host/bin/pip install --no-cache-dir --no-deps /opt/aerial-isac-sdk && \
+    /opt/venvs/phy_host/bin/python -c "import aerial_isac.sensing, aerial_isac.pipeline"
 USER 1000:1000
 ENV PATH=/opt/venvs/phy_host/bin:$PATH

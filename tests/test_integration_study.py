@@ -225,3 +225,47 @@ def test_a_wrong_source_hash_is_reported_not_ignored(monkeypatch):
     assert doctor(ROOT, load_config())["source_tree_match"] is False
     monkeypatch.setenv("ISAC_TREE_HASH", "")
     assert doctor(ROOT, load_config())["source_tree_match"] is False
+
+
+def test_fallback_phase_is_random_per_world_shared_by_paired_arms_and_can_be_disabled():
+    from isaclab.policies import build_policy
+    cfgs = {a.id: S.arm_config(ROOT, a, "CONTROLLED_CUE", 3.0, 0.05)
+            for a in (S.Arm("A", "glrt_uniform", False), S.Arm("B", "glrt_uniform", True),
+                      S.Arm("D", "glrt_endpoint", True))}
+    phase = {}
+    for aid, arm in (("A", "glrt_uniform"), ("B", "glrt_uniform"), ("D", "glrt_endpoint")):
+        comms = aid != "A"
+        phase[aid] = [build_policy(arm, cfgs[aid], seed=s, comms_enabled=comms).phase_ns
+                      for s in (24700, 24701, 24702, 24703)]
+    assert phase["A"] == phase["B"] == phase["D"]          # paired arms share the phase
+    assert len(set(phase["A"])) == 4                       # but worlds differ
+    span = 180e6 + 66e6
+    assert all(0 <= p < span for p in phase["A"])
+    off = S.arm_config(ROOT, S.Arm("A", "glrt_uniform", False), "CONTROLLED_CUE", 3.0, 0.05,
+                       {"detector": {"fallback_random_phase": False}})
+    assert build_policy("glrt_uniform", off, seed=24700, comms_enabled=False).phase_ns == 0
+
+
+def test_no_look_before_the_phase_and_the_cadence_is_the_max_gap_after(mini):
+    for r in mini["rows"]:
+        d = [L["decision_ns"] for L in r["arms"]["A"]["look_ledger"]]
+        assert d and d[0] >= 0
+        gaps = np.diff(d)
+        assert gaps.min() >= 180_000_000  # completion + max gap; never earlier
+
+
+def test_aliasing_diagnostic_flags_a_locked_cadence_and_not_a_random_one():
+    rng = np.random.default_rng(3)
+    def world(first):
+        led = [{"decision_ns": first + k * 250_000_000} for k in range(10)]
+        return led
+    locked, loose = [], []
+    for i in range(80):
+        onset = 3_100_000_000 + int(rng.integers(-10_000_000, 10_000_000))
+        locked.append({"events": [{"onset_ns": onset}], "arms": {"A": {"look_ledger": world(0)}}})
+        loose.append({"events": [{"onset_ns": onset}],
+                      "arms": {"A": {"look_ledger": world(int(rng.integers(0, 250_000_000)))}}})
+    a = S.aliasing_diagnostic(locked, ["A"])[0]
+    b = S.aliasing_diagnostic(loose, ["A"])[0]
+    assert a["onset_phase_resultant"] > 0.6 and a["rayleigh_p_approx"] < 1e-6
+    assert b["onset_phase_resultant"] < 0.3

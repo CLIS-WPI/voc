@@ -1,0 +1,13 @@
+pair,both_timely,only_B_timely,only_A_timely,neither_timely,events,only_D_timely,only_C_timely,only_S_timely,only_B4_timely,only_A4_timely,only_D4_timely,only_C4_timely,only_P250_timely
+B|A,2,4,0,9,15,,,,,,,,
+D|C,3,,,10,15,2,0,,,,,,
+C|A,2,,0,12,15,,1,,,,,,
+D|B,5,1,,9,15,0,,,,,,,
+D|S,3,,,10,15,2,,0,,,,,
+D|A,2,,0,10,15,3,,,,,,,
+B4|A4,3,,,11,15,,,,1,0,,,
+D4|C4,2,,,12,15,,,,,,1,0,
+C4|A4,2,,,12,15,,,,,1,,0,
+B|P250,4,2,,1,15,,,,,,,,8
+D|P250,3,,,1,15,2,,,,,,,9
+C|P250,1,,,1,15,,2,,,,,,11

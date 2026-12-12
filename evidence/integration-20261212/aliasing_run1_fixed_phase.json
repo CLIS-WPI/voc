@@ -1,0 +1,111 @@
+{
+  "arms": [
+    {
+      "arm": "A",
+      "events": 113,
+      "median_period_ms": 250.0,
+      "onset_phase_resultant": 0.6328793261210017,
+      "phase_histogram_5bins": [
+        6,
+        26,
+        63,
+        12,
+        6
+      ],
+      "rayleigh_p_approx": 2.2058360061095017e-20,
+      "resultant_if_uniform": 0.09407208683835973
+    },
+    {
+      "arm": "P0",
+      "events": 113,
+      "median_period_ms": 72.0,
+      "onset_phase_resultant": 0.3163909828968872,
+      "phase_histogram_5bins": [
+        38,
+        30,
+        13,
+        12,
+        20
+      ],
+      "rayleigh_p_approx": 1.2229399517576491e-05,
+      "resultant_if_uniform": 0.09407208683835973
+    },
+    {
+      "arm": "P60",
+      "events": 113,
+      "median_period_ms": 130.0,
+      "onset_phase_resultant": 0.4290737121435684,
+      "phase_histogram_5bins": [
+        20,
+        13,
+        9,
+        19,
+        52
+      ],
+      "rayleigh_p_approx": 9.226415582111841e-10,
+      "resultant_if_uniform": 0.09407208683835973
+    },
+    {
+      "arm": "P100",
+      "events": 113,
+      "median_period_ms": 170.0,
+      "onset_phase_resultant": 0.5406778097347108,
+      "phase_histogram_5bins": [
+        17,
+        62,
+        17,
+        11,
+        6
+      ],
+      "rayleigh_p_approx": 4.5050751831494825e-15,
+      "resultant_if_uniform": 0.09407208683835973
+    },
+    {
+      "arm": "P140",
+      "events": 113,
+      "median_period_ms": 210.0,
+      "onset_phase_resultant": 0.5605219499344146,
+      "phase_histogram_5bins": [
+        10,
+        7,
+        9,
+        43,
+        44
+      ],
+      "rayleigh_p_approx": 3.8132152062405753e-16,
+      "resultant_if_uniform": 0.09407208683835973
+    },
+    {
+      "arm": "P250",
+      "events": 113,
+      "median_period_ms": 320.0,
+      "onset_phase_resultant": 0.6678003913390066,
+      "phase_histogram_5bins": [
+        7,
+        6,
+        5,
+        73,
+        22
+      ],
+      "rayleigh_p_approx": 1.3017246822659915e-22,
+      "resultant_if_uniform": 0.09407208683835973
+    },
+    {
+      "arm": "P360",
+      "events": 113,
+      "median_period_ms": 430.0,
+      "onset_phase_resultant": 0.7328973396861813,
+      "phase_histogram_5bins": [
+        18,
+        78,
+        7,
+        6,
+        4
+      ],
+      "rayleigh_p_approx": 4.362938604477108e-27,
+      "resultant_if_uniform": 0.09407208683835973
+    }
+  ],
+  "raw": "artifacts/integration-20261212/controlled_cue_50pm_d79e83b0ab88/stage2_validation",
+  "worlds": 140
+}

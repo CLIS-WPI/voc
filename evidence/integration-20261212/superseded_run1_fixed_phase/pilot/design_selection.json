@@ -1,0 +1,236 @@
+{
+  "assisted_variant": "B_i100",
+  "cooldown_ms": 100.0,
+  "cost_tolerance_pp": 0.1,
+  "note": "",
+  "placement": "immediate",
+  "rule": "assisted: most timely events among variants within the cost tolerance of A; sensing-only: most timely events among calibrated candidates; ties to the cheaper",
+  "sensing_only_selected": "P250",
+  "stage1_per_arm": {
+    "A": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.8821893545909916
+    },
+    "B_h0": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.8150389532554327
+    },
+    "B_h100": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.893717601836419
+    },
+    "B_h250": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.8821893545909916
+    },
+    "B_i0": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.453188394991673
+    },
+    "B_i100": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.9033135782971966
+    },
+    "B_i250": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.8821893545909916
+    },
+    "P0": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 4.057215889816359
+    },
+    "P100": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.881384368781318
+    },
+    "P140": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.409998515859763
+    },
+    "P250": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.6526736801335487
+    },
+    "P360": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.288908131886477
+    },
+    "P60": {
+      "fa_per_min": 0.5879633217789633,
+      "fa_upper95_per_min": 0.9732136872999205,
+      "false_alarms": 11,
+      "idle_s": 1122.519,
+      "reason": "calibration_upper95_at_most_1_per_min",
+      "threshold": 3.588651067612684
+    }
+  },
+  "stats": {
+    "A": {
+      "eligible": 7,
+      "fa_upper95_per_min": 1.463727743629647,
+      "false_alarms": 4,
+      "idle_s": 375.214,
+      "threshold": 3.8821893545909916,
+      "timely": 1,
+      "used_slot_pct": 0.9560000000000001
+    },
+    "B_h0": {
+      "eligible": 7,
+      "fa_upper95_per_min": 0.7585854235274659,
+      "false_alarms": 1,
+      "idle_s": 375.214,
+      "threshold": 3.8821893545909916,
+      "timely": 3,
+      "used_slot_pct": 0.9596249999999998
+    },
+    "B_h100": {
+      "eligible": 7,
+      "fa_upper95_per_min": 0.7585854235274659,
+      "false_alarms": 1,
+      "idle_s": 375.214,
+      "threshold": 3.893717601836419,
+      "timely": 1,
+      "used_slot_pct": 0.9638749999999999
+    },
+    "B_h250": {
+      "eligible": 7,
+      "fa_upper95_per_min": 1.463727743629647,
+      "false_alarms": 4,
+      "idle_s": 375.214,
+      "threshold": 3.8821893545909916,
+      "timely": 1,
+      "used_slot_pct": 0.9560000000000001
+    },
+    "B_i0": {
+      "eligible": 7,
+      "fa_upper95_per_min": 1.239877487716246,
+      "false_alarms": 3,
+      "idle_s": 375.214,
+      "threshold": 3.8821893545909916,
+      "timely": 2,
+      "used_slot_pct": 0.9501250000000001
+    },
+    "B_i100": {
+      "eligible": 7,
+      "fa_upper95_per_min": 0.7585854235274659,
+      "false_alarms": 1,
+      "idle_s": 375.214,
+      "threshold": 3.9033135782971966,
+      "timely": 4,
+      "used_slot_pct": 0.958
+    },
+    "B_i250": {
+      "eligible": 7,
+      "fa_upper95_per_min": 1.463727743629647,
+      "false_alarms": 4,
+      "idle_s": 375.214,
+      "threshold": 3.8821893545909916,
+      "timely": 1,
+      "used_slot_pct": 0.9560000000000001
+    },
+    "P0": {
+      "eligible": 7,
+      "fa_upper95_per_min": 1.463727743629647,
+      "false_alarms": 4,
+      "idle_s": 375.214,
+      "threshold": 4.057215889816359,
+      "timely": 7,
+      "used_slot_pct": 3.323375
+    },
+    "P100": {
+      "eligible": 7,
+      "fa_upper95_per_min": 1.239877487716246,
+      "false_alarms": 3,
+      "idle_s": 375.214,
+      "threshold": 3.881384368781318,
+      "timely": 4,
+      "used_slot_pct": 1.414625
+    },
+    "P140": {
+      "eligible": 7,
+      "fa_upper95_per_min": 1.6811262227008907,
+      "false_alarms": 5,
+      "idle_s": 375.214,
+      "threshold": 3.409998515859763,
+      "timely": 4,
+      "used_slot_pct": 1.149625
+    },
+    "P250": {
+      "eligible": 7,
+      "fa_upper95_per_min": 1.239877487716246,
+      "false_alarms": 3,
+      "idle_s": 375.214,
+      "threshold": 3.6526736801335487,
+      "timely": 7,
+      "used_slot_pct": 0.7454999999999999
+    },
+    "P360": {
+      "eligible": 7,
+      "fa_upper95_per_min": 1.6811262227008907,
+      "false_alarms": 5,
+      "idle_s": 375.214,
+      "threshold": 3.288908131886477,
+      "timely": 1,
+      "used_slot_pct": 0.561625
+    },
+    "P60": {
+      "eligible": 7,
+      "fa_upper95_per_min": 2.308226726379556,
+      "false_alarms": 8,
+      "idle_s": 375.214,
+      "threshold": 3.588651067612684,
+      "timely": 4,
+      "used_slot_pct": 1.855875
+    }
+  },
+  "validation_eligible_events": 7,
+  "validation_worlds": 10
+}

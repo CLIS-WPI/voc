@@ -59,6 +59,10 @@ SEED_PLAN: dict[str, Any] = {
         "recovery_development": [20000, 20149],
         "integration_wip_calibration": [21000, 21029],
         "integration_wip_evaluation": [22000, 22139],
+        # Run 1 of the rewritten study was stopped during evaluation after the validation
+        # cohort showed fixed-phase aliasing. No evaluation output was read; the range is
+        # retired anyway so the final evaluation cohort is unambiguously unseen.
+        "integration_run1_evaluation_unread": [24000, 24199],
     },
     "forecast_train": [21200, 21219],
     "forecast_validation": [21220, 21229],
@@ -71,7 +75,7 @@ SEED_PLAN: dict[str, Any] = {
     "cue_validation": [23100, 23239],
     "stationary_control": [23300, 23339],
     "robustness": [23400, 23439],
-    "development_evaluation": [24000, 24199],
+    "development_evaluation": [24200, 24399],
 }
 FRESH = ("forecast_train", "forecast_validation", "smoke", "pilot_calibration",
          "pilot_validation", "pilot_evaluation", "pilot_controls", "detector_calibration",
@@ -420,6 +424,42 @@ def calibrate(rows: list[dict], arms: list[Arm], probe_cfg: dict, seeds: list[in
             strata[a.id] = fa_by_stratum(rows, a.id, worlds, th, dl, wu)
     return {"per_arm": per_arm, "groups": out_groups, "coverage": cov, "strata": strata,
             "thresholds": {g: v["threshold"] for g, v in out_groups.items()}}
+
+
+def aliasing_diagnostic(rows: list[dict], arm_ids: Iterable[str]) -> list[dict[str, Any]]:
+    """Is event-onset phase concentrated relative to a periodic look cadence?
+
+    For each arm, the phase of every eligible onset relative to that world's first look
+    decision, modulo the world's median look spacing. A uniform phase has resultant length
+    near 1/sqrt(n); a large value means the cadence is aliased with the event process and
+    the arm's timely fraction reflects alignment rather than sampling effort.
+    """
+    out = []
+    for a in arm_ids:
+        rel: list[float] = []
+        periods: list[float] = []
+        covered = n_ev = 0
+        for r in rows:
+            led = r["arms"][a]["look_ledger"]
+            d = [L["decision_ns"] for L in led]
+            if len(d) < 3:
+                continue
+            period = float(np.median(np.diff(d)))
+            if period <= 0:
+                continue
+            periods.append(period)
+            for e in r["events"]:
+                rel.append(((e["onset_ns"] - d[0]) % period) / period)
+        n = len(rel)
+        if n == 0:
+            continue
+        resultant = float(abs(np.mean(np.exp(2j * np.pi * np.asarray(rel)))))
+        out.append({"arm": a, "median_period_ms": float(np.median(periods) / 1e6), "events": n,
+                    "onset_phase_resultant": resultant,
+                    "resultant_if_uniform": 1.0 / math.sqrt(n),
+                    "rayleigh_p_approx": float(math.exp(-n * resultant ** 2)),
+                    "phase_histogram_5bins": np.histogram(rel, bins=5, range=(0, 1))[0].tolist()})
+    return out
 
 
 def choose_design(rows: list[dict], thresholds: dict[str, float | None],
@@ -859,6 +899,8 @@ def run_branch(root: str | Path, mode: str = "CONTROLLED_CUE", budget: float = 0
                     else float(max(own, a_th)) if a.comms else float(own))
     # Stage 2: validation with the stage-1 thresholds; select the design.
     rows_v = run_cohort(val_seeds, stage1, th, raw_dir / "stage2_validation", workers, budget, state)
+    alias = aliasing_diagnostic(rows_v, [a.id for a in sensing_candidates()])
+    _write(ev_dir / "aliasing_diagnostic.json", alias)
     design = choose_design(rows_v, th)
     design["stage1_per_arm"] = cal1["per_arm"]
     design["validation_worlds"] = len(val_seeds)

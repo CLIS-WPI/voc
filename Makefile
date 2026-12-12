@@ -8,11 +8,12 @@ export ISAC_IMAGE_ID := $(shell docker image inspect --format '{{.Id}}' $(IMAGE)
 COMPOSE ?= docker compose -f compose.yaml -f compose.integration.yaml
 RUN = $(COMPOSE) run --rm -T isac
 GPU ?= 0
+TRACE_BYTES ?= 0
 
-.PHONY: help preflight lock build doctor test-cpu test-gpu test-failure test-all \
+.PHONY: dev-aliasing help preflight lock build doctor test-cpu test-gpu test-failure test-all \
 	smoke audit-sources fetch verify-data replay pilot freeze evaluate report \
 	verify reproduce resume paired clean detector-check detector-unit detector-parity dev-pilot dev-compare \
-	phy-check verify-dev report-dev clean-preview dev-compare-task dev-compare-2p5
+	phy-check verify-dev report-dev clean-preview dev-compare-task dev-compare-2p5 build-phy-host
 
 help:
 	@echo "Targets: preflight lock build doctor test-cpu test-gpu test-failure test-all"
@@ -64,8 +65,8 @@ audit-sources:
 
 fetch:
 	@test -n "$(SOURCE)" && test -n "$(RUNS)" || (echo "usage: make fetch SOURCE=nvidia RUNS=002,008"; exit 2)
-	@echo "$(COMPOSE) run --rm -T fetch fetch --source $(SOURCE) --runs $(RUNS)"
-	@$(COMPOSE) run --rm -T fetch fetch --source $(SOURCE) --runs $(RUNS)
+	@echo "$(COMPOSE) run --rm -T fetch fetch --source $(SOURCE) --runs $(RUNS) --include-trace-bytes $(TRACE_BYTES)"
+	@$(COMPOSE) run --rm -T fetch fetch --source $(SOURCE) --runs $(RUNS) --include-trace-bytes $(TRACE_BYTES)
 
 verify-data:
 	@echo "$(RUN) verify-data"
@@ -155,6 +156,17 @@ verify-dev:
 report-dev:
 	@$(RUN) report-dev $(VERIFY_ARGS)
 
+PHY_BASE_ID ?= sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3
+PHY_HOST_TAG ?= 1.1.0
+# Build a new versioned tag; the existing isaclab-phy-host:1.0.0 and isaclab-phy:1.0.0 are kept.
+build-phy-host:
+	@test "$$(docker image inspect --format '{{.Id}}' isaclab:1.0.0)" = "$(PHY_BASE_ID)" || \
+	  (echo "base image isaclab:1.0.0 is not $(PHY_BASE_ID); refusing to build"; exit 1)
+	@docker image inspect isaclab-phy-host:$(PHY_HOST_TAG) >/dev/null 2>&1 && \
+	  (echo "isaclab-phy-host:$(PHY_HOST_TAG) already exists; choose another PHY_HOST_TAG"; exit 1) || true
+	docker build -f docker/Dockerfile.phy_host --build-arg BASE_IMAGE_ID=$(PHY_BASE_ID) \
+	  -t isaclab-phy-host:$(PHY_HOST_TAG) .
+
 phy-check:
 	@echo "project=voc-glrt-phy service=phy-host image=isaclab-phy-host:1.0.0 gpu=0"
 	@docker image inspect --format '{{.Id}}' isaclab-phy-host:1.0.0
@@ -166,3 +178,7 @@ clean-preview:
 
 clean:
 	rm -rf artifacts/smoke artifacts/tmp
+
+# usage: make dev-aliasing RAW=artifacts/.../stage2_validation OUT=evidence/.../aliasing.json
+dev-aliasing:
+	@$(RUN) dev-aliasing --raw $(RAW) --out $(OUT)

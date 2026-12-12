@@ -5,6 +5,9 @@ services:
       - ISAC_SOURCE_SHA=${ISAC_SOURCE_SHA}
       - ISAC_TREE_HASH=${ISAC_TREE_HASH}
       - ISAC_GPU=0
+      # read_only root: Dr.Jit and Mitsuba cache under $HOME, which must be the tmpfs
+      - HOME=/tmp
+      - XDG_CACHE_HOME=/tmp/.cache
     volumes:
       - ./src:/workspace/src:ro
       - ./scripts:/workspace/scripts:ro

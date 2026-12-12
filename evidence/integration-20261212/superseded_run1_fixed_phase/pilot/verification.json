@@ -1,0 +1,186 @@
+{
+  "checks": {
+    "alarm_replay_mismatches": 0,
+    "counter_ledger_invariant_failures": 0,
+    "paired_contrasts": [
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -50.0,
+          -6.25
+        ],
+        "ci_stored": [
+          -50.0,
+          -6.666666666666665
+        ],
+        "contrast": "B-A",
+        "point_recomputed": -26.66666666666667,
+        "point_stored": -26.66666666666667
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -33.333333333333336,
+          0.0
+        ],
+        "ci_stored": [
+          -33.333333333333336,
+          0.0
+        ],
+        "contrast": "D-C",
+        "point_recomputed": -13.33333333333333,
+        "point_stored": -13.33333333333333
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -21.42857142857143,
+          0.0
+        ],
+        "ci_stored": [
+          -21.42857142857144,
+          0.0
+        ],
+        "contrast": "C-A",
+        "point_recomputed": -6.666666666666665,
+        "point_stored": -6.666666666666665
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          0.0,
+          21.42857142857143
+        ],
+        "ci_stored": [
+          0.0,
+          21.448412698412422
+        ],
+        "contrast": "D-B",
+        "point_recomputed": 6.666666666666677,
+        "point_stored": 6.666666666666677
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -33.333333333333336,
+          0.0
+        ],
+        "ci_stored": [
+          -33.333333333333336,
+          0.0
+        ],
+        "contrast": "D-S",
+        "point_recomputed": -13.33333333333333,
+        "point_stored": -13.33333333333333
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -42.12406015037593,
+          0.0
+        ],
+        "ci_stored": [
+          -41.66666666666667,
+          0.0
+        ],
+        "contrast": "D-A",
+        "point_recomputed": -19.999999999999996,
+        "point_stored": -19.999999999999996
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -21.42857142857144,
+          0.0
+        ],
+        "ci_stored": [
+          -21.42857142857144,
+          0.0
+        ],
+        "contrast": "B4-A4",
+        "point_recomputed": -6.666666666666665,
+        "point_stored": -6.666666666666665
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          -21.42857142857144,
+          0.0
+        ],
+        "ci_stored": [
+          -21.42857142857144,
+          0.0
+        ],
+        "contrast": "D4-C4",
+        "point_recomputed": -6.666666666666665,
+        "point_stored": -6.666666666666665
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          0.0,
+          21.42857142857143
+        ],
+        "ci_stored": [
+          0.0,
+          21.42857142857143
+        ],
+        "contrast": "C4-A4",
+        "point_recomputed": 6.666666666666665,
+        "point_stored": 6.666666666666665
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          0.0,
+          75.0
+        ],
+        "ci_stored": [
+          0.0,
+          75.0
+        ],
+        "contrast": "B-P250",
+        "point_recomputed": 40.0,
+        "point_stored": 40.0
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          7.14285714285714,
+          81.25
+        ],
+        "ci_stored": [
+          7.142857142857151,
+          81.25
+        ],
+        "contrast": "D-P250",
+        "point_recomputed": 46.66666666666668,
+        "point_stored": 46.66666666666668
+      },
+      {
+        "agree": true,
+        "ci_recomputed_5000": [
+          19.999999999999996,
+          93.33333333333333
+        ],
+        "ci_stored": [
+          21.42857142857142,
+          92.85714285714286
+        ],
+        "contrast": "C-P250",
+        "point_recomputed": 60.00000000000001,
+        "point_stored": 60.00000000000001
+      }
+    ],
+    "paired_contrasts_not_reproduced": 0,
+    "per_world_csv_inconsistent": 0,
+    "score_mismatches": 0,
+    "summary_rows_inconsistent": 0,
+    "worlds": 20,
+    "worlds_over_cap": 0
+  },
+  "ok": true,
+  "problem_count": 0,
+  "problems": [],
+  "tag": "pilot"
+}

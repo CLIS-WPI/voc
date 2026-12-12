@@ -636,6 +636,16 @@ class GlrtGeometryPolicy(BasePolicy):
         det = self.cfg.get("detector", {})
         if det.get("cue_cooldown_ms") is not None:
             self.cooldown_ns = int(float(det["cue_cooldown_ms"]) * 1e6)
+        # The generator starts tasks on a 0.1 s lattice, so a fixed-phase periodic look
+        # sequence aliases with event onsets and its result depends on which period
+        # happens to line up. A per-world random initial phase, drawn from the world
+        # seed alone (so paired arms share it), removes that dependence.
+        self.phase_ns = 0
+        if bool(det.get("fallback_random_phase", True)):
+            slot_ns = float(self.cfg["time"]["slot_duration_s"]) * 1e9
+            span = self.max_gap_ns + int(int(det.get("aperture_slots", 132)) * slot_ns)
+            g = make_rng(int(kwargs.get("seed", 0)), "fallback_phase")
+            self.phase_ns = int(g.uniform(0.0, float(span)))
         if bool(self.cfg.get("detector", {}).get("sham", False)):
             self.name = type(self).name + "_sham"
 
@@ -685,8 +695,10 @@ class GlrtGeometryPolicy(BasePolicy):
         cue, p, age = self._cue(ctx)
         cooled = (t_ns - self.last_complete_ns) >= self.cooldown_ns
         trigger = bool(cue and cooled)
-        stale = (self.last_complete_ns < 0 or
-                 (t_ns - self.last_complete_ns) >= self.max_gap_ns)
+        if self.last_complete_ns < 0:
+            stale = t_ns >= self.phase_ns
+        else:
+            stale = (t_ns - self.last_complete_ns) >= self.max_gap_ns
         if not trigger and not stale:
             return []
         ctrl = int(self.cfg["time"]["ctrl_delay_slots"])
