@@ -21,15 +21,16 @@ def window_features(packets: Sequence[Mapping[str, Any]], t_ns: int,
     """Trailing metadata features using only packets available at t_ns."""
     avail = np.asarray([p["available_ns"] for p in packets], dtype=np.int64) if packets else np.array([], dtype=np.int64)
     observed = np.asarray([p["observed_ns"] for p in packets], dtype=np.int64) if packets else np.array([], dtype=np.int64)
+    ready = np.asarray([p.get("feature_ready_ns", p["available_ns"]) for p in packets], dtype=np.int64) if packets else np.array([], dtype=np.int64)
     lengths = np.asarray([p["length_bytes"] for p in packets], dtype=float) if packets else np.array([], dtype=float)
     is_ul = np.asarray([p.get("direction") == "ul" for p in packets], dtype=float) if packets else np.array([], dtype=float)
-    mask = avail <= t_ns
+    mask = (ready <= t_ns) & (observed <= t_ns) & (avail <= t_ns)
     feats: list[float] = []
     names: list[str] = []
     last_age = (t_ns - float(np.max(avail[mask]))) / NS_PER_S if mask.any() else 10.0
     for wms in windows_ms:
         lo = t_ns - int(wms * NS_PER_MS)
-        m = mask & (observed >= lo)
+        m = mask & (observed >= lo) & (observed <= t_ns)
         idx = np.where(m)[0]
         cnt = float(idx.size)
         feats += [cnt, float(lengths[idx].sum()), float(is_ul[idx].mean()) if cnt else 0.0,

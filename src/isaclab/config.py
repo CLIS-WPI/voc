@@ -19,6 +19,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "mode": "pilot",
         "duration_s": 40.0,
         "warmup_s": 2.0,
+        "simulation_mode": "CONTROLLED_CUE",
     },
     "time": {
         "tick_slots": 4,
@@ -159,6 +160,9 @@ def validate_config(cfg: Mapping[str, Any]) -> None:
         raise ValueError("slot duration must be positive")
     if cfg["traffic"]["cue_mode"] not in ("none", "delayed", "useful"):
         raise ValueError("cue_mode must be none, delayed or useful")
+    if str(cfg["study"].get("simulation_mode", "CONTROLLED_CUE")).upper() not in (
+            "CONTROLLED_CUE", "TASK_DRIVEN"):
+        raise ValueError("simulation_mode must be CONTROLLED_CUE or TASK_DRIVEN")
     if cfg["devices"]["gpu_index"] not in cfg["devices"]["allowed_gpus"]:
         raise ValueError("requested GPU is not authorized for this project")
 

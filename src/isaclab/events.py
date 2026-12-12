@@ -32,6 +32,7 @@ class World:
     cue_mode: str
     geometry: dict[str, Any]
     rng_seeds: dict[str, int]
+    simulation_mode: str = "CONTROLLED_CUE"
     evidence_class: str = "SYNTHETIC"
 
     def exogenous_hash(self) -> str:
@@ -176,8 +177,10 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
         if not external:
             commands.append({
                 "issue_ns": int(issue_ns),
+                "observed_ns": int(arrival),
                 "arrival_ns": int(arrival),
                 "available_ns": int(arrival),
+                "feature_ready_ns": int(arrival),
                 "command_type": "velocity_cmd" if not cancel else "cancel_cmd",
                 "units": "m/s",
                 "permission_scope": "authorized_application",
@@ -222,7 +225,13 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
     # truth fields required by the contract
     truth = []
     for j, lab in enumerate(labels):
+        lead_ms = None
+        for c in commands:
+            if (c.get("command_type") == "velocity_cmd" and not c.get("cancelled") and
+                    c["available_ns"] <= lab["onset_ns"]):
+                lead_ms = (lab["onset_ns"] - c["available_ns"]) / NS_PER_MS
         truth.append({
+            "cue_lead_ms": lead_ms,
             "event_key": f"ev-{j:03d}",
             "target_key": lab["target_key"],
             "onset_ns": lab["onset_ns"],
@@ -242,9 +251,15 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
     packets: list[dict[str, Any]] = []
     nbin = duration_ns // bin_ns
     event_windows = [(e["onset_ns"], e["end_ns"]) for e in truth]
+    simulation_mode = str(cfg["study"].get("simulation_mode", "CONTROLLED_CUE")).upper()
     for b in range(nbin):
         tb = b * bin_ns
-        if cue_mode == "useful":
+        if simulation_mode == "TASK_DRIVEN":
+            # Traffic follows observed command/transport windows, never future
+            # motion labels.  Cancelled commands still produce traffic.
+            cue = any(c["issue_ns"] <= tb <= c["available_ns"] + int(tr["lead_ms"] * NS_PER_MS)
+                      for c in commands)
+        elif cue_mode == "useful":
             cue = any((on - lead_ns - jitter_ns) <= tb <= en for on, en in event_windows)
         elif cue_mode == "delayed":
             cue = any((on + 50 * NS_PER_MS) <= tb <= en for on, en in event_windows)
@@ -258,7 +273,9 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
             if pkt_rng.random() < loss:
                 continue
             packets.append({
-                "observed_ns": int(obs), "available_ns": int(avail),
+                "issue_ns": int(obs), "observed_ns": int(obs),
+                "available_ns": int(max(obs, avail)),
+                "feature_ready_ns": int(max(obs, avail)),
                 "direction": "ul" if pkt_rng.random() < 0.55 else "dl",
                 "length_bytes": int(pkt_rng.integers(
                     tr["packet_bytes_active"][0] if cue else tr["packet_bytes_idle"][0],
@@ -275,11 +292,13 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
         if any(on - lead_ns <= tb <= en for on, en in event_windows):
             continue
         if pkt_rng.random() < fc_rate * bin_ns / NS_PER_S:
-            obs = int(tb + pkt_rng.integers(0, bin_ns))
+            base = int(tb + pkt_rng.integers(0, bin_ns))
             for _ in range(int(pkt_rng.integers(3, 10))):
+                observed = int(base + pkt_rng.integers(0, 20 * NS_PER_MS))
+                available = observed + int(tr["delay_ms"] * NS_PER_MS) + int(pkt_rng.exponential(jitter_ns / 2))
                 packets.append({
-                    "observed_ns": int(obs + pkt_rng.integers(0, 20 * NS_PER_MS)),
-                    "available_ns": int(obs + int(tr["delay_ms"] * NS_PER_MS)),
+                    "issue_ns": observed, "observed_ns": observed,
+                    "available_ns": int(available), "feature_ready_ns": int(available),
                     "direction": "ul", "length_bytes": int(pkt_rng.integers(80, 900)),
                     "protocol": "udp", "capture_point": "application_proxy",
                     "device_key": "dev-robot-0", "payload_stripped": True,
@@ -292,14 +311,20 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
             lam_bg = bg_rate * bin_ns / NS_PER_S
             for _ in range(int(pkt_rng.poisson(lam_bg))):
                 obs = int(b * bin_ns + pkt_rng.integers(0, bin_ns))
+                avail = obs + int(tr["delay_ms"] * NS_PER_MS) + int(pkt_rng.exponential(jitter_ns / 2))
                 packets.append({
-                    "observed_ns": obs,
-                    "available_ns": obs + int(tr["delay_ms"] * NS_PER_MS),
+                    "issue_ns": obs, "observed_ns": obs,
+                    "available_ns": int(max(obs, avail)),
+                    "feature_ready_ns": int(max(obs, avail)),
                     "direction": "ul" if pkt_rng.random() < 0.5 else "dl",
                     "length_bytes": int(pkt_rng.integers(40, 1200)),
                     "protocol": "udp", "capture_point": "application_proxy",
                     "device_key": f"dev-bg-{di}", "payload_stripped": True,
                 })
+    for p in packets:
+        if not (0 <= p["issue_ns"] <= p["observed_ns"] <= p["available_ns"] <=
+                p["feature_ready_ns"]):
+            raise ValueError(f"packet time contract violated: {p}")
     packets.sort(key=lambda x: (x["observed_ns"], x["available_ns"]))
 
     slot_ns = int(tm["slot_duration_s"] * NS_PER_S)
@@ -314,6 +339,7 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
         seed=seed, duration_ns=duration_ns, dt_ns=dt_ns, speed_mps=speed,
         position_m=pos, events=truth, commands=commands, packets=packets,
         opportunities=opportunities, slot_duration_ns=slot_ns, cue_mode=cue_mode,
+        simulation_mode=simulation_mode,
         geometry={
             "tx_position_m": rf["tx_position_m"], "rx_position_m": rf["rx_position_m"],
             "fc_hz": rf["fc_hz"], "association": "robot-0 -> dev-robot-0 known",
@@ -328,6 +354,7 @@ def world_summary(w: World) -> dict[str, Any]:
     return {
         "seed": w.seed, "duration_s": w.duration_ns / NS_PER_S,
         "n_events": len(w.events), "cue_mode": w.cue_mode,
+        "simulation_mode": w.simulation_mode,
         "n_packets": len(w.packets), "n_commands": len(w.commands),
         "busy_fraction": float(np.mean(w.opportunities)) if len(w.opportunities) else 0.0,
         "idle_s": idle_ns / NS_PER_S,
