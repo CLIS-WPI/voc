@@ -1,5 +1,8 @@
 services:
   phy-host:
+    # 1.1.0 is built on the pinned isaclab:1.0.0 image ID. 1.0.0 stays available as the legacy
+    # fallback: PHY_HOST_TAG=1.0.0 make phy-check
+    image: isaclab-phy-host:${PHY_HOST_TAG:-1.1.0}
     environment:
       - PYTHONPATH=/workspace/src:/opt/venvs/core/lib/python3.12/site-packages
       - ISAC_SOURCE_SHA=${ISAC_SOURCE_SHA}

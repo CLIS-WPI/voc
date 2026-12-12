@@ -168,8 +168,8 @@ build-phy-host:
 	  -t isaclab-phy-host:$(PHY_HOST_TAG) .
 
 phy-check:
-	@echo "project=voc-glrt-phy service=phy-host image=isaclab-phy-host:1.0.0 gpu=0"
-	@docker image inspect --format '{{.Id}}' isaclab-phy-host:1.0.0
+	@echo "project=voc-glrt-phy service=phy-host image=isaclab-phy-host:$(or $(PHY_HOST_TAG),1.1.0) gpu=0"
+	@docker image inspect --format "{{.Id}}" isaclab-phy-host:$(or $(PHY_HOST_TAG),1.1.0)
 	@COMPOSE_PROJECT_NAME=voc-glrt-phy ISAC_SOURCE_SHA=$(ISAC_SOURCE_SHA) ISAC_TREE_HASH=$(ISAC_TREE_HASH) \
 	  docker compose -f compose.phy_host.yaml -f compose.phy.integration.yaml run --rm -T phy-host phy-check
 
