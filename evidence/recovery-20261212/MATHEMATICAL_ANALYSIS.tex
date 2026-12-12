@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\title{When Does Communication Side Information Have Operational Value for Adaptive ISAC?}
+\author{}
+\date{Working analysis}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note separates three questions that are often conflated: whether a
+communication record is statistically informative about a future physical
+event, whether it is available early enough to change a sensing action, and
+whether the resulting action reduces expected loss after acquisition and
+processing costs. The analysis gives sufficient conditions for positive, zero,
+and negative operational value. It does not claim optimality for the heuristic
+schedulers used in the experiments.
+\end{abstract}
+
+\section{Decision model}
+
+Let \(X_t\) be the latent physical state, \(C_{\le t}\) the communication
+records available by \(t\), \(S_{\le t}\) the sensing observations available by
+\(t\), and \(a_t\in\{0,1\}\) the decision to acquire a look. A look has
+acquisition cost \(c\), processing delay \(d_p\), and delivery delay \(d_s\).
+An event has onset \(\tau\), deadline \(\tau+D\), and loss \(L>0\) if it is not
+detected by the deadline. The scheduler is causal: \(a_t\) may depend only on
+\(C_{\le t}\), \(S_{\le t}\), and the resource state.
+
+Let \(\pi\) be a policy and let
+\[
+R(\pi)=\mathbb{E}\left[L\mathbf{1}\{\text{event missed by deadline}\}
++\sum_t c\,a_t\right]
+\]
+be its expected loss plus acquisition cost. Let \(\pi_C\) be the optimal policy
+with access to \(C_{\le t}\) and \(\pi_0\) the optimal policy without it. The
+operational value of side information is
+\[
+V(C)=R(\pi_0)-R(\pi_C).
+\]
+Positive \(V\) means the cue improves the best achievable loss-cost tradeoff;
+zero means it cannot; negative is impossible for an optimal agent that may
+ignore the cue, but a practical policy can have negative net value after
+implementation costs and errors.
+
+\section{Information, lead, and decision value}
+
+\begin{definition}[Conditional mutual information]
+For a horizon \(\Delta>0\), the cue information about the future state given
+the sensing history is
+\[
+I_{\Delta}(C)=I\!\left(X_{t+\Delta};C_{\le t}\mid S_{\le t}\right).
+\]
+\end{definition}
+
+\begin{proposition}[Independent cue has zero operational value]
+If
+\[
+X_{t+\Delta}\perp C_{\le t}\mid S_{\le t},
+\]
+then \(I_\Delta(C)=0\), and no causal acquisition policy can use
+\(C_{\le t}\) to reduce the Bayes risk relative to the same policy with the
+cue removed. In particular, \(V(C)=0\) for the optimal policy.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Conditional independence makes the posterior law of the future state given
+\((C_{\le t},S_{\le t})\) equal to that given \(S_{\le t}\). Every causal
+decision that uses the cue therefore has the same expected loss as the
+corresponding decision that ignores it; taking the minimum over policies gives
+the same Bayes risk.
+\end{proof}
+
+\begin{remark}
+Positive mutual information is necessary but not sufficient for positive
+operational value. A cue can be informative yet arrive after the deadline, be
+too weak relative to the detector, or cost more than the loss it prevents.
+\end{remark}
+
+\section{Positive value under a sufficient lead}
+
+Let \(p_t=\Pr(X_{t+\Delta}\text{ is in the event state}\mid S_{\le t})\).
+Suppose a cue reveals an onset with lead \(\ell\) and the look can be delivered
+by the deadline whenever
+\[
+\ell \ge d_a+d_p+d_s,
+\]
+where \(d_a\) is the acquisition duration. Let \(q\in(0,1]\) be the probability
+that an acquired look produces a detection under the common detector.
+
+\begin{proposition}[Sufficient condition for positive net value]
+If the cue is correct with probability one, the no-look miss probability is
+\(p_t\), the look reduces it to \(p_t(1-q)\), and
+\[
+p_t q L>c,
+\]
+then acquiring on the cue has positive expected net value. If
+\(p_t q L\le c\), the acquisition has non-positive net value even with perfect
+timing.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The expected loss reduction from a look is \(p_t q L\). Subtracting the
+acquisition cost \(c\) gives the net value. The deadline condition ensures the
+measurement is usable before the loss is incurred.
+\end{proof}
+
+\begin{remark}
+This is the simplest positive-value boundary. It separates the physical
+detection probability \(q\), the event probability \(p_t\), the loss \(L\), and
+the acquisition cost \(c\). A perfect cue does not help if \(q\) is too small or
+\(c\) is too large.
+\end{remark}
+
+\section{Zero and negative value boundaries}
+
+\begin{proposition}[Too-late look]
+If every feasible look has delivery time after the deadline, then
+\(q=0\) for that event, and the acquisition only adds cost. Its net value is
+\(-c\) (plus any false-alarm cost).
+\end{proposition}
+
+\begin{proposition}[Detector-limited look]
+Suppose the detector statistic for a look is \(Z\), the log-likelihood ratio is
+\(\Lambda(Z)\), and the alarm rule requires \(W+\Lambda(Z)\ge A\) with
+\(W<0\). If
+\[
+\sup_Z \Lambda(Z)<A-W,
+\]
+then no single look can cross the threshold, regardless of onset knowledge.
+Additional productive looks or a different detector are required.
+\end{proposition}
+
+This proposition is the formal version of the observed Oracle failure: with
+\(A=8\), a cap of about \(8\) on the look LLR, and \(W=-2\), one look cannot
+reach threshold. The remedy is scheduling enough productive looks or changing
+the observation model, not timestamp correction.
+
+\section{Lead-time and reliability}
+
+Let \(r\in[0,1]\) be cue reliability and let \(p_t(r)\) be the posterior event
+probability after a cue with reliability \(r\). For a fixed detector and
+deadline, the net value is bounded by
+\[
+V\le \max\{0,\;p_t(r)qL-c\}.
+\]
+Thus the benefit is nondecreasing in \(r\) only through the posterior event
+probability; a more informative cue can still have zero value if
+\(p_t(r)qL\le c\). Similarly, increasing lead time cannot help once the
+acquisition is already deliverable before the deadline, but insufficient lead
+can make a highly informative cue useless.
+
+\section{Resource contention}
+
+Let \(b_t\) be the remaining token budget and let \(n_t\) be the number of
+admissible looks before the deadline. The feasible look count is
+\[
+n_t\le \min\left\{\left\lfloor b_t/c\right\rfloor,\;
+\left\lfloor \frac{D-d_p-d_s}{d_a}\right\rfloor\right\}.
+\]
+If \(n_t=0\), the cue's information cannot be converted into a measurement.
+If \(n_t=1\) and the detector is below threshold, the schedule is still
+detector-limited even with abundant side information.
+
+\section{What the analysis does and does not establish}
+
+The propositions establish boundary conditions: zero mutual information implies
+zero value; a sufficient lead and a sufficiently strong detector can yield
+positive net value; too-late, too-costly, or detector-limited looks yield zero
+or negative net value. They do not establish that any practical heuristic is
+optimal. The implemented Bayesian and VoI schedulers are approximations, and
+their validation results are reported separately, including ties and negative
+results.
+
+The empirical claims remain those of the frozen synthetic study: the primary
+comparison is inconclusive, the 2.5\% direction reverses, the false-alarm target
+is not certified, and no measured-radio or hardware claim is made.
+
+\end{document}
+
+\section{Finite exhaustive validation}
+
+A small one-step partially observed decision problem was enumerated explicitly:
+latent event state \(X\in\{0,1\}\), prior \(p=0.25\), cue reliability
+\(r\in\{0.5,0.7,0.9,1\}\), actions wait or acquire, acquisition cost, false-alarm
+penalty, detection probability \(q\), and a one-look budget. The optimal free-cue
+value was non-negative to numerical tolerance; an independent cue
+(\(r=0.5\)) had zero gross value; an informative cue had positive gross value;
+a delayed cue had zero value; and an access cost could make the net value
+negative. The exhaustive check is in
+\texttt{scripts/finite\_value\_check.py} and
+\texttt{evidence/recovery-20261212/finite\_value\_check.json}.
+
+This is a finite check of the stated model, not a proof that any fitted heuristic
+is optimal and not evidence about the synthetic ISAC detector.

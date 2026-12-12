@@ -1,0 +1,17 @@
+{
+  "package": "/home/tanglab/Desktop/TheVOC/deliverables/study-0ba4f0ea665f4eb300d1",
+  "files": 143,
+  "runs": 1080,
+  "primary_world_mean": -0.08695652173913043,
+  "primary_ci": [
+    -0.21739130434782608,
+    0.0
+  ],
+  "pooled": -0.08333333333333337,
+  "pooled_ci": [
+    -0.21052631578947367,
+    0.0
+  ],
+  "errors": [],
+  "ok": true
+}

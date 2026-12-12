@@ -1,0 +1,12 @@
+recovery_branch=recovery/e2e-20261212
+base_commit=c2172d217e362bed0a76f4454acba4f2c3207683
+historical_execution_commit=761403c9bb841082c561c38d84f72b5aa9ae78c1
+historical_reporting_commit=f6dc89d
+main_image=sha256:40b4b4b8d67db6dbac3b4e1ec68c715340693a8a48c9a4ca277fe9fe97756f5d
+main_image_commit_context=isaclab 1.0.0 from current source
+physical_image=sha256:99c0fffe6905fdc021049dbe8d5e7ca74ba7d64503f6f79b5148e87d95c8228e
+physical_image_packages=torch 2.13.0+cu130; sionna 2.2.0; sionna-rt 2.2.0; mitsuba 3.9.1; drjit 1.5.0; aerial-isac-sdk 1.1.0
+gpu_index=0
+gpu_uuid=GPU-96b18ccc-7894-5e31-0ad6-a74b5b79ac28
+gpu1_uuid=GPU-509d8ab3-0c8e-8b98-fbf8-0c55f6ba9058
+gpu1_policy=unused
