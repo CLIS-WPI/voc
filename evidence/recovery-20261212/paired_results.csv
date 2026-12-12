@@ -1,0 +1,3 @@
+analysis,both_timely,fused_only,nocomms_only,neither,fused_timely,nocomms_timely,exact_mcnemar_p,pooled_failure_difference
+5pct_useful,4,2,0,18,6,4,0.5,-0.08333333333333333
+2.5pct_useful,3,0,2,19,3,5,0.5,0.08333333333333333
