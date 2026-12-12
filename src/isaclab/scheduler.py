@@ -120,6 +120,19 @@ class CommonScheduler:
         self.admissions.extend(out)
         return out
 
+    def token_view(self, arrival_slot: int):
+        """Read-only snapshot. Admission remains the only writer."""
+        from .feasibility import TokenView
+        last = getattr(self, "_last_slot", int(arrival_slot))
+        return TokenView(
+            tokens=float(self.s.tokens),
+            capacity=float(self.s.capacity),
+            refill_per_slot=float(self.s.refill_per_slot or 0.0),
+            last_slot=int(last),
+            granted_slots=set(self.s.granted_slots),
+            remaining_cap=int(self.s.total_cap - self.s.granted),
+        )
+
     def apply(self, slot: int, busy: bool) -> bool:
         """Book an acquired sample.  Returns True if a probe was actually used."""
         if slot not in self.s.granted_slots:

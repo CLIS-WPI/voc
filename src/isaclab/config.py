@@ -107,6 +107,17 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "fused_ttl_ms": 500.0,
         "max_gap_ms": 180.0,
     },
+    "detector": {
+        "kind": "energy_llr",
+        "threshold": None,
+        "min_samples": 4,
+        "samples": 6,
+        "aperture_slots": 132,
+        "fmax_hz": 40.0,
+        "bank_cap": 16,
+        "sham": False,
+        "sham_shift_ns": 2000000000,
+    },
     "stats": {
         "bootstrap_resamples": 10000,
         "confidence": 0.95,

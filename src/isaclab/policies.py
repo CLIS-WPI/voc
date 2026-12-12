@@ -15,6 +15,7 @@ from typing import Any, Mapping
 import numpy as np
 
 from .config import rng as make_rng
+from .feasibility import TokenView, place
 from .radio import fit_score_densities, log_likelihood_ratio
 from .scheduler import SlotRequest
 
@@ -41,7 +42,16 @@ class DetectorState:
         self.alarms = 0
         self.updates = 0
         self.discarded = 0
+        self.attempted = 0
+        self.invalid = 0
+        self.scored = 0
+        self.threshold_tested = 0
+        self.refractory_suppressed = 0
         self.pending_key: tuple | None = None
+        det = cfg["detector"] if isinstance(cfg, Mapping) and "detector" in cfg else {}
+        self.kind = str(det.get("kind", "energy_llr"))
+        raw_th = det.get("threshold", None)
+        self.glrt_threshold = float("inf") if raw_th is None else float(raw_th)
 
     def recover(self) -> None:
         if self.W < 0:
@@ -63,6 +73,28 @@ class DetectorState:
                 self.W = 0.0
                 self.reset_ns = t_ns + self.refractory_ns
                 return True
+            self.W = 0.0
+        return False
+
+    def update_glrt(self, score: float | None, t_ns: int) -> bool:
+        """Per-look threshold. The F statistic is not added into the CUSUM.
+
+        Forecast log-odds are ignored. An uncalibrated threshold is +inf, so a
+        missing calibration abstains from alarms rather than borrowing A=8.
+        """
+        self.attempted += 1
+        if score is None:
+            self.invalid += 1
+            return False
+        self.scored += 1
+        self.threshold_tested += 1
+        self.updates += 1
+        if float(score) >= self.glrt_threshold:
+            if t_ns >= self.reset_ns:
+                self.alarms += 1
+                self.reset_ns = t_ns + self.refractory_ns
+                return True
+            self.refractory_suppressed += 1
             self.W = 0.0
         return False
 
@@ -98,9 +130,14 @@ class BasePolicy:
         slots = [s for s in slots if s < n_slots]
         if len(slots) < max(2, self.L // 3):
             return None
+        return self._register_look(slots, tag)
+
+    def _register_look(self, slots: list[int], tag: str) -> Look | None:
+        if len(slots) < 2:
+            return None
         g = self.gid
         self.gid += 1
-        look = Look(g, slots, tag)
+        look = Look(g, list(slots), tag)
         self.pending = look
         self.last_look_ns = slots[0]
         self.requests_made += 1
@@ -569,6 +606,78 @@ class BayesianVoIPolicy(BayesAdaptivePolicy):
         return [look] if look else []
 
 
+class GlrtGeometryPolicy(BasePolicy):
+    """Feasible GLRT look. Communication changes only the start time.
+
+    Without a cue the look starts on the maximum-gap fallback. With a cue it is
+    reserved to finish at the configured forecast horizon, using no onset time.
+    The sensing-only arm is the same class with communication disabled.
+    """
+
+    name = "glrt_uniform"
+    geometry = "uniform"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.placement_log: list[dict] = []
+        self.infeasible = 0
+        if bool(self.cfg.get("detector", {}).get("sham", False)):
+            self.name = type(self).name + "_sham"
+
+    def decide(self, t_ns, slot, ctx):
+        if self.pending is not None:
+            return []
+        det = self.cfg.get("detector", {})
+        sham = bool(det.get("sham", False))
+        if sham:
+            p = float(ctx.get("forecast_sham", 0.0))
+            age = float(ctx.get("forecast_sham_age", 1e9))
+            use_cue = True
+        else:
+            p = float(ctx.get("forecast", 0.0))
+            age = float(ctx.get("age_s", 1e9))
+            use_cue = bool(self.comms_enabled)
+        trigger = use_cue and p >= self.theta and age * 1e9 <= self.ttl_ns
+        stale = (self.last_complete_ns < 0 or
+                 (t_ns - self.last_complete_ns) >= self.max_gap_ns)
+        if not trigger and not stale:
+            return []
+        ctrl = int(self.cfg["time"]["ctrl_delay_slots"])
+        lead = int(self.cfg["time"]["lead_slots"])
+        aperture = int(det.get("aperture_slots", 132))
+        start = slot + ctrl + lead
+        shifted = False
+        if trigger:
+            slot_s = float(self.cfg["time"]["slot_duration_s"])
+            horizon = int(round(float(self.cfg["traffic"]["forecast_horizon_ms"]) * 1e-3 / slot_s))
+            start += max(0, horizon - aperture)
+            shifted = True
+        view = ctx.get("token_view")
+        n_slots = int(ctx["n_slots"])
+        if not isinstance(view, TokenView) or start >= n_slots:
+            self.infeasible += 1
+            self.placement_log.append({"time_ns": int(t_ns), "reason": "no_token_view",
+                                       "trigger": bool(trigger), "shifted": shifted})
+            return []
+        placed = place(self.geometry, start, aperture, int(det.get("samples", 6)),
+                       view, slot + ctrl)
+        self.placement_log.append({
+            "time_ns": int(t_ns), "reason": placed.reason, "trigger": bool(trigger),
+            "shifted": shifted, "n_slots": len(placed.slots),
+            "start_slot": int(placed.slots[0]) if placed.slots else None,
+        })
+        if not placed.feasible or placed.slots[-1] >= n_slots:
+            self.infeasible += 1
+            return []
+        look = self._register_look(list(placed.slots), self.geometry)
+        return [look] if look else []
+
+
+class GlrtEndpointPolicy(GlrtGeometryPolicy):
+    name = "glrt_endpoint"
+    geometry = "endpoint"
+
+
 POLICIES = {
     "periodic": PeriodicPolicy,
     "randomized": RandomizedPolicy,
@@ -589,6 +698,8 @@ POLICIES = {
     "predictive_reservation": PredictiveReservationPolicy,
     "comm_de_cusum": CommAssistedDeCuSumPolicy,
     "bayes_voi": BayesianVoIPolicy,
+    "glrt_uniform": GlrtGeometryPolicy,
+    "glrt_endpoint": GlrtEndpointPolicy,
 }
 
 

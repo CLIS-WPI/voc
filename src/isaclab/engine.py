@@ -17,6 +17,7 @@ import pandas as pd
 
 from .constants import NS_PER_MS, NS_PER_S
 from .policies import BasePolicy, Look
+from .glrt import score_glrt
 from .radio import RadioConfig, RadioLink, motion_score
 from .scheduler import CommonScheduler
 from .traffic import forecast_at, window_features
@@ -75,6 +76,9 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
     radio_cfg = RadioConfig.from_cfg(cfg)
     link = RadioLink(radio_cfg, world.rng_seeds["channel"], "tx0-rx0")
     sigma2 = radio_cfg.noise_floor ** 2
+    det_cfg = cfg["detector"] if "detector" in cfg else {}
+    detector_kind = str(det_cfg.get("kind", "energy_llr"))
+    sham_shift_ns = int(det_cfg.get("sham_shift_ns", 2_000_000_000))
     if forecast is None:
         p_series, age_series, step_ns = forecast_series(world, model, cfg)
     else:
@@ -116,14 +120,31 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
         for gid in completions.pop(slot, []):
             meta = look_meta.get(gid, {})
             samples = sorted(look_samples.pop(gid, []), key=lambda x: x[0])
-            z = motion_score([s for _, s in samples], [t for t, _ in samples],
-                             sigma2=sigma2, min_samples=max(2, policy.L // 3))
+            score_reason = "energy"
+            if detector_kind == "glrt":
+                scored = score_glrt(
+                    [s for _, s in samples],
+                    np.asarray([t / NS_PER_S for t, _ in samples], dtype=float),
+                    min_samples=int(det_cfg.get("min_samples", 4)),
+                    fmax_hz=float(det_cfg.get("fmax_hz", 40.0)),
+                    cap=int(det_cfg.get("bank_cap", 16)),
+                    sigma2=sigma2,
+                )
+                z = scored.value
+                score_reason = scored.reason
+            else:
+                z = motion_score([s for _, s in samples], [t for t, _ in samples],
+                                 sigma2=sigma2, min_samples=max(2, policy.L // 3))
             meta["n_samples"] = len(samples)
             meta["score"] = z
+            meta["score_reason"] = score_reason
             meta["complete_ns"] = int(t_ns)
             policy.on_complete(gid, t_ns)
             w_before = float(policy.det.W)
-            alarm = policy.det.update(z, t_ns, key=(policy.name, gid))
+            if detector_kind == "glrt":
+                alarm = policy.det.update_glrt(z, t_ns)
+            else:
+                alarm = policy.det.update(z, t_ns, key=(policy.name, gid))
             sample_times = sorted(int(t) for t, _ in samples)
             gaps = [b - a for a, b in zip(sample_times, sample_times[1:])]
             detector_updates.append({
@@ -133,6 +154,8 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
                 "last_sample_ns": sample_times[-1] if sample_times else None,
                 "max_gap_ns": max(gaps) if gaps else None,
                 "z": float(z) if z is not None else None,
+                "score_reason": score_reason,
+                "detector_kind": detector_kind,
                 "W_before": w_before, "W_after": float(policy.det.W),
                 "prior_logodds": float(getattr(policy.det, "prior_logodds", 0.0)),
                 "prior_forecast_id": getattr(policy.det, "prior_forecast_id", None),
@@ -155,6 +178,9 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
                 ctx_onsets = [e["onset_ns"] for e in world.events]
             else:
                 ctx_onsets = []
+            sham_t = max(0, t_ns - sham_shift_ns)
+            i_sham = min(sham_t // step_ns, len(p_series) - 1)
+            arrival_slot = slot + ctrl
             ctx = {
                 "n_slots": n_slots, "forecast": float(p_series[i_series]),
                 "age_s": float(age_series[i_series]), "oracle_onsets": ctx_onsets,
@@ -163,6 +189,9 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
                 "budget_remaining": int(scheduler.s.total_cap - scheduler.s.granted),
                 "forecast_id": f"{world.seed}:{world.cue_mode}:{step_ns}:{i_series}",
                 "forecast_created_ns": int(i_series * step_ns),
+                "forecast_sham": float(p_series[i_sham]),
+                "forecast_sham_age": float(age_series[i_sham]),
+                "token_view": scheduler.token_view(arrival_slot),
             }
             looks = policy.decide(int(t_ns), slot, ctx)
             for look in looks:
@@ -232,7 +261,15 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
         "slot_duration_ns": world.slot_duration_ns,
         "n_look_requests": policy.requests_made,
         "n_detector_updates": policy.det.updates,
+        "n_detector_attempted": policy.det.attempted,
+        "n_detector_invalid": policy.det.invalid,
+        "n_detector_scored": policy.det.scored,
+        "n_detector_threshold_tested": policy.det.threshold_tested,
+        "n_refractory_suppressed": policy.det.refractory_suppressed,
+        "n_infeasible_proposals": int(getattr(policy, "infeasible", 0)),
+        "placement_log": list(getattr(policy, "placement_log", [])),
         "discarded_stale": policy.det.discarded,
+        "detector_kind": detector_kind,
         "alarm_slots": alarm_slots,
         "modelled_delay_ns": int((ctrl + lead + proc) * world.slot_duration_ns),
         "timing_mode": "simulated_time",

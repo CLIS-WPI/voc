@@ -93,6 +93,12 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--config", default=str(ROOT / "configs" / "smoke.yaml"))
 
     sub.add_parser("status")
+    sub.add_parser("detector-check")
+    sub.add_parser("dev-pilot")
+    sub.add_parser("dev-compare")
+    sub.add_parser("verify-dev")
+    sub.add_parser("report-dev")
+    sub.add_parser("phy-check")
 
     a = p.parse_args(argv)
     root = Path(a.root).resolve()
@@ -183,6 +189,35 @@ def main(argv: list[str] | None = None) -> int:
                 "scheduler": res.scheduler})
     elif a.cmd == "status":
         _print(_status(root))
+    elif a.cmd == "detector-check":
+        from .studies import doctor
+        report = doctor(root, load_config())
+        if not report.get("source_tree_match"):
+            raise SystemExit("source tree hash mismatch")
+        import subprocess
+        code = subprocess.call([
+            sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+            "--basetemp=/tmp/pytest", "tests/test_glrt_kernel.py",
+        ], cwd=str(root))
+        raise SystemExit(code)
+    elif a.cmd == "dev-pilot":
+        from .integration_study import run_study
+        _print(run_study(root, "pilot", workers=2))
+    elif a.cmd == "dev-compare":
+        from .integration_study import run_study
+        _print({"summary_path": "evidence/integration-20261212/summary.json",
+                **{k: v for k, v in run_study(root, "development", workers=8).items()
+                   if k in ("elapsed_s", "n_evaluation_worlds", "thresholds", "interaction")}})
+    elif a.cmd == "verify-dev":
+        from .integration_study import reconcile_negative_value
+        _print(reconcile_negative_value(root))
+    elif a.cmd == "report-dev":
+        summary = json.loads((root / "evidence/integration-20261212/summary.json").read_text())
+        _print({"arms": summary.get("arms"), "interaction": summary.get("interaction"),
+                "thresholds": summary.get("thresholds")})
+    elif a.cmd == "phy-check":
+        from .phy_check import run_phy_check
+        run_phy_check(root)
     return 0
 
 

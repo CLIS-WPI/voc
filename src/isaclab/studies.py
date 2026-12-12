@@ -106,7 +106,23 @@ def doctor(root: str | Path, cfg: Mapping[str, Any]) -> dict[str, Any]:
     checks["compose"] = _cmd(["docker", "compose", "version"])
     checks["sionna_rt"] = _module_available("sionna_rt")
     checks["aerial_sdk"] = (root / "vendor" / "aerial-isac-sdk").exists()
+    checks["source_sha"] = os.environ.get("ISAC_SOURCE_SHA", "")
+    checks["source_tree_expected"] = os.environ.get("ISAC_TREE_HASH", "")
+    checks["image"] = os.environ.get("ISAC_IMAGE", "")
+    checks["image_id"] = os.environ.get("ISAC_IMAGE_ID", "")
+    checks["module_file"] = str(Path(__file__).resolve())
+    try:
+        import subprocess as _sp
+        checks["source_tree_observed"] = _sp.check_output(
+            ["bash", str(root / "scripts" / "source_tree_hash.sh")], text=True).strip()
+    except Exception as exc:
+        checks["source_tree_observed"] = f"ERROR: {exc}"
+    checks["source_tree_match"] = (
+        checks["source_tree_observed"] == checks["source_tree_expected"]
+        and len(checks["source_tree_expected"]) == 64)
     checks["warnings"] = []
+    if not checks["source_tree_match"]:
+        checks["warnings"].append("source tree hash does not match the mounted checkout")
     if not checks["gpu0_available"]:
         checks["warnings"].append("GPU 0 not available")
     if not checks["sionna_rt"]:

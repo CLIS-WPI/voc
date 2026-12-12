@@ -1,0 +1,13 @@
+services:
+  isac:
+    environment:
+      - PYTHONPATH=/workspace/src
+      - ISAC_SOURCE_SHA=${ISAC_SOURCE_SHA}
+      - ISAC_TREE_HASH=${ISAC_TREE_HASH}
+      - ISAC_IMAGE_ID=${ISAC_IMAGE_ID}
+      - ISAC_IMAGE=${ISAC_IMAGE:-isaclab:1.0.0}
+    volumes:
+      - ./src:/workspace/src:ro
+      - ./tests:/workspace/tests:ro
+      - ./scripts:/workspace/scripts:ro
+      - ./evidence:/workspace/evidence:rw

@@ -1,0 +1,11 @@
+services:
+  phy-host:
+    environment:
+      - PYTHONPATH=/workspace/src:/opt/venvs/core/lib/python3.12/site-packages
+      - ISAC_SOURCE_SHA=${ISAC_SOURCE_SHA}
+      - ISAC_TREE_HASH=${ISAC_TREE_HASH}
+      - ISAC_GPU=0
+    volumes:
+      - ./src:/workspace/src:ro
+      - ./scripts:/workspace/scripts:ro
+      - ./evidence:/workspace/evidence:rw

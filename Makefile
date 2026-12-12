@@ -1,12 +1,18 @@
 SHELL := /bin/bash
-COMPOSE ?= docker compose
+export COMPOSE_PROJECT_NAME ?= voc-glrt
 IMAGE ?= isaclab:1.0.0
+export ISAC_IMAGE ?= $(IMAGE)
+export ISAC_SOURCE_SHA := $(shell git rev-parse HEAD)
+export ISAC_TREE_HASH := $(shell bash scripts/source_tree_hash.sh)
+export ISAC_IMAGE_ID := $(shell docker image inspect --format '{{.Id}}' $(IMAGE) 2>/dev/null)
+COMPOSE ?= docker compose -f compose.yaml -f compose.integration.yaml
 RUN = $(COMPOSE) run --rm -T isac
 GPU ?= 0
 
 .PHONY: help preflight lock build doctor test-cpu test-gpu test-failure test-all \
 	smoke audit-sources fetch verify-data replay pilot freeze evaluate report \
-	verify reproduce resume paired clean
+	verify reproduce resume paired clean detector-check dev-pilot dev-compare \
+	phy-check verify-dev report-dev clean-preview
 
 help:
 	@echo "Targets: preflight lock build doctor test-cpu test-gpu test-failure test-all"
@@ -27,7 +33,9 @@ build:
 	@bash scripts/record_image.sh "$(IMAGE)"
 
 doctor:
-	@echo "$(RUN) doctor"
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=$(GPU) output=artifacts,evidence"
+	@$(COMPOSE) config >/tmp/voc-glrt-compose.rendered.yml
+	@echo "rendered compose: /tmp/voc-glrt-compose.rendered.yml"
 	@$(RUN) doctor
 
 test-cpu:
@@ -110,6 +118,37 @@ paired:
 accept:
 	@echo "$(RUN) accept --write-tracker $(if $(IDS),--ids $(IDS),)"
 	@$(RUN) accept --write-tracker $(if $(IDS),--ids $(IDS),)
+
+detector-check:
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0"
+	@$(RUN) detector-check
+
+dev-pilot:
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0 output=evidence/integration-20261212"
+	@$(RUN) dev-pilot
+
+dev-compare:
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0 output=evidence/integration-20261212"
+	@$(RUN) dev-compare
+
+dev-compare-2p5:
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0 output=evidence/integration-20261212-budget025"
+	@$(RUN) dev-compare-2p5
+
+verify-dev:
+	@$(RUN) verify-dev
+
+report-dev:
+	@$(RUN) report-dev
+
+phy-check:
+	@echo "project=voc-glrt-phy service=phy-host image=isaclab-phy-host:1.0.0 gpu=0"
+	@docker image inspect --format '{{.Id}}' isaclab-phy-host:1.0.0
+	@COMPOSE_PROJECT_NAME=voc-glrt-phy ISAC_SOURCE_SHA=$(ISAC_SOURCE_SHA) ISAC_TREE_HASH=$(ISAC_TREE_HASH) \
+	  docker compose -f compose.phy_host.yaml -f compose.phy.integration.yaml run --rm -T phy-host phy-check
+
+clean-preview:
+	@bash scripts/clean_preview.sh
 
 clean:
 	rm -rf artifacts/smoke artifacts/tmp
