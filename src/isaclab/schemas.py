@@ -25,7 +25,8 @@ TABLES: dict[str, list[str]] = {
     "outcomes": ["event_key", "alarm_ns", "matched", "missed", "late", "latency_ms",
                  "exposure_s", "false_alarms", "cost", "cost_unit"],
     "resource_ledger": ["request_ns", "apply_ns", "cost", "cost_unit", "granted",
-                        "shared", "denial_reason", "budget_tokens"],
+                        "shared", "denial_reason", "budget_tokens",
+                        "budget_tokens_before", "budget_tokens_after"],
     "split": ["group_id", "session_id", "split", "asset_hash", "window_id",
               "ancestry_hash"],
 }

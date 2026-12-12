@@ -28,6 +28,8 @@ class Admission:
     shared: bool
     reason: str
     arrival_slot: int
+    tokens_before: float = 0.0
+    tokens_after: float = 0.0
 
 
 @dataclass
@@ -76,24 +78,29 @@ class CommonScheduler:
         out: list[Admission] = []
         for r in requests:
             self.s.requested += 1
+            before = float(self.s.tokens)
+            def emit(a: Admission) -> None:
+                a.tokens_before = before
+                a.tokens_after = float(self.s.tokens)
+                out.append(a)
             if r.slot < now_slot:
-                out.append(Admission(r.slot, r.tag, r.group, False, False,
-                                     "too_late", now_slot))
+                emit(Admission(r.slot, r.tag, r.group, False, False,
+                               "too_late", now_slot))
                 self.s.denied_other += 1
                 continue
             if r.slot in self.s.granted_slots:
                 self.s.shared += 1
-                out.append(Admission(r.slot, r.tag, r.group, True, True,
-                                     "shared_acquisition", now_slot))
+                emit(Admission(r.slot, r.tag, r.group, True, True,
+                               "shared_acquisition", now_slot))
                 continue
             if self.s.granted >= self.s.total_cap:
-                out.append(Admission(r.slot, r.tag, r.group, False, False,
-                                     "episode_cap", now_slot))
+                emit(Admission(r.slot, r.tag, r.group, False, False,
+                               "episode_cap", now_slot))
                 self.s.denied_budget += 1
                 continue
             if self.s.granted + 1 > self.s.total_cap:
-                out.append(Admission(r.slot, r.tag, r.group, False, False,
-                                     "episode_cap", now_slot))
+                emit(Admission(r.slot, r.tag, r.group, False, False,
+                               "episode_cap", now_slot))
                 self.s.denied_budget += 1
                 continue
             # Refill continuously up to the requested slot.
@@ -102,14 +109,14 @@ class CommonScheduler:
             self.s.tokens = min(self.s.capacity, self.s.tokens + max(0, r.slot - ann) * refill)
             self._last_slot = max(ann, r.slot)
             if self.s.tokens < 1.0:
-                out.append(Admission(r.slot, r.tag, r.group, False, False,
-                                     "token_bucket", now_slot))
+                emit(Admission(r.slot, r.tag, r.group, False, False,
+                               "token_bucket", now_slot))
                 self.s.denied_budget += 1
                 continue
             self.s.tokens -= 1.0
             self.s.granted += 1
             self.s.granted_slots[r.slot] = r.tag
-            out.append(Admission(r.slot, r.tag, r.group, True, False, "granted", now_slot))
+            emit(Admission(r.slot, r.tag, r.group, True, False, "granted", now_slot))
         self.admissions.extend(out)
         return out
 

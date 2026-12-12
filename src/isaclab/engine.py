@@ -91,6 +91,7 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
     completions: dict[int, list[int]] = {}
     decisions: list[dict[str, Any]] = []
     alarm_slots: list[int] = []
+    emitted_decision_gids: set[int] = set()
     detector_updates: list[dict[str, Any]] = []
     pending_grants: dict[int, int] = {}
 
@@ -133,7 +134,9 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
             dm = meta.get("decision_row")
             if dm is not None:
                 dm["statistic"] = float(z) if z is not None else float("nan")
+                dm["_look_gid"] = gid
                 decisions.append(dm)
+                emitted_decision_gids.add(gid)
             if alarm:
                 alarm_slots.append(slot)
                 decisions.append(_decision_row(cfg, policy.name, int(t_ns), int(t_ns),
@@ -186,7 +189,8 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
                 dm["denial_reason"] = "no_arrival"
             elif all(not a.granted for a in adm):
                 dm["denial_reason"] = adm[0].reason
-            if dm not in decisions:
+            if gid not in emitted_decision_gids:
+                dm["_look_gid"] = gid
                 decisions.append(dm)
 
     # resource ledger
@@ -200,12 +204,16 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
             "granted": bool(a.granted),
             "shared": bool(a.shared),
             "denial_reason": "" if a.granted else a.reason,
-            "budget_tokens": float(scheduler.s.tokens),
+            "budget_tokens_before": float(a.tokens_before),
+            "budget_tokens_after": float(a.tokens_after),
+            "budget_tokens": float(a.tokens_after),
             "x_slot": int(a.slot),
         })
     led_df = pd.DataFrame(led)
 
     dec_df = pd.DataFrame(decisions)
+    if "_look_gid" in dec_df.columns:
+        dec_df = dec_df.drop_duplicates(subset=["_look_gid"], keep="first").drop(columns=["_look_gid"])
     diag = {
         "n_slots": n_slots,
         "slot_duration_ns": world.slot_duration_ns,

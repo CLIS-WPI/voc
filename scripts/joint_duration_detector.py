@@ -58,6 +58,7 @@ def _aggregate(rows):
         "idle_s": float(sum(r["idle_s"] for r in rows)),
         "used": int(sum(r["used"] for r in rows)),
         "slots": int(sum(r["n_slots"] for r in rows)),
+        "usable_event_windows": int(sum(r["usable_event_windows"] for r in rows)),
     }
 
 
@@ -69,8 +70,18 @@ def _run(cfg, seed, policy, densities, model, A):
                     budget_fraction=0.05, seed=seed)
     s = score_episode(w, r.alarms_ns, c["scheduler"]["deadline_ms"],
                       c["study"]["warmup_s"])
+    warm = c["study"]["warmup_s"] * 1e9
+    deadline_ms = c["scheduler"]["deadline_ms"]
+    usable = 0
+    for e in w.events:
+        if e["onset_ns"] < warm:
+            continue
+        if any(e["onset_ns"] <= u["time_ns"] <= e["onset_ns"] + deadline_ms * 1e6
+               and u["n_samples"] >= 2 for u in r.detector_updates):
+            usable += 1
     return {"seed": seed, "policy": policy, **s.to_dict(),
-            "used": r.scheduler["used"], "n_slots": r.scheduler["n_slots"]}
+            "used": r.scheduler["used"], "n_slots": r.scheduler["n_slots"],
+            "usable_event_windows": usable}
 
 
 def _select(cfg, densities, model, policy):
@@ -118,6 +129,7 @@ def main() -> int:
                         "coherent_gain_db_vs_12": 10 * np.log10(L / 12.0),
                         "doppler_resolution_hz": 1000.0 / actual_ms if actual_ms else None,
                         "p_fail": (agg["late"] + agg["missed"]) / max(agg["events"], 1),
+                        "p_usable_window": agg["usable_event_windows"] / max(agg["events"], 1),
                         "realized_fraction": agg["used"] / max(agg["slots"], 1)})
             results.append(agg)
             pd.DataFrame(grid).to_csv(out / f"threshold_grid_{target}_{policy}.csv", index=False)
