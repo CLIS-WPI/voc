@@ -1,0 +1,3 @@
+variant,n_eligible,timely,late,missed
+diagnostic_oracle,24,0,10,14
+oracle_v2,24,7,12,5
