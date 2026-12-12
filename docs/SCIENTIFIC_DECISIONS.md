@@ -90,9 +90,14 @@
     cannot cross from a negative accumulator because LLR is capped at 8.  Ten
     observed alarms were late and none timely.  The oracle is diagnostic only and
     is not an upper bound; no tuning to test outcomes is permitted.
-19. **Provisional provenance.** The original `study-d7cb97256544f7018e43`
-    freeze recorded `git_sha=UNKNOWN` and predates commit `f8edce7`; keep it as a
-    provisional run.  Corrected analysis and any policy/documentation change
-    require a new study ID frozen from a committed tree.  If a correction changes
-    analysis or policy after seeing original test results, use untouched seeds
-    for independent confirmatory evidence.
+19. **Final provenance.** The original `study-d7cb97256544f7018e43` freeze
+    recorded `git_sha=UNKNOWN`; keep its run artifacts as provisional.  The
+    corrected final study is `study-0ba4f0ea665f4eb300d1`, frozen from commit
+    `761403c9bb841082c561c38d84f72b5aa9ae78c1` with image
+    `sha256:13aacafccec2b64f386ad661e084c089b3cac2631b239ca7bc5f6fa6ff9a5617`.
+    `verify` passed on 1,080 runs; same-seed reproduction matched recorded alarms;
+    sensitivity (384) and stress (48) rows were regenerated.  An attempted
+    refreeze before the container could see `.git` rewrote the original study's
+    metadata but not its run artifacts; use the final study for evidence.  If a
+    future correction changes policy or analysis after seeing test results, use
+    untouched seeds for independent confirmatory evidence.
