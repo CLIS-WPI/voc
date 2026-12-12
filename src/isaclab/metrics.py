@@ -58,8 +58,19 @@ def poisson_upper_rate(k: int, exposure_min: float, confidence: float = 0.95) ->
     return float(upper_count / exposure_min)
 
 
+POST_EVENT_MS = 100.0  # alarms in [end, end+100 ms] are late/duplicate, never false
+
+
 def score_episode(world, alarms_ns: Sequence[int], deadline_ms: float = 200.0,
-                  warmup_s: float = 2.0, target_key: str = "robot-0") -> EpisodeScore:
+                  warmup_s: float = 2.0, target_key: str = "robot-0",
+                  matched_exposure: bool = False) -> EpisodeScore:
+    """Score one episode.
+
+    `matched_exposure=True` removes the same post-event window from idle exposure
+    that the alarm rule already excludes from false alarms, so the numerator and
+    the denominator of the false-alarm rate share one time mask. The default keeps
+    the historical exposure for reproducing earlier results.
+    """
     deadline_ns = int(deadline_ms * NS_PER_MS)
     warmup_ns = int(warmup_s * NS_PER_S)
     valid_end_ns = int(world.duration_ns)
@@ -118,10 +129,11 @@ def score_episode(world, alarms_ns: Sequence[int], deadline_ms: float = 200.0,
     # eligible idle exposure: outside every labeled event, after warmup
     idle_ns = 0
     t = warmup_ns
+    post_ns = int(POST_EVENT_MS * NS_PER_MS) if matched_exposure else 0
     for e in sorted(events, key=lambda x: x["onset_ns"]):
         lo = max(t, e["onset_ns"])
         idle_ns += max(0, lo - t)
-        t = max(t, e["end_ns"])
+        t = max(t, e["end_ns"] + post_ns)
     idle_ns += max(0, world.duration_ns - t)
     return EpisodeScore(
         n_eligible=len(events), timely=timely, late=late, missed=missed, early=early,

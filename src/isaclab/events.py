@@ -152,7 +152,10 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
             tcur += dur_idx + int((1.2 + task_rng.exponential(1.2)) * NS_PER_S / dt_ns)
         else:
             tcur += int(0.1 * NS_PER_S / dt_ns)
-    if not starts_idx:
+    if bool(r.get("stationary", False)):
+        # Null-motion control: no task starts, no events, only stationary jitter.
+        starts_idx = []
+    elif not starts_idx:
         starts_idx = [int(3.0 * NS_PER_S / dt_ns)]
     starts_idx = sorted(set(starts_idx))
 

@@ -15,6 +15,7 @@ from typing import Any, Mapping
 import numpy as np
 import pandas as pd
 
+from .config import rng as make_rng
 from .constants import NS_PER_MS, NS_PER_S
 from .policies import BasePolicy, Look
 from .glrt import score_glrt
@@ -123,15 +124,26 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
             samples = sorted(look_samples.pop(gid, []), key=lambda x: x[0])
             score_reason = "energy"
             if detector_kind == "glrt":
+                sched_slots = meta.get("slots") or []
+                bank_span = ((max(sched_slots) - min(sched_slots)) * world.slot_duration_ns
+                             / NS_PER_S) if len(sched_slots) > 1 else None
+                det_times = np.asarray([t / NS_PER_S for t, _ in samples], dtype=float)
+                jitter_us = float(det_cfg.get("timestamp_jitter_us", 0.0))
+                if jitter_us > 0.0 and det_times.size:
+                    # Imperfect-timing diagnostic: the detector is told jittered
+                    # times; the radio sampled the true ones.
+                    jg = make_rng(int(world.seed), "timestamp_jitter", int(gid))
+                    det_times = det_times + jg.normal(0.0, jitter_us * 1e-6, det_times.size)
                 scored = score_glrt(
                     [s for _, s in samples],
-                    np.asarray([t / NS_PER_S for t, _ in samples], dtype=float),
+                    det_times,
                     min_samples=int(det_cfg.get("min_samples", 4)),
                     fmax_hz=float(det_cfg.get("fmax_hz", 40.0)),
                     cap=int(det_cfg.get("bank_cap", 16)),
                     sigma2=sigma2,
+                    bank_span_s=bank_span,
                 )
-                z = scored.value
+                z = scored.nlp if str(det_cfg.get("statistic", "nlp")) == "nlp" else scored.value
                 score_reason = scored.reason
             else:
                 z = motion_score([s for _, s in samples], [t for t, _ in samples],
@@ -254,6 +266,39 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
         })
     led_df = pd.DataFrame(led)
 
+    # One terminal outcome per look request: scored, abstained (with the reason),
+    # or expired because the episode ended first.
+    look_ledger = []
+    for gid, meta in sorted(look_meta.items()):
+        adm = meta.get("admissions", [])
+        granted = sum(1 for a in adm if a.granted and not a.shared)
+        shared = sum(1 for a in adm if a.granted and a.shared)
+        denied: dict[str, int] = {}
+        for a in adm:
+            if not a.granted:
+                denied[a.reason] = denied.get(a.reason, 0) + 1
+        done = "complete_ns" in meta
+        n_used = int(meta.get("n_samples", 0)) if done else 0
+        if not done:
+            outcome = "expired_at_episode_end"
+        elif meta.get("score_reason", "ok") != "ok":
+            outcome = "abstained:" + str(meta.get("score_reason"))
+        else:
+            outcome = "scored"
+        slots = meta.get("slots", [])
+        look_ledger.append({
+            "gid": int(gid), "decision_ns": int(meta.get("decision_ns", 0)),
+            "first_slot": int(min(slots)) if slots else None,
+            "last_slot": int(max(slots)) if slots else None,
+            "requested": len(slots), "granted": int(granted), "shared": int(shared),
+            "denied": denied, "applied": int(meta.get("applied", 0)),
+            "busy_wasted": int(meta.get("applied", 0)) - n_used if done else None,
+            "samples_used": n_used,
+            "complete_ns": int(meta["complete_ns"]) if done else None,
+            "outcome": outcome,
+            "score": None if meta.get("score") is None else float(meta["score"]),
+        })
+
     dec_df = pd.DataFrame(decisions)
     if "_look_gid" in dec_df.columns:
         dec_df = dec_df.drop_duplicates(subset=["_look_gid"], keep="first").drop(columns=["_look_gid"])
@@ -269,6 +314,8 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
         "n_refractory_suppressed": policy.det.refractory_suppressed,
         "n_infeasible_proposals": int(getattr(policy, "infeasible", 0)),
         "placement_log": list(getattr(policy, "placement_log", [])),
+        "look_ledger": look_ledger,
+        "n_unfinished_looks": int(sum(1 for r in look_ledger if r["outcome"] == "expired_at_episode_end")),
         "discarded_stale": policy.det.discarded,
         "detector_kind": detector_kind,
         "alarm_slots": alarm_slots,

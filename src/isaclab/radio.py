@@ -85,6 +85,7 @@ class RadioConfig:
             tx=np.asarray(r["tx_position_m"], dtype=float),
             rx=np.asarray(r["rx_position_m"], dtype=float),
             target_start=np.asarray(r["target_start_m"], dtype=float),
+            drift_hz=float(r.get("drift_hz", 0.0)),
         )
 
 

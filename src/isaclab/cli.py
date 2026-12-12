@@ -96,9 +96,15 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("detector-check")
     sub.add_parser("detector-parity")
     sub.add_parser("dev-pilot")
-    sub.add_parser("dev-compare")
-    sub.add_parser("verify-dev")
-    sub.add_parser("report-dev")
+    dc = sub.add_parser("dev-compare")
+    dc.add_argument("--mode", default="CONTROLLED_CUE", choices=["CONTROLLED_CUE", "TASK_DRIVEN"])
+    dc.add_argument("--budget", type=float, default=0.05)
+    dc.add_argument("--core-only", action="store_true")
+    dc.add_argument("--workers", type=int, default=32)
+    dc.add_argument("--label", default=None)
+    for name in ("verify-dev", "report-dev"):
+        vp = sub.add_parser(name)
+        vp.add_argument("--tags", nargs="*", default=None)
     sub.add_parser("phy-check")
 
     a = p.parse_args(argv)
@@ -205,20 +211,41 @@ def main(argv: list[str] | None = None) -> int:
         from .parity import run_parity
         _print(run_parity(root))
     elif a.cmd == "dev-pilot":
-        from .integration_study import run_study
-        _print(run_study(root, "pilot", workers=2))
+        from .integration_study import run_branch
+        s = run_branch(root, workers=32, pilot=True, full=True, label="pilot")
+        _print({"tag": s["tag"], "thresholds": s["thresholds"], "placement": s["placement"],
+                "arms": [{k: x[k] for k in ("arm", "eligible", "timely", "false_alarms")}
+                         for x in s["arms"]]})
     elif a.cmd == "dev-compare":
-        from .integration_study import run_study
-        _print({"summary_path": "evidence/integration-20261212/summary.json",
-                **{k: v for k, v in run_study(root, "development", workers=8).items()
-                   if k in ("elapsed_s", "n_evaluation_worlds", "thresholds", "interaction")}})
+        from .integration_study import run_branch
+        s = run_branch(root, mode=a.mode, budget=a.budget, full=not a.core_only,
+                       workers=a.workers, label=a.label)
+        _print({"tag": s["tag"], "elapsed_s": s["elapsed_s"], "placement": s["placement"],
+                "thresholds": s["thresholds"], "paired": s["paired"],
+                "interaction": s.get("interaction")})
     elif a.cmd == "verify-dev":
         from .integration_study import reconcile_negative_value
-        _print(reconcile_negative_value(root))
+        from .verify_dev import verify_run
+        base = root / "evidence/integration-20261212"
+        tags = a.tags or sorted(p.parent.name for p in base.glob("*/summary.json")
+                                if p.parent.name != "pilot")
+        res = {"negative_value": reconcile_negative_value(root),
+               "runs": {t: verify_run(root, t) for t in tags}}
+        _print({"negative_value_gap": res["negative_value"]["absolute_gap"],
+                "runs": {t: {"ok": v["ok"], "problems": v["problem_count"]}
+                         for t, v in res["runs"].items()}})
+        if not all(v["ok"] for v in res["runs"].values()):
+            raise SystemExit(1)
     elif a.cmd == "report-dev":
-        summary = json.loads((root / "evidence/integration-20261212/summary.json").read_text())
-        _print({"arms": summary.get("arms"), "interaction": summary.get("interaction"),
-                "thresholds": summary.get("thresholds")})
+        from .verify_dev import render_results
+        base = root / "evidence/integration-20261212"
+        tags = a.tags or sorted(p.parent.name for p in base.glob("*/summary.json")
+                                if p.parent.name != "pilot")
+        for t in tags:
+            s = json.loads((base / t / "summary.json").read_text())
+            text = render_results(s)
+            (base / t / "results_snippet.md").write_text(text, encoding="utf-8")
+            print(text)
     elif a.cmd == "phy-check":
         from .phy_check import run_phy_check
         run_phy_check(root)

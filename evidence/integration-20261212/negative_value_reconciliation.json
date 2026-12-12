@@ -1,0 +1,20 @@
+{
+  "absolute_gap": 0.0005297155271850318,
+  "bootstrap_ci95": [
+    0.06349206349206349,
+    0.23255813953488372
+  ],
+  "disabled_failures": 74,
+  "event_rows": 129,
+  "finding": "The stored estimate is the mean of cluster-bootstrap resamples, not the observed point estimate (fused failures - disabled failures) / events. Report the observed value as the estimate and the resamples only for the interval.",
+  "fused_failures": 93,
+  "negative_pairs_by_cause": {
+    "late_detector": 21,
+    "scheduling_displacement": 5
+  },
+  "observed_difference": 0.14728682170542637,
+  "recomputed_bootstrap_mean_10000": 0.14716400438980123,
+  "stored_estimate": 0.14675710617824134,
+  "stored_matches_bootstrap_mean": true,
+  "worlds": 126
+}

@@ -58,11 +58,17 @@ class DetectorState:
             self.W = min(0.0, self.W + self.mu)
 
     def update(self, z: float | None, t_ns: int, key: tuple | None = None) -> bool:
+        # Counters are shared with update_glrt so every policy reconciles:
+        #   attempted = invalid + discarded + scored,  scored = threshold_tested.
+        self.attempted += 1
         if z is None:
+            self.invalid += 1
             return False
         if self.pending_key is not None and key is not None and key != self.pending_key:
             self.discarded += 1
             return False
+        self.scored += 1
+        self.threshold_tested += 1
         self.updates += 1
         llr = log_likelihood_ratio(float(z), self.densities) if self.densities else float(z)
         llr += float(np.clip(self.prior_logodds, -8.0, 8.0))
@@ -73,6 +79,7 @@ class DetectorState:
                 self.W = 0.0
                 self.reset_ns = t_ns + self.refractory_ns
                 return True
+            self.refractory_suppressed += 1
             self.W = 0.0
         return False
 
@@ -607,11 +614,14 @@ class BayesianVoIPolicy(BayesAdaptivePolicy):
 
 
 class GlrtGeometryPolicy(BasePolicy):
-    """Feasible GLRT look. Communication changes only the start time.
+    """Feasible GLRT look. Communication changes only when a look is placed.
 
-    Without a cue the look starts on the maximum-gap fallback. With a cue it is
-    reserved to finish at the configured forecast horizon, using no onset time.
-    The sensing-only arm is the same class with communication disabled.
+    Every arm uses this class with the same fallback, geometry, cooldown and
+    placement code. Without a usable cue a look starts on the maximum-gap rule.
+    With one (and a cooldown of `burst_cooldown_ms` since the last look) the look is
+    either reserved to end at the forecast horizon (`cue_placement=horizon`) or
+    started at once (`immediate`). No onset time, future grant or score is read.
+    The sensing-only arm is this class with the cue switched off.
     """
 
     name = "glrt_uniform"
@@ -621,15 +631,17 @@ class GlrtGeometryPolicy(BasePolicy):
         super().__init__(*args, **kwargs)
         self.placement_log: list[dict] = []
         self.infeasible = 0
+        # A cue-triggered look must be allowed to precede the max-gap fallback, so the
+        # cue cooldown is its own setting (default: the historical burst cooldown).
+        det = self.cfg.get("detector", {})
+        if det.get("cue_cooldown_ms") is not None:
+            self.cooldown_ns = int(float(det["cue_cooldown_ms"]) * 1e6)
         if bool(self.cfg.get("detector", {}).get("sham", False)):
             self.name = type(self).name + "_sham"
 
-    def decide(self, t_ns, slot, ctx):
-        if self.pending is not None:
-            return []
+    def _cue(self, ctx) -> tuple[bool, float, float]:
         det = self.cfg.get("detector", {})
-        sham = bool(det.get("sham", False))
-        if sham:
+        if bool(det.get("sham", False)):
             p = float(ctx.get("forecast_sham", 0.0))
             age = float(ctx.get("forecast_sham_age", 1e9))
             use_cue = True
@@ -637,7 +649,42 @@ class GlrtGeometryPolicy(BasePolicy):
             p = float(ctx.get("forecast", 0.0))
             age = float(ctx.get("age_s", 1e9))
             use_cue = bool(self.comms_enabled)
-        trigger = use_cue and p >= self.theta and age * 1e9 <= self.ttl_ns
+        usable = use_cue and p >= self.theta and age * 1e9 <= self.ttl_ns
+        return usable, p, age
+
+    def _place(self, t_ns, slot, ctx, start, trigger, shifted, p, age, note=""):
+        det = self.cfg.get("detector", {})
+        ctrl = int(self.cfg["time"]["ctrl_delay_slots"])
+        aperture = int(det.get("aperture_slots", 132))
+        n_req = int(det.get("samples", 6))
+        view = ctx.get("token_view")
+        n_slots = int(ctx["n_slots"])
+        row = {"time_ns": int(t_ns), "trigger": bool(trigger), "shifted": bool(shifted),
+               "cue_p": float(p), "cue_age_s": float(age), "requested_n": n_req,
+               "cue_placement": str(det.get("cue_placement", "horizon")), "note": note}
+        if not isinstance(view, TokenView) or start >= n_slots:
+            self.infeasible += 1
+            self.placement_log.append({**row, "reason": "no_token_view", "n_slots": 0,
+                                       "start_slot": None, "end_slot": None})
+            return []
+        placed = place(self.geometry, start, aperture, n_req, view, slot + ctrl)
+        row.update({"reason": placed.reason, "n_slots": len(placed.slots),
+                    "start_slot": int(placed.slots[0]) if placed.slots else None,
+                    "end_slot": int(placed.slots[-1]) if placed.slots else None})
+        self.placement_log.append(row)
+        if not placed.feasible or placed.slots[-1] >= n_slots:
+            self.infeasible += 1
+            return []
+        look = self._register_look(list(placed.slots), self.geometry)
+        return [look] if look else []
+
+    def decide(self, t_ns, slot, ctx):
+        if self.pending is not None:
+            return []
+        det = self.cfg.get("detector", {})
+        cue, p, age = self._cue(ctx)
+        cooled = (t_ns - self.last_complete_ns) >= self.cooldown_ns
+        trigger = bool(cue and cooled)
         stale = (self.last_complete_ns < 0 or
                  (t_ns - self.last_complete_ns) >= self.max_gap_ns)
         if not trigger and not stale:
@@ -647,35 +694,55 @@ class GlrtGeometryPolicy(BasePolicy):
         aperture = int(det.get("aperture_slots", 132))
         start = slot + ctrl + lead
         shifted = False
-        if trigger:
+        if trigger and str(det.get("cue_placement", "horizon")) == "horizon":
             slot_s = float(self.cfg["time"]["slot_duration_s"])
             horizon = int(round(float(self.cfg["traffic"]["forecast_horizon_ms"]) * 1e-3 / slot_s))
             start += max(0, horizon - aperture)
             shifted = True
-        view = ctx.get("token_view")
-        n_slots = int(ctx["n_slots"])
-        if not isinstance(view, TokenView) or start >= n_slots:
-            self.infeasible += 1
-            self.placement_log.append({"time_ns": int(t_ns), "reason": "no_token_view",
-                                       "trigger": bool(trigger), "shifted": shifted})
-            return []
-        placed = place(self.geometry, start, aperture, int(det.get("samples", 6)),
-                       view, slot + ctrl)
-        self.placement_log.append({
-            "time_ns": int(t_ns), "reason": placed.reason, "trigger": bool(trigger),
-            "shifted": shifted, "n_slots": len(placed.slots),
-            "start_slot": int(placed.slots[0]) if placed.slots else None,
-        })
-        if not placed.feasible or placed.slots[-1] >= n_slots:
-            self.infeasible += 1
-            return []
-        look = self._register_look(list(placed.slots), self.geometry)
-        return [look] if look else []
+        return self._place(t_ns, slot, ctx, start, trigger, shifted, p, age)
 
 
 class GlrtEndpointPolicy(GlrtGeometryPolicy):
     name = "glrt_endpoint"
     geometry = "endpoint"
+
+
+class GlrtOracleDiagnostic(GlrtGeometryPolicy):
+    """DIAGNOSTIC ONLY. Starts a feasible look at the true onset.
+
+    It reads the labelled onsets, so it is not a causal controller and is never a
+    comparator for a claim. It shows what the same detector and the same bucket
+    allow when the look is aligned to the event.
+    """
+
+    name = "glrt_oracle_diagnostic"
+    uses_onsets = True
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._used_onsets: set[int] = set()
+
+    def decide(self, t_ns, slot, ctx):
+        if self.pending is not None:
+            return []
+        slot_ns = float(self.cfg["time"]["slot_duration_s"]) * 1e9
+        ctrl = int(self.cfg["time"]["ctrl_delay_slots"])
+        lead = int(self.cfg["time"]["lead_slots"])
+        earliest = slot + ctrl + lead
+        for onset in ctx.get("oracle_onsets", []):
+            onset = int(onset)
+            if onset in self._used_onsets:
+                continue
+            target = int(onset // slot_ns)
+            if earliest - 4 <= target <= earliest + 40:
+                self._used_onsets.add(onset)
+                return self._place(t_ns, slot, ctx, max(earliest, target), True, True,
+                                   1.0, 0.0, note="oracle_onset")
+        stale = (self.last_complete_ns < 0 or
+                 (t_ns - self.last_complete_ns) >= self.max_gap_ns)
+        if stale:
+            return self._place(t_ns, slot, ctx, earliest, False, False, 0.0, 0.0)
+        return []
 
 
 POLICIES = {
@@ -700,6 +767,7 @@ POLICIES = {
     "bayes_voi": BayesianVoIPolicy,
     "glrt_uniform": GlrtGeometryPolicy,
     "glrt_endpoint": GlrtEndpointPolicy,
+    "glrt_oracle_diagnostic": GlrtOracleDiagnostic,
 }
 
 

@@ -1,0 +1,8 @@
+# Historical regression reruns. The frozen study is mounted read-only and the
+# scripts' hard-coded evidence/recovery-20261212 output path is redirected to a
+# scratch directory, so committed evidence cannot be overwritten.
+services:
+  isac:
+    volumes:
+      - ${HIST_STUDY_DIR:?set HIST_STUDY_DIR to the frozen study-0ba4 directory}:/workspace/artifacts/study-0ba4f0ea665f4eb300d1:ro
+      - ${REGRESS_OUT:?set REGRESS_OUT to a scratch directory}:/workspace/evidence/recovery-20261212:rw

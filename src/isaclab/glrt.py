@@ -35,6 +35,24 @@ class LookScore:
     n_bins: int
     n_usable_bins: int
     statistic: str = "glrt_f"
+    nlp: float | None = None   # -log10 of the single-bin central-F tail at `value`
+
+
+def null_neg_log10_p(f_value: float, n_samples: int, n_subcarriers: int) -> float:
+    """-log10 P(F >= f) for one bin under noise only.
+
+    With K subcarriers and n usable samples the null law of the ratio is
+    F(2K, 2K(n-2)). Expressing the score as a tail probability puts looks
+    with different usable counts on one scale, so a single calibrated threshold
+    conditions on n through the degrees of freedom. The bank maximum is not
+    corrected here: the threshold is calibrated empirically on that maximum.
+    """
+    from scipy.stats import f as _f
+    dfn = 2 * int(n_subcarriers)
+    dfd = 2 * int(n_subcarriers) * (int(n_samples) - 2)
+    if dfd < 1:
+        return float("nan")
+    return float(-_f.logsf(float(f_value), dfn, dfd) / math.log(10.0))
 
 
 def doppler_bank(duration_s: float, fmax_hz: float = 40.0, cap: int = 16) -> np.ndarray:
@@ -136,7 +154,8 @@ def score_glrt(samples: list[np.ndarray] | np.ndarray,
         return LookScore(None, "rank_deficient", n, int(freqs.size), 0)
     if not math.isfinite(best):
         return LookScore(None, "non_finite_statistic", n, int(freqs.size), usable)
-    return LookScore(float(best), "ok", n, int(freqs.size), usable)
+    return LookScore(float(best), "ok", n, int(freqs.size), usable,
+                     nlp=null_neg_log10_p(best, n, k))
 
 
 def coherent_power(samples, times_s, mask=None, *, sigma2: float = 1.0,

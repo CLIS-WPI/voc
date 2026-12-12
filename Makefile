@@ -12,7 +12,7 @@ GPU ?= 0
 .PHONY: help preflight lock build doctor test-cpu test-gpu test-failure test-all \
 	smoke audit-sources fetch verify-data replay pilot freeze evaluate report \
 	verify reproduce resume paired clean detector-check detector-unit detector-parity dev-pilot dev-compare \
-	phy-check verify-dev report-dev clean-preview
+	phy-check verify-dev report-dev clean-preview dev-compare-task dev-compare-2p5
 
 help:
 	@echo "Targets: preflight lock build doctor test-cpu test-gpu test-failure test-all"
@@ -137,19 +137,23 @@ dev-pilot:
 	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0 output=evidence/integration-20261212"
 	@$(RUN) dev-pilot
 
+DEV_ARGS ?=
 dev-compare:
-	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0 output=evidence/integration-20261212"
-	@$(RUN) dev-compare
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0 output=evidence/integration-20261212 args=$(DEV_ARGS)"
+	@$(RUN) dev-compare $(DEV_ARGS)
+
+# Same design on the task-driven traffic branch, and at the 2.5% cap (core arms only).
+dev-compare-task:
+	@$(MAKE) --no-print-directory dev-compare DEV_ARGS="--mode TASK_DRIVEN --core-only"
 
 dev-compare-2p5:
-	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) gpu=0 output=evidence/integration-20261212-budget025"
-	@$(RUN) dev-compare-2p5
+	@$(MAKE) --no-print-directory dev-compare DEV_ARGS="--budget 0.025 --core-only"
 
 verify-dev:
-	@$(RUN) verify-dev
+	@$(RUN) verify-dev $(VERIFY_ARGS)
 
 report-dev:
-	@$(RUN) report-dev
+	@$(RUN) report-dev $(VERIFY_ARGS)
 
 phy-check:
 	@echo "project=voc-glrt-phy service=phy-host image=isaclab-phy-host:1.0.0 gpu=0"
