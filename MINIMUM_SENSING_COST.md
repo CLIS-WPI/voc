@@ -53,7 +53,7 @@ The same frozen detector, run continuously at 100% budget on the 6 ms symbol gri
 | 96 ms | 0/105 | 0 | 0.040 |
 | 150 ms | 0/105 | 0 | 0.040 |
 
-The apertures whose onset-gated alarm rates look high are the ones that false-alarm many times per minute when sensing is left on. The apertures that satisfy the continuous false-alarm bound detect 7/105 events or fewer. No continuous-sensing cell meets both 50% timely detection and 1 false alarm per minute.
+The apertures whose onset-gated alarm rates look high are the ones that false-alarm many times per minute when sensing is left on. The 48 ms aperture is the best continuous cell whose upper bound still meets 1 per minute: 16/105 timely, point rate 0.79 per minute, upper bound 0.98. The 66 ms aperture detects 7/105 with an upper bound of 0.084. No continuous-sensing cell meets both 50% timely detection and 1 false alarm per minute.
 
 ## Targets at 200 ms and 10 dB
 

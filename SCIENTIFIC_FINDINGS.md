@@ -34,7 +34,7 @@ That mechanism produces the bright cells in `feasibility_heatmap.pdf`:
 - The same look fully granted: 34/105.
 - 12 ms look, budget at least 10%: 84/105 event-window alarms, while continuous sensing with that look produces **55 false alarms per idle minute**.
 
-The onset-gated policy reports **zero** idle false alarms, and with about 75 idle minutes the Poisson upper bound is 0.040 per minute. It reports that because it takes no idle samples. Continuous sensing is the measurement that asks whether the detector meets 1 per minute. Under that measurement, the cells with high event-window rates fail, and the cells that pass detect at most 7/105 events (the native 66 ms look at 100% budget: 7/105 timely, 0.027 false alarms per minute, upper bound 0.084).
+The onset-gated policy reports **zero** idle false alarms, and with about 75 idle minutes the Poisson upper bound is 0.040 per minute. It reports that because it takes no idle samples. Continuous sensing is the measurement that asks whether the detector meets 1 per minute. Under that measurement, the cells with high event-window rates fail. Among the cells whose one-sided 95% false-alarm upper bound is at most 1 per minute, the best continuous result is the 48 ms aperture: 16/105 timely, 0.79 false alarms per minute, upper bound 0.98. The native 66 ms look is stricter on false alarms (7/105 timely, 0.027 per minute, upper bound 0.084). Neither is near 50% detection. An earlier sentence that put the best false-alarm-feasible continuous result at 7/105 was wrong; that figure is only the 66 ms row.
 
 ## Targets
 

@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[margin=1in]{geometry}
+\title{Detection model for the analytic bistatic echo\\
+\large Proved relations, separated from the development measurements}
+\author{Independent audit, evaluation seeds 4300--4419}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+
+\section{Echo, clutter, and the configured SNR}
+On subcarrier \(k\) at acquisition time \(t_n\),
+\begin{equation}
+y_k(t_n) = c_k\,e^{j 2\pi \delta t_n} + a\,e^{j\phi_k(t_n)} + w_k(t_n).
+\end{equation}
+The clutter phasor \(c_k\) is constant apart from a drift \(\delta\) of a few hundredths of a hertz.
+The noise is circular complex Gaussian with \(\mathrm{E}|w|^2 = \sigma^2 = 1\), drawn once per timestamp and shared by every SNR.
+The echo amplitude is \(a = \sigma\,10^{\mathrm{SNR}/20}\), so the configured number is the per-subcarrier echo-to-noise ratio and does not include clutter.
+With the nominal clutter amplitude 6,
+\[
+\mathrm{SCR}_{\mathrm{dB}} = \mathrm{SNR}_{\mathrm{dB}} - 20\log_{10} 6
+= \mathrm{SNR}_{\mathrm{dB}} - 15.6.
+\]
+At the configured operating point the echo is 5.6 dB below the clutter.
+The carrier phase is \(\phi(t) = 2\pi f_c \tau(t)\), with \(\tau\) the excess bistatic delay.
+Over a short look the delay phase across the 100 MHz band is negligible next to the carrier, so each subcarrier has its own complex amplitude and a common time modulation.
+
+The Doppler used below is the average over the look,
+\[
+f = -\frac{1}{\lambda}\frac{R(t_1)-R(t_0)}{t_1-t_0},
+\]
+with \(R\) the bistatic path. On the evaluation events the first 66 ms has \(|f|\) near 0.9 Hz.
+That number is a property of the geometry and the onset definition (speed crossing 0.10 m/s). It is not a tuning choice.
+
+\section{Why a 6 ms difference is blind at 10 dB}
+For a tone of amplitude \(a\) and frequency \(f\), a gap \(\Delta\) produces
+\[
+\mathrm{E}|y(t+\Delta)-y(t)|^2 = 2\sigma^2 + 4 a^2 \sin^2(\pi f \Delta)
+\]
+after constant clutter cancels.
+The published score is the average of the left-hand side, divided by \(2\sigma^2\).
+At \(f = 0.9\,\mathrm{Hz}\) and \(\Delta = 6\,\mathrm{ms}\),
+\(4\sin^2(\pi f\Delta) \approx 1.2\times 10^{-3}\).
+At 10 dB, \(a^2 = 10\), so the excess over the noise floor \(2\sigma^2\) is about \(0.012\), six tenths of one percent.
+Sixty-four subcarriers and eleven gaps do not close that gap: the idle mean of the normalized energy on the evaluation looks is \(0.9999\) with standard deviation \(0.045\), and the onset look detects 0 of 100 events.
+At 30 dB, \(a^2 = 10^3\) and the same excess is order 1. The energy score then detects 100 of 100.
+The formula is the reason. The Monte Carlo matches it.
+
+Dividing each excess by \(\Delta^2\) removes the gap from a uniform grid, up to a monotone transform, so the calibrated uniform-grid test is unchanged.
+It is the wrong normalization for two tight clusters separated by a long baseline: the tiny intra-cluster gaps dominate the average. That score detects 0 of 100 on an endpoint design where the un-normalized energy detects 44 of 100 and the likelihood ratio below detects 100 of 100.
+
+\section{Clutter-cancelling likelihood ratio}
+Write one subcarrier as a vector in \(\mathbb{C}^N\). Under the tone model,
+\[
+\mathbf{y} = c\,\mathbf{1} + a\,\mathbf{s}(f) + \mathbf{w},
+\qquad s_n(f) = e^{j 2\pi f t_n}.
+\]
+Times are the acquisition timestamps of the samples that were actually granted. Missing samples are omitted, not filled with zeros.
+Let \(P_0 = I - \mathbf{1}\mathbf{1}^{\mathrm{H}}/N\) and let \(\mathbf{u}\) be \(P_0\mathbf{s}\) normalized, when that vector is not numerically zero.
+For \(K = 64\) subcarriers with a shared \(\mathbf{u}\) and separate \((c_k,a_k)\),
+\[
+Q = \sum_{k=1}^{K} |\mathbf{u}^{\mathrm{H}}\mathbf{y}_k|^2,
+\qquad
+E_0 = \sum_{k=1}^{K} \|P_0\mathbf{y}_k\|^2.
+\]
+The variance-free statistic
+\begin{equation}
+\label{eq:F}
+F = \frac{Q/K}{(E_0-Q)/(K(N-2))}
+\end{equation}
+equals the real-valued \(F\) ratio with \((2K,\, 2K(N-2))\) degrees of freedom.
+Under the null, \(F\) does not depend on which \(f\) was used, provided \(\|P_0\mathbf{s}\|\) is not zero.
+A bank reports \(\max_f F(f)\). Its null is not the single-test \(F\) law. The threshold for the maximum is taken from idle looks, so the search is paid for once, in the threshold, rather than by a Bonferroni factor guessed after the fact.
+
+If the frequency is known, the noncentrality of the underlying chi-square is
+\begin{equation}
+\label{eq:lambda}
+\lambda = \sum_{k=1}^{K} \frac{2 |a_k|^2 \,\|P_0\mathbf{s}(f)\|^2}{\sigma^2}.
+\end{equation}
+Detection probability at a threshold \(F_\star\) is the survival function of the noncentral \(F\) law with that \(\lambda\).
+This is a proved statement inside the tone-plus-constant model. It is not a bound on a different scattering model.
+For small \(fT\), \(\|P_0\mathbf{s}\|^2 \approx (2\pi f)^2 \sum_n (t_n-\bar t)^2\), so \(\lambda\) scales as \(a^2 f^2 T^2 N K / \sigma^2\).
+A 12 ms look at onset has \(\lambda = 0\) at the numerical tolerance used here: the tone lies in the clutter subspace. No threshold fixes that.
+
+On the evaluation events, a 66 ms look at 10 dB has mean \(\lambda = 259\).
+The formula then gives detection probability \(0.993\) at the threshold calibrated on idle data.
+The single-frequency test detected 100 of 100 events, with a false-alarm upper bound of 0.96 per idle minute.
+The bank, which maximizes over 11 frequencies, detected 99 of 100 and landed at an upper bound of 1.24 per minute.
+Lengthening the look to 96 ms brought the bank's upper bound to 0.85 while detection stayed at 100 of 100.
+
+\section{What is a bound, and what is a grid}
+The following are consequences of the implementation and of \eqref{eq:F}--\eqref{eq:lambda}.
+
+\begin{enumerate}
+\item A look that finishes only when its last sample arrives, plus the 1.5 ms processing delay, cannot alarm earlier than that completion time.
+\item If \(\|P_0\mathbf{s}(f)\|=0\), the tone is not identifiable against constant clutter. The 12 ms onset look is in that regime at the Doppler of these onsets.
+\item Under the tone model, \(\lambda\) in \eqref{eq:lambda} and the noncentral \(F\) survival function are the detection probability of the known-frequency test. The 66 ms, 10 dB evaluation agrees with that number.
+\item The null of a single frequency does not depend on the frequency. A template 10 Hz away is a different alternative, not a different false-alarm law. At 10 dB that mismatched template still detected 95 of 100, because 0.9 Hz and 10 Hz are weakly separated over 66 ms.
+\end{enumerate}
+
+The following are measurements on seeds 4300--4419. They are not optima.
+
+\begin{itemize}
+\item The 5 ms delay grid, including the score-aware choice of delay, is an oracle placement reference for the energy score (37 of 100) and adds nothing for the likelihood ratio once a single 66 ms look already detects the event.
+\item The spacing grid was searched on seeds 4200--4239. Those 25 idle minutes produce an upper bound above 1 per minute for every strong design, so the predeclared upper-bound rule returned a 36 ms endpoint look (38 of 100 on evaluation) and did not return the 66 ms endpoint look that later detected 100 of 100 with an upper bound of 0.95. Quoting the best evaluation cell as the selected design would be a second use of the evaluation sample.
+\item Applying the 6 ms energy threshold 1.155 to 4-sample endpoint looks, instead of their own threshold 1.266, produced 1,564 idle alarms against 102, and 67 event alarms against 44. That gap is threshold mismatch. It is the mechanism behind the earlier partial-grant rates.
+\end{itemize}
+
+\section{Sampled false-alarm statement}
+Alarms on idle looks closer than 1 s count once. With \(A\) such alarms in \(T\) idle minutes, the one-sided 95\% upper bound on the rate is
+\[
+\frac{\tfrac12 \chi^2_{2A+2;\,0.95}}{T}.
+\]
+Zero alarms in the 74.8 evaluation minutes give an upper bound of 0.040 per minute.
+A point estimate of 1.03 per minute with an upper bound of 1.24, which is the 66 ms bank, does not meet a rule written as ``upper bound at most 1.''
+The same rule is met by the known-frequency test at 66 ms and by the bank at 96 ms.
+One hundred events, even with no misses, have a Wilson lower bound of 0.963. A 99\% reliability claim is not available from this sample.
+\end{document}
