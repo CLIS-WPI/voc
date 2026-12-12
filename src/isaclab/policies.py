@@ -241,6 +241,7 @@ class FusedPolicy(BasePolicy):
 
 class OraclePolicy(BasePolicy):
     name = "oracle"
+    uses_onsets = True
 
     def decide(self, t_ns, slot, ctx):
         if self.pending is not None:
@@ -261,6 +262,37 @@ class OraclePolicy(BasePolicy):
         return []
 
 
+class OracleV2Policy(OraclePolicy):
+    """Versioned diagnostic oracle with a 1 s post-onset search horizon.
+
+    The original oracle drops an event from its future list 50 ms after onset.
+    That allows only one look after onset and cannot refill a detector that
+    starts below zero.  V2 keeps the event eligible for 1 s after onset so
+    consecutive looks can accumulate evidence.  It still uses only the onset
+    time and the common detector; it is not an upper bound.
+    """
+
+    name = "oracle_v2"
+
+    def decide(self, t_ns, slot, ctx):
+        if self.pending is not None:
+            return []
+        slot_ns = float(self.cfg["time"]["slot_duration_s"]) * 1e9
+        span_ns = self.look_span_slots() * slot_ns
+        upcoming = [e for e in ctx.get("oracle_onsets", []) if e > t_ns - 1_000_000_000]
+        near = [e for e in upcoming if e - span_ns <= t_ns <= e + 1_000_000_000]
+        near_event = any(t_ns - 50_000_000 < e <= t_ns + 1_000_000_000 for e in upcoming)
+        stale = ((self.last_complete_ns < 0 or
+                  (t_ns - self.last_complete_ns) >= self.max_gap_ns) and not near_event)
+        if near or (stale and self.can_start(t_ns)):
+            base = slot + int(self.cfg["time"]["ctrl_delay_slots"] + self.cfg["time"]["lead_slots"])
+            if near:
+                base = max(base, int(round((near[0] - span_ns / 2.0) / slot_ns)))
+            look = self.make_look(base, ctx["n_slots"], "oracle")
+            return [look] if look else []
+        return []
+
+
 POLICIES = {
     "periodic": PeriodicPolicy,
     "randomized": RandomizedPolicy,
@@ -269,6 +301,7 @@ POLICIES = {
     "traffic_only": TrafficOnlyPolicy,
     "fused_s2": FusedPolicy,
     "oracle": OraclePolicy,
+    "oracle_v2": OracleV2Policy,
 }
 
 

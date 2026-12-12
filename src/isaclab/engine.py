@@ -35,6 +35,7 @@ class EpisodeResult:
     world_summary: dict[str, Any]
     detector: dict[str, Any]
     diagnostics: dict[str, Any] = field(default_factory=dict)
+    detector_updates: list[dict[str, Any]] = field(default_factory=list)
     evidence_class: str = "SYNTHETIC"
 
 
@@ -90,6 +91,7 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
     completions: dict[int, list[int]] = {}
     decisions: list[dict[str, Any]] = []
     alarm_slots: list[int] = []
+    detector_updates: list[dict[str, Any]] = []
     pending_grants: dict[int, int] = {}
 
     for slot in range(n_slots):
@@ -119,7 +121,15 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
             meta["score"] = z
             meta["complete_ns"] = int(t_ns)
             policy.on_complete(gid, t_ns)
+            w_before = float(policy.det.W)
             alarm = policy.det.update(z, t_ns, key=(policy.name, gid))
+            detector_updates.append({
+                "time_ns": int(t_ns), "look_gid": int(gid),
+                "n_samples": int(meta.get("n_samples", 0)),
+                "z": float(z) if z is not None else None,
+                "W_before": w_before, "W_after": float(policy.det.W),
+                "alarm": bool(alarm),
+            })
             dm = meta.get("decision_row")
             if dm is not None:
                 dm["statistic"] = float(z) if z is not None else float("nan")
@@ -131,7 +141,7 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
                                                "alarm", 0, 0, ""))
         # 3) policy decision at tick boundaries
         if slot % ticks == 0:
-            if policy.name == "oracle":
+            if getattr(policy, "uses_onsets", False):
                 ctx_onsets = [e["onset_ns"] for e in world.events]
             else:
                 ctx_onsets = []
@@ -215,6 +225,7 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
         detector={"W_final": float(policy.det.W), "updates": policy.det.updates,
                   "discarded": policy.det.discarded},
         diagnostics=diag,
+        detector_updates=detector_updates,
     )
 
 

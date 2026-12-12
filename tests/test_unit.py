@@ -148,3 +148,29 @@ def test_oracle_requests_a_look_covering_onset():
                 covered = True
                 break
         assert covered, f"oracle look does not cover onset {e['onset_ns']}"
+
+
+def test_oracle_detector_trace_records_updates():
+    cfg = load_config(ROOT / "configs" / "smoke.yaml")
+    w = generate_world(3603, cfg, "useful")
+    r = run_episode(w, cfg, "oracle", densities=None, budget_fraction=0.05,
+                    seed=w.seed)
+    assert r.detector_updates
+    assert all({"time_ns", "look_gid", "W_before", "W_after", "alarm"}
+               <= set(u) for u in r.detector_updates)
+
+
+def test_oracle_v2_extends_post_onset_search():
+    cfg = load_config(ROOT / "configs" / "confirmatory.yaml")
+    w = generate_world(5000, cfg, "useful")
+    e = w.events[0]
+    old = run_episode(w, cfg, "oracle", densities=None, budget_fraction=0.05,
+                      seed=5000)
+    new = run_episode(w, cfg, "oracle_v2", densities=None, budget_fraction=0.05,
+                      seed=5000)
+    def near(r):
+        return r.decisions[(r.decisions.action == "request_look") &
+                           (r.decisions.decision_ns >= e["onset_ns"]) &
+                           (r.decisions.decision_ns <= e["onset_ns"] + 500_000_000)]
+    assert len(near(new)) > len(near(old))
+    assert not old.decisions.empty and not new.decisions.empty
