@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[margin=1in]{geometry}
+\title{Feasibility bounds for the frozen ISAC detector\\
+\large Development diagnostic, not a confirmatory claim}
+\author{Independent audit of commit \texttt{f51a1e5}}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+
+\noindent
+Seeds 4000--4119 (105 eligible events). Frozen threshold \(A=8\), floor \(h=2\), likelihood-ratio clip \(8\). Slot \(0.5\,\mathrm{ms}\). These bounds are properties of the committed implementation and of this development sample. They are not a claim about a future holdout.
+
+\section{Proved from the implementation}
+
+\subsection{One-step detector}
+The update is
+\[
+W \leftarrow \max(-h,\, W+\ell), \qquad |\ell|\le 8,
+\]
+and an alarm requires \(W\ge A\). From the floor,
+\[
+-h + 8 = 6 < 8 = A.
+\]
+One measurement cannot alarm after any update that has pinned the accumulator at \(-2\). From the initial state \(W=0\), one measurement alarms if and only if \(\ell=8\).
+
+For the frozen Gaussian pair \((\mu_0,s_0)=(-0.001,0.047)\) and \((\mu_1,s_1)=(0.106,0.145)\), the clipped likelihood ratio equals \(+8\) on
+\[
+z\le -0.228 \quad\text{or}\quad z\ge 0.202.
+\]
+The negative region is a consequence of \(s_1>s_0\). A quiet score \(z=-0.5\) is an alarm-strength update. A score at the null mean, \(z=0\), has likelihood ratio \(-1.40\).
+
+\subsection{Completion latency}
+The detector emits only when a look completes. With a processing delay of three slots,
+\[
+T_1 = T_{\mathrm{aperture}} + 1.5\,\mathrm{ms}.
+\]
+A second look cannot start until the next \(2\,\mathrm{ms}\) decision tick after that completion, plus \(1\,\mathrm{ms}\) of control and lead. Any deadline shorter than \(T_1\) is unreachable for that aperture. In particular, a \(66\,\mathrm{ms}\) look cannot alarm before \(67.5\,\mathrm{ms}\), and a \(148.5\,\mathrm{ms}\) look cannot alarm before \(150\,\mathrm{ms}\). Measured latencies at \(30\,\mathrm{dB}\) sit on the \(67.5\,\mathrm{ms}\) bound.
+
+If the \(250\,\mathrm{ms}\) cooldown is enforced, a second look cannot start inside a \(200\,\mathrm{ms}\) deadline. The cooldown-on policy detected \(0/105\) events at a fully granted \(66\,\mathrm{ms}\) look.
+
+\subsection{Token bucket}
+The bucket capacity is \(1.5\) probes and the refill is \(b\) probes per slot. An isolated look of \(L\) symbols with spacing \(s\) slots, requested against a full bucket, was admitted by the committed scheduler. For the native spacing \(s=12\), all \(12\) symbols are granted only for \(b\ge 0.10\). At \(b\in\{0.005,0.01\}\) a \(3\)-symbol look receives one symbol, which is below the score's minimum sample count. Those cells detected \(0/105\) events.
+
+\section{Empirical references}
+These are measurements, not theorems. Wilson intervals are 95\%.
+
+\begin{center}
+\begin{tabular}{llrr}
+\toprule
+Reference & Condition & Timely & Rate \\
+\midrule
+Current Oracle & \(66\,\mathrm{ms}\), budget \(5\%\) & 2/105 & 0.019 \\
+Current Oracle & \(66\,\mathrm{ms}\), budget \(\ge 10\%\) & 0/105 & 0 \\
+Full samples, \(66\,\mathrm{ms}\), start at onset & no busy mask & 0/105 & 0 \\
+Full samples, \(66\,\mathrm{ms}\), genie start & scores observed & 5/105 & 0.048 \\
+Online onset-gated \(66\,\mathrm{ms}\) & budget \(\ge 10\%\), busy mask on & 4/105 & 0.038 \\
+Full samples, \(148.5\,\mathrm{ms}\), start at onset & no busy mask & 28/105 & 0.267 \\
+Genie placement of that \(148.5\,\mathrm{ms}\) look & scores observed & 59/105 & 0.562 \\
+Online onset-gated \(148.5\,\mathrm{ms}\) & budget \(\ge 10\%\), busy mask on & 50/105 & 0.476 \\
+Continuous sensing & \(66\,\mathrm{ms}\), budget \(100\%\) & 7/105 & 0.067 \\
+Same continuous run & false alarms & 0.027/min & upper 0.084 \\
+Online onset-gated \(66\,\mathrm{ms}\) & SNR \(30\,\mathrm{dB}\), budget \(100\%\) & 105/105 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The \(30\,\mathrm{dB}\) rate has Wilson lower bound \(0.965\). It does not establish a \(99\%\) reliability claim. The genie sees the realized scores before it chooses a start time, so \(0.562\) is an upper bound on placement of that one aperture. Its Wilson lower bound is \(0.466\). The online \(50/105\) cell is higher than the full-sample onset placement of \(28/105\) because the busy mask removes symbols and the gap-blind score changes. Mean latency on the online \(66\,\mathrm{ms}\) cell is \(137\,\mathrm{ms}\), a second look; the first complete observation detects none of the 105 events.
+
+\section{What is not claimed}
+Partial admission raises the event-window alarm rate (88/105 for a 36 ms look at a 2.5\% refill; 75/105 for a thinned 148.5 ms look). Those rates fall when every symbol is granted. The same short looks produce 7 to 55 false alarms per idle minute under continuous sensing. The onset-gated idle rate is then an artifact of leaving the sensor off: this sample's upper bound is \(0.040\) per minute because no idle sample was taken.
+
+No full-sample look, and no online cell whose continuous-sensing false-alarm rate stays at or below 1 per minute, reaches a confirmed 50\%, 80\%, 90\%, 95\%, or 99\% timely-detection rate at \(10\,\mathrm{dB}\) and a \(200\,\mathrm{ms}\) deadline. The genie's point estimate of 56\% on the long aperture is the closest placement bound, and its interval still includes values below 50\%.
+\end{document}
