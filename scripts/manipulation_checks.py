@@ -47,7 +47,8 @@ def main():
     base = metrics(cfg, base_world, model, dens)
     rows = []
     for scenario in ("stale_cues", "shuffled_cues", "misassociation", "silent_motion",
-                     "false_commands", "clock_drift", "burst_loss", "new_device"):
+                     "false_commands", "clock_drift", "burst_loss",
+                     "correlated_loss", "sham_cue", "new_device"):
         w = studies._stress_world(base_world, scenario, seed, cfg)
         m = metrics(cfg, w, model, dens)
         rows.append({"scenario": scenario, "seed": seed, "kind": "stress",

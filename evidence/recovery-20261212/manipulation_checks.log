@@ -6,6 +6,8 @@
      false_commands             True              True              False              True
         clock_drift            False              True              False              True
          burst_loss             True              True               True             False
+    correlated_loss             True              True               True             False
+           sham_cue            False              True              False             False
          new_device             True              True               True             False
 network_delay_200ms            False              True               True             False
           load_0.95            False              True               True              True
