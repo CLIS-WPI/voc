@@ -1,0 +1,100 @@
+[
+  {
+    "cue": "independent",
+    "reliability": 0.5,
+    "access_cost": 0.0,
+    "gross_value": 0.0,
+    "net_value": 0.0
+  },
+  {
+    "cue": "independent",
+    "reliability": 0.5,
+    "access_cost": 0.05,
+    "gross_value": 0.0,
+    "net_value": -0.05
+  },
+  {
+    "cue": "independent",
+    "reliability": 0.5,
+    "access_cost": 0.2,
+    "gross_value": 0.0,
+    "net_value": -0.2
+  },
+  {
+    "cue": "informative_0.7",
+    "reliability": 0.7,
+    "access_cost": 0.0,
+    "gross_value": 0.0,
+    "net_value": 0.0
+  },
+  {
+    "cue": "informative_0.7",
+    "reliability": 0.7,
+    "access_cost": 0.05,
+    "gross_value": 0.0,
+    "net_value": -0.05
+  },
+  {
+    "cue": "informative_0.7",
+    "reliability": 0.7,
+    "access_cost": 0.2,
+    "gross_value": 0.0,
+    "net_value": -0.2
+  },
+  {
+    "cue": "informative_0.9",
+    "reliability": 0.9,
+    "access_cost": 0.0,
+    "gross_value": 0.044625000000000054,
+    "net_value": 0.044625000000000054
+  },
+  {
+    "cue": "informative_0.9",
+    "reliability": 0.9,
+    "access_cost": 0.05,
+    "gross_value": 0.044625000000000054,
+    "net_value": -0.005374999999999949
+  },
+  {
+    "cue": "informative_0.9",
+    "reliability": 0.9,
+    "access_cost": 0.2,
+    "gross_value": 0.044625000000000054,
+    "net_value": -0.15537499999999996
+  },
+  {
+    "cue": "informative_1.0",
+    "reliability": 1.0,
+    "access_cost": 0.0,
+    "gross_value": 0.15000000000000002,
+    "net_value": 0.15000000000000002
+  },
+  {
+    "cue": "informative_1.0",
+    "reliability": 1.0,
+    "access_cost": 0.05,
+    "gross_value": 0.15000000000000002,
+    "net_value": 0.10000000000000002
+  },
+  {
+    "cue": "informative_1.0",
+    "reliability": 1.0,
+    "access_cost": 0.2,
+    "gross_value": 0.15000000000000002,
+    "net_value": -0.04999999999999999
+  },
+  {
+    "cue": "delayed",
+    "reliability": 1.0,
+    "access_cost": 0.0,
+    "gross_value": 0.0,
+    "net_value": 0.0
+  },
+  {
+    "cue": "no_budget",
+    "reliability": 1.0,
+    "access_cost": 0.0,
+    "gross_value": 0.0,
+    "net_value": 0.0
+  }
+]

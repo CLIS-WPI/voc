@@ -181,3 +181,19 @@ comparison is inconclusive, the 2.5\% direction reverses, the false-alarm target
 is not certified, and no measured-radio or hardware claim is made.
 
 \end{document}
+
+\section{Finite exhaustive validation}
+
+A small one-step partially observed decision problem was enumerated explicitly:
+latent event state \(X\in\{0,1\}\), prior \(p=0.25\), cue reliability
+\(r\in\{0.5,0.7,0.9,1\}\), actions wait or acquire, acquisition cost, false-alarm
+penalty, detection probability \(q\), and a one-look budget. The optimal free-cue
+value was non-negative to numerical tolerance; an independent cue
+(\(r=0.5\)) had zero gross value; an informative cue had positive gross value;
+a delayed cue had zero value; and an access cost could make the net value
+negative. The exhaustive check is in
+\texttt{scripts/finite\_value\_check.py} and
+\texttt{evidence/recovery-20261212/finite\_value\_check.json}.
+
+This is a finite check of the stated model, not a proof that any fitted heuristic
+is optimal and not evidence about the synthetic ISAC detector.
