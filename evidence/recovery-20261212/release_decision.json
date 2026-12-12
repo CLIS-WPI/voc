@@ -5,6 +5,7 @@
     "Container OptiX/RT execution fails; host Sionna RT passes but is not the digest-pinned image runtime.",
     "Aerial full IQ for runs 002 and 008 is unavailable; measured replay is BLOCKED.",
     "NeuralMTI model and contract are unavailable.",
+    "Mask-aware detector calibration across realized sparse/irregular masks is not yet integrated.",
     "The previously frozen 1500-world study predates the repaired clock and scheduler code; it must not be executed or reused.",
     "No new study ID has been frozen from the corrected code."
   ],

@@ -1,0 +1,128 @@
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+docker compose build
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+ Image isaclab:1.0.0 Building 
+ Image isaclab:1.0.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 930B done
+#1 DONE 0.0s
+
+#2 [isac internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.77kB done
+#2 DONE 0.0s
+
+#3 [fetch] resolve image config for docker-image://docker.io/docker/dockerfile:1.7
+#3 DONE 1.0s
+
+#4 [isac] docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
+#4 CACHED
+
+#5 [isac internal] load build definition from Dockerfile
+#5 transferring dockerfile: 1.77kB done
+#5 DONE 0.1s
+
+#6 [fetch internal] load build definition from Dockerfile
+#6 transferring dockerfile: 1.77kB done
+#6 DONE 0.1s
+
+#7 [fetch internal] load metadata for docker.io/nvidia/cuda:13.0.0-devel-ubuntu22.04@sha256:e2643be902109ce09777070c45834c74c76f89a1df84ade6455c0e8013312f3f
+#7 DONE 0.2s
+
+#8 [isac internal] load .dockerignore
+#8 transferring context: 94B done
+#8 DONE 0.0s
+
+#9 [fetch internal] load .dockerignore
+#9 transferring context: 94B done
+#9 DONE 0.0s
+
+#10 [isac  1/12] FROM docker.io/nvidia/cuda:13.0.0-devel-ubuntu22.04@sha256:e2643be902109ce09777070c45834c74c76f89a1df84ade6455c0e8013312f3f
+#10 DONE 0.0s
+
+#11 [isac internal] load build context
+#11 transferring context: 156.22kB done
+#11 DONE 0.0s
+
+#12 [isac  4/12] COPY locks/requirements.txt /tmp/requirements.txt
+#12 CACHED
+
+#13 [isac  5/12] RUN python3.12 -m venv /opt/venvs/core &&     /opt/venvs/core/bin/pip install --no-cache-dir -r /tmp/requirements.txt &&     /opt/venvs/core/bin/pip check
+#13 CACHED
+
+#14 [isac  2/12] RUN apt-get update && apt-get install -y --no-install-recommends         software-properties-common ca-certificates curl git build-essential         libatomic1 &&     add-apt-repository -y ppa:deadsnakes/ppa && apt-get update &&     apt-get install -y --no-install-recommends python3.12 python3.12-venv         python3.12-dev &&     rm -rf /var/lib/apt/lists/*
+#14 CACHED
+
+#15 [isac  3/12] RUN python3.12 -m ensurepip --upgrade && python3.12 -m pip install --upgrade         pip==25.0.1 setuptools==75.8.0 wheel==0.45.1
+#15 CACHED
+
+#16 [isac  6/12] COPY pyproject.toml /build/pyproject.toml
+#16 CACHED
+
+#17 [isac  7/12] COPY src /build/src
+#17 DONE 0.0s
+
+#18 [fetch internal] load build context
+#18 transferring context: 610.03kB 0.1s done
+#18 DONE 0.1s
+
+#16 [fetch  6/12] COPY pyproject.toml /build/pyproject.toml
+#16 CACHED
+
+#17 [fetch  7/12] COPY src /build/src
+#17 DONE 0.0s
+
+#19 [fetch  8/12] RUN cd /build && /opt/venvs/core/bin/pip install --no-cache-dir --no-deps .
+#19 0.493 Processing /build
+#19 0.495   Installing build dependencies: started
+#19 1.751   Installing build dependencies: finished with status 'done'
+#19 1.753   Getting requirements to build wheel: started
+#19 1.887   Getting requirements to build wheel: finished with status 'done'
+#19 1.887   Preparing metadata (pyproject.toml): started
+#19 2.020   Preparing metadata (pyproject.toml): finished with status 'done'
+#19 2.022 Building wheels for collected packages: isaclab
+#19 2.023   Building wheel for isaclab (pyproject.toml): started
+#19 2.181   Building wheel for isaclab (pyproject.toml): finished with status 'done'
+#19 2.181   Created wheel for isaclab: filename=isaclab-1.0.0-py3-none-any.whl size=86651 sha256=e167b3cc9d62ffd17811c76b7607add11961887f02c28a6a840c16d5cf2d8cb5
+#19 2.181   Stored in directory: /tmp/pip-ephem-wheel-cache-vugjcb1b/wheels/7f/5c/67/61a4ca28ccbc7df61f55a044560f100aa81c66ef20585de495
+#19 2.183 Successfully built isaclab
+#19 2.183 Installing collected packages: isaclab
+#19 2.239 Successfully installed isaclab-1.0.0
+#19 2.338 
+#19 2.338 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#19 2.338 [notice] To update, run: python3.12 -m pip install --upgrade pip
+#19 DONE 2.4s
+
+#20 [fetch  9/12] COPY tests /workspace/tests
+#20 DONE 0.0s
+
+#21 [fetch 10/12] COPY docker/entrypoint.sh /usr/local/bin/isac-entrypoint
+#21 DONE 0.0s
+
+#22 [isac 11/12] RUN chmod 0755 /usr/local/bin/isac-entrypoint &&     groupadd -g 1000 isac && useradd -m -u 1000 -g 1000 isac &&     mkdir -p /workspace/artifacts /workspace/data /workspace/configs &&     chown -R 1000:1000 /workspace
+#22 DONE 0.4s
+
+#23 [fetch 12/12] WORKDIR /workspace
+#23 DONE 0.0s
+
+#24 [fetch] exporting to image
+#24 exporting layers 0.1s done
+#24 writing image sha256:0daa53eaa5f38dfedba8d9c267809952ffc9b0e816571ef77b8820e22e8bdb7d done
+#24 naming to docker.io/library/isaclab:1.0.0 done
+#24 DONE 0.1s
+
+#25 [isac] exporting to image
+#25 exporting layers 0.1s done
+#25 writing image sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3 done
+#25 naming to docker.io/library/isaclab:1.0.0 done
+#25 DONE 0.1s
+
+#26 [fetch] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [isac] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image isaclab:1.0.0 Built 
+ Image isaclab:1.0.0 Built 
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by bash)
+recorded sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3

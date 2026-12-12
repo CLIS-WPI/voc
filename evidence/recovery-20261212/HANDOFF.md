@@ -20,14 +20,15 @@ not be reused after the repaired code changes.
   invariance tests; controlled vs task-driven modes.
 - Section 3: duration 10/20/33/50/66/100 ms development calibration; token
   before/after ledger; duplicate denied completion fixed; timing tests.
-- Section 4: manipulation checks S01–S08; S06 correlated-loss and S09 sham
-  trigger remain open.
-- Section 5: 2×2 schedule/detector exploration; prior detector labelled
-  heuristic; no candidate beats the best sensing-only comparator in 9 events.
+- Section 4: manipulation checks S01–S09 now run through `run_sensitivity()` and
+  `run_stress()`.
+- Section 5: 2×2 schedule/detector exploration; prior detector now applies a
+  cached cue at most once per vintage; no candidate beats the best sensing-only
+  comparator in 9 events.
 - Section 6: pooled primary estimand, cluster interval, exact sparse-pair check,
   corrected power analysis.
-- Section 7: host Sionna RT passes; physical-layer image imports; container
-  OptiX, Aerial IQ and NeuralMTI blocked.
+- Section 7: host Sionna RT passes; host-compatible container stack passes;
+  newer container stack OptiX, Aerial IQ and NeuralMTI remain blocked.
 - Section 8: finite exhaustive value-of-information check passes its model-level
   assertions.
 - Section 9: release HOLD.
@@ -35,14 +36,14 @@ not be reused after the repaired code changes.
 
 ## Verification
 
-- Host tests: 52 passed.
-- Container CPU tests: 49 passed, 1 skipped (packaged-data fixture outside image),
+- Host tests: 56 passed.
+- Container CPU tests: 53 passed, 1 skipped (packaged-data fixture outside image),
   2 deselected.
 - Failure suite: 2 passed.
 - Acceptance: 24 PASS, 0 FAIL, 4 BLOCKED (T02, T17, T27, T28).
 - Independent event-table reconciliation: PASS, `independent_verification.json`.
 - Historical package verifier: PASS, zero checksum/statistics errors.
-- Final main image: `sha256:a7d7a1e5344d35291f4e86ed42cf811d2457e3066a76ba12620aff4092cecd69`.
+- Final main image: `sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3`.
 - Physical image: `sha256:99c0fffe6905fdc021049dbe8d5e7ca74ba7d64503f6f79b5148e87d95c8228e`.
 
 ## Commands
@@ -70,5 +71,7 @@ python3 scripts/independent_reconcile.py
 3. NeuralMTI absent.
 4. S06 correlated-loss and S09 matched sham trigger unimplemented.
 5. Warm-up-spanning/right-censoring M01 rule not unified.
-6. No new study frozen from corrected code. Create a fresh ID and fresh seeds
+6. Mask-aware density model is not yet integrated; conditional calibration is
+   reported as a limitation.
+7. No new study frozen from corrected code. Create a fresh ID and fresh seeds
    only after the above are closed.
