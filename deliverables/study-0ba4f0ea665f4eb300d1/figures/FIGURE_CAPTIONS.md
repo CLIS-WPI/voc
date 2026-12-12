@@ -1,0 +1,8 @@
+- **acquisition_vs_processing**: Acquisition cost versus detector updates.
+- **benefit_vs_lead**: Failure versus cue lead.
+- **conventional_vs_neural**: Conventional processing; NeuralMTI BLOCKED.
+- **cost_vs_failure**: Deadline failure versus realized sensing cost.
+- **cue_reliability**: Failure versus cue loss.
+- **false_alarms_vs_exposure**: False-alarm rate versus eligible idle exposure.
+- **forecast_calibration**: Forecast reliability.
+- **paired_effect_by_session**: Paired fused-minus-no-comms effect by world.

@@ -1,0 +1,709 @@
+{
+  "created_utc": "2026-12-12T04:31:34Z",
+  "frozen_hash": "dd81dd76c56e90111c09b394cacfba14570872f95b5ca61d045974c6ca32a62d",
+  "frozen_utc": "2026-12-12T04:34:13Z",
+  "groups": [
+    {
+      "asset_hash": "ad3bb20c0fb44964d4617e0302e1e327556973bcc8ba182e47b921bc5cf17a24",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1000",
+      "robot_id": "robot-0",
+      "session_id": "session-s1000",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "e03c1a09a44bf3e114d5b7a4e6aacd2c91fdfd1a123597991169fcc98c7eceea",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1001",
+      "robot_id": "robot-0",
+      "session_id": "session-s1001",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "ccc8d65e7d2184897a8c6673204f94a44276eb35b04a6150d6a3273b1efa8251",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1002",
+      "robot_id": "robot-0",
+      "session_id": "session-s1002",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "51bca3b83ce296a38d458f035aac21dd786b03a11fe26ba5bc80e3d585ca8ca0",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1003",
+      "robot_id": "robot-0",
+      "session_id": "session-s1003",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "ab396779532b14eaf4cf9b7967f1062b7a4411e7882ef708d2972f44ee9c30d8",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1004",
+      "robot_id": "robot-0",
+      "session_id": "session-s1004",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "b7fa98440546b753dd14169b091a8330c0163de0b1f39a940c60e789f507ccf7",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1005",
+      "robot_id": "robot-0",
+      "session_id": "session-s1005",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "5198d47c95c77376080cfa84231b559e035ccbaa0931c43c26d65ad2f90f76ac",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1006",
+      "robot_id": "robot-0",
+      "session_id": "session-s1006",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "ca38980bbce7fe79bbf1fb760b0c03526441680f6d4cb1ad418e5114846d0d56",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1007",
+      "robot_id": "robot-0",
+      "session_id": "session-s1007",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "9cf056e93c3da3554307289fd009dc1b72cca913b8ea3e0e0989712b9b8a3a91",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1008",
+      "robot_id": "robot-0",
+      "session_id": "session-s1008",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "2c20d2536f07a4e714fbc23d7465939cdd9e8286fdc1fd0a71d52171c9c6e22e",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1009",
+      "robot_id": "robot-0",
+      "session_id": "session-s1009",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "621f7f3d6f37b53c5c701092db1648500a134680f30b918616140f610c9f77f1",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1010",
+      "robot_id": "robot-0",
+      "session_id": "session-s1010",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "78b1490352219930dd72f17939c15c3fe6ba31659762ac1c40b9516ccaacbba2",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1011",
+      "robot_id": "robot-0",
+      "session_id": "session-s1011",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "ddaf3a60f21acc7511de8b46519b2929a125b5cc3e29956f31f55b76e77577b5",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1012",
+      "robot_id": "robot-0",
+      "session_id": "session-s1012",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "714fc67d739f8284a4ca135d34a541e8078f1429b352b8634a5c855755d73c71",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1013",
+      "robot_id": "robot-0",
+      "session_id": "session-s1013",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "1d4806dab087e6bc6751c624ad33581b89e0932c83bde08f1714e4f40e990ac1",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1014",
+      "robot_id": "robot-0",
+      "session_id": "session-s1014",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "699e5d927302a78e118a48644bb7a6ae9b731f105ecc10bd429fa25e0e29ec02",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1015",
+      "robot_id": "robot-0",
+      "session_id": "session-s1015",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "22a33f24cc070e075350066837081b8e507ad370344a0a71601ced4ece59b797",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1016",
+      "robot_id": "robot-0",
+      "session_id": "session-s1016",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "74149a3fb359442873449c6726e734687ce80f774369053542bae81660856b53",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1017",
+      "robot_id": "robot-0",
+      "session_id": "session-s1017",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "64e80f817a1b5ce8ba7684f6638697ff7e57a6f29a4a38a68fd9f814c0053d5b",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1018",
+      "robot_id": "robot-0",
+      "session_id": "session-s1018",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "c4759fee30b4706eac9502cc3c5f0f97d3909118cad513b1a9c3578842724926",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1019",
+      "robot_id": "robot-0",
+      "session_id": "session-s1019",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "16303d4af139ee460faa6d2c07d724d12b0bf0439a0bf63eb70ea3407993d900",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1020",
+      "robot_id": "robot-0",
+      "session_id": "session-s1020",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "f4b307f5575ee4524624d07548b0b08374609a758cc153f4d594e30bdf5c6620",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1021",
+      "robot_id": "robot-0",
+      "session_id": "session-s1021",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "c51ac0d3ddb5dca12a6f7d1fe329493e90ba3fee7f8a25e3a2a3a47560d24261",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1022",
+      "robot_id": "robot-0",
+      "session_id": "session-s1022",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "54fba63dd79bdc37809c1eb8038715db2233a632de0c5f6a48cffa1c3eeca237",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1023",
+      "robot_id": "robot-0",
+      "session_id": "session-s1023",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "5af09f47e306eaaf3a877e3c437627eded1b9d2dbcf32a46bac96964cbd49602",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1024",
+      "robot_id": "robot-0",
+      "session_id": "session-s1024",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "7877ccf0869104562a79be82dc9c5413114fe5a7ab2ca0e0ea76812292e20702",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1025",
+      "robot_id": "robot-0",
+      "session_id": "session-s1025",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "180b775807447da19f2418742da1efe8a67d13e529b41de708262b478cc72026",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1026",
+      "robot_id": "robot-0",
+      "session_id": "session-s1026",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "502a0fa3a6c966476cdd0ba6d68ba8f64bfbf4232fddc2a42479d20b00292d73",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1027",
+      "robot_id": "robot-0",
+      "session_id": "session-s1027",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "589a9aa52df20a3df8f27805aba8fe9d39523d5200ee0a710e8bc3d70056c721",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1028",
+      "robot_id": "robot-0",
+      "session_id": "session-s1028",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "ffd3b39e37e4f6e4b15ef03ce4551a41dd61623cd83c96954c46075e9fbf4b0d",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s1029",
+      "robot_id": "robot-0",
+      "session_id": "session-s1029",
+      "split": "train",
+      "windows": []
+    },
+    {
+      "asset_hash": "27b8b6aff395df36b6c50581688c4d6b8c75f4e5535e605eaf70f7fe7bdcb7b9",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2000",
+      "robot_id": "robot-0",
+      "session_id": "session-s2000",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "9feecf6108d919496db1e15bd208cdaad726a281952b981eb05e5f504c501a6d",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2001",
+      "robot_id": "robot-0",
+      "session_id": "session-s2001",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "2c7b6b41901c047a4f969848a43a645f2a72a2483b7333fbda0e1d3b8a86af03",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2002",
+      "robot_id": "robot-0",
+      "session_id": "session-s2002",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "0ff59d14ba7d3c93fbf92ecae4cfe6271d7b0b953ab2643c26ae65378bf7476b",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2003",
+      "robot_id": "robot-0",
+      "session_id": "session-s2003",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "b7767c564631c591c910cb3b02c849aa46fb2cc777a2b23e599931134a95144a",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2004",
+      "robot_id": "robot-0",
+      "session_id": "session-s2004",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "d94f1dbb5d385634be3719158ffe2aee7f6f5b67bfab06ed52c11033e460da9b",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2005",
+      "robot_id": "robot-0",
+      "session_id": "session-s2005",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "cace1f87d27b4d1a48d2994234378b9c8a21c6bb7113fe869696031243976291",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2006",
+      "robot_id": "robot-0",
+      "session_id": "session-s2006",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "09d3bf3c9b4415af293252a8f5088e2f31002dbbc617b9bbf65328b9062b75a1",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2007",
+      "robot_id": "robot-0",
+      "session_id": "session-s2007",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "b2b28abccf01da9c8913583f3a20b174fc94d8531b9f737d2dd3b7119b416340",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2008",
+      "robot_id": "robot-0",
+      "session_id": "session-s2008",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "2f96c92eabf1567048b19d6d6ca19f1309ae20adf7a09bab343141df5d788a5a",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s2009",
+      "robot_id": "robot-0",
+      "session_id": "session-s2009",
+      "split": "validation",
+      "windows": []
+    },
+    {
+      "asset_hash": "e4dada9cd630d481ca48e5b9b6a7e7dcc7af83f0b600fc545c21381e18060807",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5000",
+      "robot_id": "robot-0",
+      "session_id": "session-s5000",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "b9adfb1166de3564a2034e34906861a81cbdbbb8154029c04b61bc274e06e8bc",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5001",
+      "robot_id": "robot-0",
+      "session_id": "session-s5001",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "15d6c610466c3f3956ebecd11cbbefdbf5413cdd8063ddbbe5de23cdd82ebd40",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5002",
+      "robot_id": "robot-0",
+      "session_id": "session-s5002",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "610b2d1629eaaeb55e8303cf97ffe1f308e663902f6b38024d3d051a21f6fa54",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5003",
+      "robot_id": "robot-0",
+      "session_id": "session-s5003",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "9e680d2d677c17c7ed919c556a15c6e9c28b6b340d2f2da9fdba1e42b67a9652",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5004",
+      "robot_id": "robot-0",
+      "session_id": "session-s5004",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "9ce369d0ad83a5428cd14d00bd141fad5d1dea2ce58868360d07b68909d4c229",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5005",
+      "robot_id": "robot-0",
+      "session_id": "session-s5005",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "135a86fc53d77fee99cf72f1db7e45f95b538e44d87c10b688aaa2f80e52ad18",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5006",
+      "robot_id": "robot-0",
+      "session_id": "session-s5006",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "36a013e9b46606126836caedeef07300e2f16937724f48448490ec1f5d9fe98b",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5007",
+      "robot_id": "robot-0",
+      "session_id": "session-s5007",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "54843075318bcd18aca5de020e4b93489b85ceaef5ea077b1f871f5c625379d2",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5008",
+      "robot_id": "robot-0",
+      "session_id": "session-s5008",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "cdf24d8a42caf8e628dabaf9a9bb6e6547f116e41cd965df9ba2c2b0832e4731",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5009",
+      "robot_id": "robot-0",
+      "session_id": "session-s5009",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "1126199fd28a2796f37a0b2213eef77efbf8eabd86000d9d4c45f4b7b5126751",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5010",
+      "robot_id": "robot-0",
+      "session_id": "session-s5010",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "78e2116be7b89d8ed5f3f1aec83efec4e2785954d62e939f45d775ffcd1937e0",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5011",
+      "robot_id": "robot-0",
+      "session_id": "session-s5011",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "357fc5da01d152b885329e4c7bc548c927160aee8c851becc3cce9cc098a54ae",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5012",
+      "robot_id": "robot-0",
+      "session_id": "session-s5012",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "07face908bb9cbb1b47b107f9e991c57ff6b6ca64224b2cc0fcbe277391cdd71",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5013",
+      "robot_id": "robot-0",
+      "session_id": "session-s5013",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "7ce523cf606913ceae0fe9d438598505ae37146446b22ab1a6fde8ab57507131",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5014",
+      "robot_id": "robot-0",
+      "session_id": "session-s5014",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "bb2db9e00006fad173a0b23d5e6e3a2e12e74a3bc4906ba0cfc4ee178afd787f",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5015",
+      "robot_id": "robot-0",
+      "session_id": "session-s5015",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "23fa76ee6801b2d7284e9eb26be56eef969f111b4a5c105d3adce98d970f97f4",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5016",
+      "robot_id": "robot-0",
+      "session_id": "session-s5016",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "f0c663af9306fd986dc97d5061652be300b680abf0b3f402fb06093ea10d20b9",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5017",
+      "robot_id": "robot-0",
+      "session_id": "session-s5017",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "c13f89fdd8da233d970650a3ba1356ea5d3f8901575d1d5ad1599f47e5d2e244",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5018",
+      "robot_id": "robot-0",
+      "session_id": "session-s5018",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "8a7625a513566dad9b08ea2150a94aca5fc46e560279e549617feb86aad88170",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5019",
+      "robot_id": "robot-0",
+      "session_id": "session-s5019",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "ddffbf19ff6ef16f3a171ee00ef1789b86b5036411f990c7dd503a0f5d0ef38d",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5020",
+      "robot_id": "robot-0",
+      "session_id": "session-s5020",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "29f838f674a4bcbc266ebb5ea5bb90f9fbc16702af2c6e74d813913d1697815c",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5021",
+      "robot_id": "robot-0",
+      "session_id": "session-s5021",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "2af095d340cea021efe6c689dad6f9a543222f0e98b90ddb63e85250a283600a",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5022",
+      "robot_id": "robot-0",
+      "session_id": "session-s5022",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "25c2dac1b7788e1072662231f1cd8dbb7b74633e65988e426448bd92c9e922d2",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5023",
+      "robot_id": "robot-0",
+      "session_id": "session-s5023",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "5cfece4351dc392dc80c36a285a4b8a55ac7bb046be2b556bc163cbb13b8c931",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5024",
+      "robot_id": "robot-0",
+      "session_id": "session-s5024",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "84351ae88127f060702d28d2b46a30c48eb77cc0fed671ecac4f262591f860ef",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5025",
+      "robot_id": "robot-0",
+      "session_id": "session-s5025",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "f6b0ddff81140075cf6a16a996583871ad6610fee6af2a9d1f00219c319244d9",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5026",
+      "robot_id": "robot-0",
+      "session_id": "session-s5026",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "9f2dfa1dc0a0b97a39e0cc218558a885bb0237cbc9229903866349cd72b7084d",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5027",
+      "robot_id": "robot-0",
+      "session_id": "session-s5027",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "bceff1011df3f0b8f9c40e7cdff07acb39ffb371248c5a61d08fa3e829fc649c",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5028",
+      "robot_id": "robot-0",
+      "session_id": "session-s5028",
+      "split": "test",
+      "windows": []
+    },
+    {
+      "asset_hash": "2ad1bd6d7f6d8aea38fce23538cb3a2883e00d6d8c98d8f5cc6d2630c2bc5322",
+      "day": "synthetic-day",
+      "environment": "synthetic-room",
+      "group_id": "session-s5029",
+      "robot_id": "robot-0",
+      "session_id": "session-s5029",
+      "split": "test",
+      "windows": []
+    }
+  ],
+  "schema_version": "1.0.0",
+  "split_hash": "142ae74800c57a786432c565fa29160e0aae4eee9ad370ad4dfa8faef5234d9e"
+}

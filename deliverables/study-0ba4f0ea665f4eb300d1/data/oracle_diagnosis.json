@@ -1,0 +1,313 @@
+{
+  "threshold_A": 8.0,
+  "worlds": 30,
+  "event_worlds": 23,
+  "events": 24,
+  "events_covered_by_a_look": 24,
+  "timely": 0,
+  "late": 10,
+  "missed": 14,
+  "per_seed": [
+    {
+      "seed": 5000,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.1937663064583356
+    },
+    {
+      "seed": 5001,
+      "n_events": 0,
+      "covered_events": 0,
+      "timely": 0,
+      "late": 0,
+      "missed": 0,
+      "false_alarms": 1,
+      "max_near_event_statistic": null
+    },
+    {
+      "seed": 5002,
+      "n_events": 0,
+      "covered_events": 0,
+      "timely": 0,
+      "late": 0,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": null
+    },
+    {
+      "seed": 5003,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 1,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": 1.074192389742649
+    },
+    {
+      "seed": 5004,
+      "n_events": 0,
+      "covered_events": 0,
+      "timely": 0,
+      "late": 0,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": null
+    },
+    {
+      "seed": 5005,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.07619000734272365
+    },
+    {
+      "seed": 5006,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 2,
+      "max_near_event_statistic": 0.7519055726656685
+    },
+    {
+      "seed": 5007,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.07870718573542311
+    },
+    {
+      "seed": 5008,
+      "n_events": 0,
+      "covered_events": 0,
+      "timely": 0,
+      "late": 0,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": null
+    },
+    {
+      "seed": 5009,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.09462852555781474
+    },
+    {
+      "seed": 5010,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 1,
+      "max_near_event_statistic": 0.05936452934818574
+    },
+    {
+      "seed": 5011,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": -0.007396507097709887
+    },
+    {
+      "seed": 5012,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.056445990585975464
+    },
+    {
+      "seed": 5013,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.09710550639738202
+    },
+    {
+      "seed": 5014,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 1,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.391952850808824
+    },
+    {
+      "seed": 5015,
+      "n_events": 0,
+      "covered_events": 0,
+      "timely": 0,
+      "late": 0,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": null
+    },
+    {
+      "seed": 5016,
+      "n_events": 0,
+      "covered_events": 0,
+      "timely": 0,
+      "late": 0,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": null
+    },
+    {
+      "seed": 5017,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.06743830315083436
+    },
+    {
+      "seed": 5018,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 1,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": 1.6910321736757963
+    },
+    {
+      "seed": 5019,
+      "n_events": 0,
+      "covered_events": 0,
+      "timely": 0,
+      "late": 0,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": null
+    },
+    {
+      "seed": 5020,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 1,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.40087903772062317
+    },
+    {
+      "seed": 5021,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 1,
+      "missed": 0,
+      "false_alarms": 1,
+      "max_near_event_statistic": 0.3736694838147295
+    },
+    {
+      "seed": 5022,
+      "n_events": 2,
+      "covered_events": 2,
+      "timely": 0,
+      "late": 1,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.9583489614527789
+    },
+    {
+      "seed": 5023,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 1,
+      "missed": 0,
+      "false_alarms": 1,
+      "max_near_event_statistic": 0.647062030995131
+    },
+    {
+      "seed": 5024,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.12447341263903201
+    },
+    {
+      "seed": 5025,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 1,
+      "missed": 0,
+      "false_alarms": 1,
+      "max_near_event_statistic": 0.20401424121958087
+    },
+    {
+      "seed": 5026,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 1,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.5264032845410542
+    },
+    {
+      "seed": 5027,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.1359300443011735
+    },
+    {
+      "seed": 5028,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 0,
+      "missed": 1,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.14906349942074645
+    },
+    {
+      "seed": 5029,
+      "n_events": 1,
+      "covered_events": 1,
+      "timely": 0,
+      "late": 1,
+      "missed": 0,
+      "false_alarms": 0,
+      "max_near_event_statistic": 0.3072121571883768
+    }
+  ],
+  "diagnosis": "The stored trace covers every onset with at least one look, but the covering look straddles the onset and is weak; the post-onset look LLR is below A from a negative accumulator. No single look can reach A from W<0 because LLR is capped at A. Oracle is diagnostic only; no benefit or upper-bound claim."
+}

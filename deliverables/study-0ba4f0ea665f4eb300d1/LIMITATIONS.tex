@@ -1,0 +1,40 @@
+% Limitations section draft.
+\section{Limitations}
+
+The reported empirical result is synthetic and conditional on the analytic
+single-reflector channel, synthetic traffic and motion model, and the frozen
+detector. It is not evidence about measured radio hardware, deployments or
+over-the-air resource savings.
+
+The primary comparison contains only 24 eligible events in 23 event-bearing
+worlds. Both primary intervals include zero, so the study is underpowered for a
+small effect. A power approximation based on the observed 2-versus-0 discordance
+indicates that roughly 92 independent events are needed for 80\% power and 122
+for 90\% power; the next study is designed for at least 1,000 events. The number
+of policy runs does not substitute for independent events.
+
+The 2.5\% comparison reverses direction. This cautions against interpreting the
+5\% point estimate as a monotone benefit of communication side information.
+No causal effect of packet timing on motion is identified.
+
+The false-alarm target is not certified. At 5\%, the point rates are below
+1/min, but the one-sided 95\% upper bounds are above 1/min. The current idle
+exposure is about 18.75 min per policy, far below the roughly 300 min per arm
+needed at the observed rate for a one-sided upper bound below 1/min.
+
+The Oracle is a diagnostic reference, not an upper bound. Its failure is
+explained by a short post-onset scheduling horizon, a single productive
+post-onset look, and a detector threshold that cannot be crossed from a negative
+accumulator by one look. A versioned 1-s-horizon diagnostic improves timely
+detection but remains detector-limited. No threshold was tuned on the test set.
+
+Ray-traced, Aerial measured-IQ, NeuralMTI and paired-lab branches are blocked or
+unavailable. The Sionna/Sionna RT, Mitsuba/Dr.Jit, Aerial SDK and NeuralMTI
+packages are absent from the frozen environment; raw data contain metadata but
+not the full IQ captures. These omissions are not replaced by synthetic
+stand-ins and no measured claim is made.
+
+The provisional \texttt{study-d7...} metadata was overwritten during a failed
+refreeze; its run artifacts are retained. The final evidence package uses
+\texttt{study-0ba...}. A fresh-seed follow-up sized for the observed variance
+has not yet been executed.

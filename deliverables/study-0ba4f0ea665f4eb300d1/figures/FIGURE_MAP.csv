@@ -1,0 +1,9 @@
+figure,pdf,source_csv,caption
+acquisition_vs_processing,figures/acquisition_vs_processing.pdf,figures/acquisition_vs_processing.csv,Acquisition cost versus detector updates.
+benefit_vs_lead,figures/benefit_vs_lead.pdf,figures/benefit_vs_lead.csv,Failure versus cue lead.
+conventional_vs_neural,figures/conventional_vs_neural.pdf,figures/conventional_vs_neural.csv,Conventional processing; NeuralMTI BLOCKED.
+cost_vs_failure,figures/cost_vs_failure.pdf,figures/cost_vs_failure.csv,Deadline failure versus realized sensing cost.
+cue_reliability,figures/cue_reliability.pdf,figures/cue_reliability.csv,Failure versus cue loss.
+false_alarms_vs_exposure,figures/false_alarms_vs_exposure.pdf,figures/false_alarms_vs_exposure.csv,False-alarm rate versus eligible idle exposure.
+forecast_calibration,figures/forecast_calibration.pdf,figures/forecast_calibration.csv,Forecast reliability.
+paired_effect_by_session,figures/paired_effect_by_session.pdf,figures/paired_effect_by_session.csv,Paired fused-minus-no-comms effect by world.

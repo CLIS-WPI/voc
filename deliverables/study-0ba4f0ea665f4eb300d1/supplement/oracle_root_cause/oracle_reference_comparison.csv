@@ -1,0 +1,8 @@
+reference,worlds,events,timely,late,missed,false_alarms,idle_s,p_fail,timely_fraction,actual_frozen_late,actual_frozen_missed,note
+perfect_onset_oracle_5pct,30,24,0,10,14,7,1124.7900000000002,1.0,0.0,,,
+unlimited_budget_oracle,30,24,0,5,19,1,1124.7900000000002,1.0,0.0,,,
+zero_processing_oracle,30,24,1,8,15,13,1124.7900000000002,0.9583333333333334,0.041666666666666664,,,
+pre_onset_oracle,30,24,0,10,14,7,1124.7900000000002,1.0,0.0,,,
+oracle_v2_5pct,30,24,7,12,5,8,1124.7900000000002,0.7083333333333334,0.2916666666666667,,,
+continuous_sensing_100pct,30,24,9,6,9,1154,1124.7900000000002,0.625,0.375,,,
+ideal_observation_detector,30,24,24,0,0,17,,0.0,1.0,10.0,14.0,offline counterfactual: any post-onset sample before deadline

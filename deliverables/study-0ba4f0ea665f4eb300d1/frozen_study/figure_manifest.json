@@ -1,0 +1,42 @@
+{
+  "acquisition_vs_processing": {
+    "pdf": "figures/acquisition_vs_processing.pdf",
+    "png": "figures/acquisition_vs_processing.png",
+    "svg": "figures/acquisition_vs_processing.svg"
+  },
+  "benefit_vs_lead": {
+    "pdf": "figures/benefit_vs_lead.pdf",
+    "png": "figures/benefit_vs_lead.png",
+    "svg": "figures/benefit_vs_lead.svg"
+  },
+  "conventional_vs_neural": {
+    "pdf": "figures/conventional_vs_neural.pdf",
+    "png": "figures/conventional_vs_neural.png",
+    "svg": "figures/conventional_vs_neural.svg"
+  },
+  "cost_vs_failure": {
+    "pdf": "figures/cost_vs_failure.pdf",
+    "png": "figures/cost_vs_failure.png",
+    "svg": "figures/cost_vs_failure.svg"
+  },
+  "cue_reliability": {
+    "pdf": "figures/cue_reliability.pdf",
+    "png": "figures/cue_reliability.png",
+    "svg": "figures/cue_reliability.svg"
+  },
+  "false_alarms_vs_exposure": {
+    "pdf": "figures/false_alarms_vs_exposure.pdf",
+    "png": "figures/false_alarms_vs_exposure.png",
+    "svg": "figures/false_alarms_vs_exposure.svg"
+  },
+  "forecast_calibration": {
+    "pdf": "figures/forecast_calibration.pdf",
+    "png": "figures/forecast_calibration.png",
+    "svg": "figures/forecast_calibration.svg"
+  },
+  "paired_effect_by_session": {
+    "pdf": "figures/paired_effect_by_session.pdf",
+    "png": "figures/paired_effect_by_session.png",
+    "svg": "figures/paired_effect_by_session.svg"
+  }
+}

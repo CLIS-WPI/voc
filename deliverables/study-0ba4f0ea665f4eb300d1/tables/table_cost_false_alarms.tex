@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Realized sensing cost and false alarms. Cost is used eligible resource elements divided by eligible slots; the false-alarm target is not certified.}
+\label{tab:cost-fa}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Budget & Policy & Failure & Cost & Used/slots & False alarms & Idle (min) & Rate (/min) & Upper 95\% (/min) \\
+\midrule
+5.0\% & fused\_s2 & 0.7609 & 1.007\% & 24168/2400000 & 17 & 18.75 & 0.907 & 1.360 \\
+2.5\% & fused\_s2 & 0.8696 & 0.503\% & 12068/2400000 & 46 & 18.75 & 2.454 & 3.137 \\
+5.0\% & fused\_s2\_nocomms & 0.8478 & 0.999\% & 23979/2400000 & 16 & 18.75 & 0.853 & 1.296 \\
+2.5\% & fused\_s2\_nocomms & 0.7826 & 0.500\% & 11994/2400000 & 48 & 18.75 & 2.560 & 3.257 \\
+\bottomrule
+\end{tabular}
+\end{table}

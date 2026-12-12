@@ -1,0 +1,498 @@
+{
+  "analysis_plan": "Primary: paired fused S2 minus fused_s2_nocomms at 5% budget, useful cue, 200 ms deadline; S0 is a separate sensing-only reference. Secondary: 2.5% budget, no-cue and delayed-cue controls, periodic/randomized/fixed-burst baselines. Negative difference in p_fail favors fusion. Report the mean of per-world failure rates and the pooled event-weighted rate; 10,000 paired cluster bootstrap resamples over whole worlds. Sensitivity is one-factor; no full Cartesian product. Holdout seeds are disjoint from train, validation and pilot seeds.",
+  "assumptions": {
+    "channel": "analytic bistatic single reflector plus static clutter; no RT",
+    "clock": "simulated int64 ns; no unknown offsets",
+    "cost": "fraction of eligible resource elements; overlaps counted once",
+    "motion": "stop-start robot proxy on a bounded path",
+    "seed_ranges": {
+      "test": [
+        5000,
+        5001,
+        5002,
+        5003,
+        5004,
+        5005,
+        5006,
+        5007,
+        5008,
+        5009,
+        5010,
+        5011,
+        5012,
+        5013,
+        5014,
+        5015,
+        5016,
+        5017,
+        5018,
+        5019,
+        5020,
+        5021,
+        5022,
+        5023,
+        5024,
+        5025,
+        5026,
+        5027,
+        5028,
+        5029
+      ],
+      "train": [
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009,
+        1010,
+        1011,
+        1012,
+        1013,
+        1014,
+        1015,
+        1016,
+        1017,
+        1018,
+        1019,
+        1020,
+        1021,
+        1022,
+        1023,
+        1024,
+        1025,
+        1026,
+        1027,
+        1028,
+        1029
+      ],
+      "validation": [
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009
+      ]
+    },
+    "traffic": "synthetic Poisson metadata with configurable cue lead"
+  },
+  "calibration": {
+    "n_validation_ticks": 19000,
+    "positive_validation": 90,
+    "prior_only_control": {
+      "brier": 0.00471452754693752,
+      "log_loss": 0.03009145541839158,
+      "n": 19000,
+      "positive_rate": 0.004736842105263158,
+      "prior": 0.005087719298245614,
+      "reliability": [
+        {
+          "bin": 0,
+          "empirical": 0.004736842105263158,
+          "hi": 0.1,
+          "lo": 0.0,
+          "mean_pred": 0.005087719298245614,
+          "n": 19000
+        },
+        {
+          "bin": 1,
+          "empirical": null,
+          "hi": 0.2,
+          "lo": 0.1,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 2,
+          "empirical": null,
+          "hi": 0.30000000000000004,
+          "lo": 0.2,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 3,
+          "empirical": null,
+          "hi": 0.4,
+          "lo": 0.30000000000000004,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 4,
+          "empirical": null,
+          "hi": 0.5,
+          "lo": 0.4,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 5,
+          "empirical": null,
+          "hi": 0.6000000000000001,
+          "lo": 0.5,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 6,
+          "empirical": null,
+          "hi": 0.7000000000000001,
+          "lo": 0.6000000000000001,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 7,
+          "empirical": null,
+          "hi": 0.8,
+          "lo": 0.7000000000000001,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 8,
+          "empirical": null,
+          "hi": 0.9,
+          "lo": 0.8,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 9,
+          "empirical": null,
+          "hi": 1.0,
+          "lo": 0.9,
+          "mean_pred": null,
+          "n": 0
+        }
+      ]
+    },
+    "validation": {
+      "brier": 0.003364167415452226,
+      "log_loss": 0.06780949087604318,
+      "n": 19000,
+      "positive_rate": 0.004736842105263158,
+      "reliability": [
+        {
+          "bin": 0,
+          "empirical": 0.0030587490771015716,
+          "hi": 0.1,
+          "lo": 0.0,
+          "mean_pred": 1.2658790908559761e-05,
+          "n": 18962
+        },
+        {
+          "bin": 1,
+          "empirical": null,
+          "hi": 0.2,
+          "lo": 0.1,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 2,
+          "empirical": 1.0,
+          "hi": 0.30000000000000004,
+          "lo": 0.2,
+          "mean_pred": 0.28330194195870345,
+          "n": 1
+        },
+        {
+          "bin": 3,
+          "empirical": null,
+          "hi": 0.4,
+          "lo": 0.30000000000000004,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 4,
+          "empirical": null,
+          "hi": 0.5,
+          "lo": 0.4,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 5,
+          "empirical": 1.0,
+          "hi": 0.6000000000000001,
+          "lo": 0.5,
+          "mean_pred": 0.5038653566110569,
+          "n": 1
+        },
+        {
+          "bin": 6,
+          "empirical": null,
+          "hi": 0.7000000000000001,
+          "lo": 0.6000000000000001,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 7,
+          "empirical": null,
+          "hi": 0.8,
+          "lo": 0.7000000000000001,
+          "mean_pred": null,
+          "n": 0
+        },
+        {
+          "bin": 8,
+          "empirical": 0.0,
+          "hi": 0.9,
+          "lo": 0.8,
+          "mean_pred": 0.886053265639588,
+          "n": 2
+        },
+        {
+          "bin": 9,
+          "empirical": 0.8823529411764706,
+          "hi": 1.0,
+          "lo": 0.9,
+          "mean_pred": 0.997056810035735,
+          "n": 34
+        }
+      ]
+    }
+  },
+  "code_sha": "761403c9bb841082c561c38d84f72b5aa9ae78c1",
+  "config_fingerprint": "646274f31b223d7c8f0ae51eb3212cfa54d6ef57ba3d652d6af8b7ae3cbd4d9f",
+  "data_fingerprint": {
+    "schema_version": "1.0.0",
+    "sources": null,
+    "split_hash": "142ae74800c57a786432c565fa29160e0aae4eee9ad370ad4dfa8faef5234d9e"
+  },
+  "density": {
+    "mu0": -0.0010198670098397911,
+    "mu1": 0.10640761036193455,
+    "n0": 35226,
+    "n1": 744,
+    "sd0": 0.046768570994887675,
+    "sd1": 0.1446446212610961
+  },
+  "environment_digest": "8254944e6d739f1d3e03285d9452ca74ee004457759fdb49a9f8112b558ac64b",
+  "evidence_class": "SYNTHETIC",
+  "model_hash": "bb79ae6712c16a3509da325d9053450bb1370c26c2ecd5240c2a6662a8d1c936",
+  "parameters": {
+    "budgets": [
+      0.025,
+      0.05
+    ],
+    "burst_length": 12,
+    "burst_spacing_slots": 12,
+    "deadline_ms": 200.0,
+    "decusum_A": 8.0,
+    "decusum_h": 2.0,
+    "decusum_mu": 0.1,
+    "fused_theta": 0.55,
+    "lsh": {
+      "bits": 64,
+      "seed": 20261211
+    },
+    "policy_pair": [
+      "fused_s2",
+      "fused_s2_nocomms"
+    ]
+  },
+  "plan": {
+    "alarm_grid": [
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      8.0,
+      10.0,
+      12.0
+    ],
+    "budgets": [
+      0.025,
+      0.05
+    ],
+    "cues": [
+      "none",
+      "delayed",
+      "useful"
+    ],
+    "main_worlds": 30,
+    "name": "confirmatory",
+    "pilot_seeds": [
+      3000,
+      3001,
+      3002,
+      3003,
+      3004,
+      3005,
+      3006,
+      3007,
+      3008,
+      3009
+    ],
+    "policies": [
+      "periodic",
+      "traffic_only",
+      "s0_decusum",
+      "fused_s2",
+      "fused_s2_nocomms",
+      "oracle"
+    ],
+    "sensitivity": {
+      "budgets": [
+        0.01,
+        0.025,
+        0.05,
+        0.1
+      ],
+      "devices": [
+        1,
+        5,
+        20,
+        100
+      ],
+      "lead_ms": [
+        -100,
+        0,
+        25,
+        50,
+        100,
+        200,
+        500
+      ],
+      "load_fraction": [
+        0.1,
+        0.5,
+        0.95
+      ],
+      "loss_fraction": [
+        0.0,
+        0.05,
+        0.15,
+        0.3
+      ],
+      "network_delay_ms": [
+        0,
+        20,
+        100,
+        200
+      ],
+      "snr_db": [
+        -20,
+        -10,
+        0,
+        10,
+        20,
+        30
+      ]
+    },
+    "sensitivity_seeds": [
+      7000,
+      7001,
+      7002
+    ],
+    "stress": [
+      "stale_cues",
+      "shuffled_cues",
+      "misassociation",
+      "silent_motion",
+      "false_commands",
+      "clock_drift",
+      "burst_loss",
+      "new_device"
+    ],
+    "stress_seeds": [
+      9000,
+      9001,
+      9002
+    ],
+    "test_seeds": [
+      5000,
+      5001,
+      5002,
+      5003,
+      5004,
+      5005,
+      5006,
+      5007,
+      5008,
+      5009,
+      5010,
+      5011,
+      5012,
+      5013,
+      5014,
+      5015,
+      5016,
+      5017,
+      5018,
+      5019,
+      5020,
+      5021,
+      5022,
+      5023,
+      5024,
+      5025,
+      5026,
+      5027,
+      5028,
+      5029
+    ],
+    "train_seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025,
+      1026,
+      1027,
+      1028,
+      1029
+    ],
+    "validation_seeds": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009
+    ]
+  },
+  "schema_version": "1.0.0",
+  "split_hash": "142ae74800c57a786432c565fa29160e0aae4eee9ad370ad4dfa8faef5234d9e",
+  "study_id": "study-0ba4f0ea665f4eb300d1",
+  "title": "The Value of Communication Side Information in Adaptive Integrated Sensing and Communications"
+}

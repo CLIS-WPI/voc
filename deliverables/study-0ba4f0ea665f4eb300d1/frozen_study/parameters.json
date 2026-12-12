@@ -1,0 +1,21 @@
+{
+  "budgets": [
+    0.025,
+    0.05
+  ],
+  "burst_length": 12,
+  "burst_spacing_slots": 12,
+  "deadline_ms": 200.0,
+  "decusum_A": 8.0,
+  "decusum_h": 2.0,
+  "decusum_mu": 0.1,
+  "fused_theta": 0.55,
+  "lsh": {
+    "bits": 64,
+    "seed": 20261211
+  },
+  "policy_pair": [
+    "fused_s2",
+    "fused_s2_nocomms"
+  ]
+}

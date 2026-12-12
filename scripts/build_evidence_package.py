@@ -84,6 +84,17 @@ def main() -> int:
               "oracle_trace_s5000.csv"):
         shutil.copy2(audit / f, pkg / "data" / f)
     shutil.copy2(audit / "AUDIT_REPORT.md", pkg / "AUDIT_REPORT.md")
+    for name in ("ORACLE_ROOT_CAUSE_REPORT.md", "ALGORITHM_DESIGN.md",
+                 "SIONNA_VALIDATION_REPORT.md", "STATISTICAL_POWER_ANALYSIS.md",
+                 "MATHEMATICAL_ANALYSIS.tex", "EXPERIMENTAL_RESULTS.tex",
+                 "LIMITATIONS.tex", "NEXT_STUDY_DESIGN.md"):
+        src = ROOT / name
+        if src.exists():
+            shutil.copy2(src, pkg / name)
+    for name in ("oracle_root_cause", "algorithms"):
+        src = audit / name
+        if src.exists():
+            shutil.copytree(src, pkg / "supplement" / name, dirs_exist_ok=True)
 
     shutil.copytree(study / "study", pkg / "frozen_study", dirs_exist_ok=True)
     for f in ("configs/confirmatory.yaml", "compose.yaml", "docker/Dockerfile",

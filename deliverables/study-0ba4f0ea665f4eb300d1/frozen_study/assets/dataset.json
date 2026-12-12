@@ -1,0 +1,6 @@
+{
+  "horizon_ms": 200.0,
+  "n_ticks": 76000,
+  "positive_rate": 0.005,
+  "tick_ms": 20.0
+}

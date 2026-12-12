@@ -1,0 +1,3 @@
+estimand,fused_timely,no_comms_timely,events,fused_failure,no_comms_failure,difference,ci_low,ci_high,n_paired_worlds
+World-mean failure,6,4,24,0.7608695652173914,0.8478260869565217,-0.0869565217391303,-0.217391304347826,0.0,23
+Pooled event-weighted failure,6,4,24,0.75,0.8333333333333334,-0.0833333333333333,-0.2105263157894736,0.0,23

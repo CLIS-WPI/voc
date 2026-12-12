@@ -1,0 +1,181 @@
+{
+  "n_validation_ticks": 19000,
+  "positive_validation": 90,
+  "prior_only_control": {
+    "brier": 0.00471452754693752,
+    "log_loss": 0.03009145541839158,
+    "n": 19000,
+    "positive_rate": 0.004736842105263158,
+    "prior": 0.005087719298245614,
+    "reliability": [
+      {
+        "bin": 0,
+        "empirical": 0.004736842105263158,
+        "hi": 0.1,
+        "lo": 0.0,
+        "mean_pred": 0.005087719298245614,
+        "n": 19000
+      },
+      {
+        "bin": 1,
+        "empirical": null,
+        "hi": 0.2,
+        "lo": 0.1,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 2,
+        "empirical": null,
+        "hi": 0.30000000000000004,
+        "lo": 0.2,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 3,
+        "empirical": null,
+        "hi": 0.4,
+        "lo": 0.30000000000000004,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 4,
+        "empirical": null,
+        "hi": 0.5,
+        "lo": 0.4,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 5,
+        "empirical": null,
+        "hi": 0.6000000000000001,
+        "lo": 0.5,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 6,
+        "empirical": null,
+        "hi": 0.7000000000000001,
+        "lo": 0.6000000000000001,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 7,
+        "empirical": null,
+        "hi": 0.8,
+        "lo": 0.7000000000000001,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 8,
+        "empirical": null,
+        "hi": 0.9,
+        "lo": 0.8,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 9,
+        "empirical": null,
+        "hi": 1.0,
+        "lo": 0.9,
+        "mean_pred": null,
+        "n": 0
+      }
+    ]
+  },
+  "validation": {
+    "brier": 0.003364167415452226,
+    "log_loss": 0.06780949087604318,
+    "n": 19000,
+    "positive_rate": 0.004736842105263158,
+    "reliability": [
+      {
+        "bin": 0,
+        "empirical": 0.0030587490771015716,
+        "hi": 0.1,
+        "lo": 0.0,
+        "mean_pred": 1.2658790908559761e-05,
+        "n": 18962
+      },
+      {
+        "bin": 1,
+        "empirical": null,
+        "hi": 0.2,
+        "lo": 0.1,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 2,
+        "empirical": 1.0,
+        "hi": 0.30000000000000004,
+        "lo": 0.2,
+        "mean_pred": 0.28330194195870345,
+        "n": 1
+      },
+      {
+        "bin": 3,
+        "empirical": null,
+        "hi": 0.4,
+        "lo": 0.30000000000000004,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 4,
+        "empirical": null,
+        "hi": 0.5,
+        "lo": 0.4,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 5,
+        "empirical": 1.0,
+        "hi": 0.6000000000000001,
+        "lo": 0.5,
+        "mean_pred": 0.5038653566110569,
+        "n": 1
+      },
+      {
+        "bin": 6,
+        "empirical": null,
+        "hi": 0.7000000000000001,
+        "lo": 0.6000000000000001,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 7,
+        "empirical": null,
+        "hi": 0.8,
+        "lo": 0.7000000000000001,
+        "mean_pred": null,
+        "n": 0
+      },
+      {
+        "bin": 8,
+        "empirical": 0.0,
+        "hi": 0.9,
+        "lo": 0.8,
+        "mean_pred": 0.886053265639588,
+        "n": 2
+      },
+      {
+        "bin": 9,
+        "empirical": 0.8823529411764706,
+        "hi": 1.0,
+        "lo": 0.9,
+        "mean_pred": 0.997056810035735,
+        "n": 34
+      }
+    ]
+  }
+}
