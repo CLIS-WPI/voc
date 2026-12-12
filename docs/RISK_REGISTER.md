@@ -8,10 +8,10 @@
 | R04 | Clock alignment selected by outcome | Low | High | Alignment fitted from markers only; T06; no outcome-based selection |
 | R05 | Scheduler double-charges shared acquisitions | Medium | Medium | Charge/sample once per slot; T15 and conservation checks |
 | R06 | Token bucket accounting impossible to reconcile | Low | High | Deterministic ledger; T20 hand count; conservation assertion |
-| R07 | Early traffic burst harms timely detection | Observed | High | Confirmatory useful-cue difference was -0.087 with CI [-0.217, 0.000]; no detectable benefit; future work: align burst to predicted onset |
+| R07 | Early traffic burst harms timely detection | Observed | High | 5% useful-cue world-mean difference -0.087 (CI [-0.217, 0.000]); pooled -0.083 (CI [-0.211, 0.000]); at 2.5% direction reverses (+0.087); no benefit claim; future work: align burst to predicted onset |
 | R08 | False-alarm target not certified | High | High | Validation selected A=8; test point estimates are below 1/min for the primary pair but one-sided upper bounds exceed 1/min; reported, not hidden |
 | R09 | Pilot worlds reused as test | Low | High | Disjoint seed ranges; test seeds 5000–5029 only after freeze |
-| R10 | Code drift after freeze | High | High | Repository has no git commit (`UNKNOWN`); current confirmatory result is provisional until code is committed and refrozen |
+| R10 | Code drift after freeze | High | High | Repository now has commit `f8edce7`; original freeze still says `UNKNOWN` and remains provisional. Refreeze a new study from the committed corrected tree before confirmatory use |
 | R11 | GPU1 accidentally used | Low | High | `allowed_gpus=[0]`, `CUDA_VISIBLE_DEVICES=0`, physician checks; only GPU0 queried |
 | R12 | 16 GB traces or disk exhaustion | Medium | Medium | Metadata-only fetch; storage guard; full traces never implicit |
 | R13 | Docker base/model/SDK revision drift | Medium | High | Base image digest pinned; SDK absent and marked BLOCKED; image digest recorded |

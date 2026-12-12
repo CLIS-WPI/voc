@@ -7,6 +7,8 @@ import pytest
 
 from isaclab.config import load_config
 from isaclab.events import detect_events, generate_world
+from isaclab.experiment import run_episode
+from isaclab.policies import build_policy
 from isaclab.metrics import poisson_upper_rate, score_episode
 from isaclab.provenance import sha256_json
 from isaclab.scheduler import CommonScheduler, SlotRequest
@@ -96,3 +98,53 @@ def test_parquet_schema_roundtrip(tmp_path):
     p = tmp_path / "d.parquet"
     write_parquet("decisions", df, str(p))
     assert len(read_parquet("decisions", str(p))) == 1
+
+
+def test_fused_nocomms_disables_only_communication():
+    cfg = load_config(ROOT / "configs" / "smoke.yaml")
+    w = generate_world(3601, cfg, "useful")
+    p = build_policy("fused_s2", cfg, densities=None, seed=1, comms_enabled=False)
+    p.det.W = -1.0
+    p.last_complete_ns = 0
+    ctx = {"forecast": 1.0, "age_s": 0.0, "oracle_onsets": [],
+           "n_slots": 100000, "slot": 0}
+    assert p.decide(1_000_000, 2, ctx) == []
+    p2 = build_policy("fused_s2", cfg, densities=None, seed=1, comms_enabled=True)
+    p2.det.W = -1.0
+    p2.last_complete_ns = 0
+    assert len(p2.decide(1_000_000, 2, ctx)) == 1
+
+
+def test_fused_nocomms_equals_s0_episode():
+    cfg = load_config(ROOT / "configs" / "smoke.yaml")
+    w = generate_world(3602, cfg, "useful")
+    dens = {"mu1": 1.0, "sd1": 1.0, "mu0": 0.0, "sd0": 1.0}
+    step = 10_000_000
+    n = w.duration_ns // step + 1
+    forecast = (np.ones(n), np.zeros(n), step)
+    a = run_episode(w, cfg, "fused_s2", densities=dens, budget_fraction=0.05,
+                    comms_enabled=False, seed=w.seed, forecast=forecast)
+    b = run_episode(w, cfg, "s0_decusum", densities=dens, budget_fraction=0.05,
+                    seed=w.seed, forecast=forecast)
+    assert a.alarms_ns == b.alarms_ns
+    assert a.scheduler == b.scheduler
+    assert a.detector == b.detector
+    cols = ["decision_ns", "input_cutoff_ns", "action", "requested_cost",
+            "granted_cost", "denial_reason"]
+    assert a.decisions[cols].equals(b.decisions[cols])
+
+
+def test_oracle_requests_a_look_covering_onset():
+    cfg = load_config(ROOT / "configs" / "confirmatory.yaml")
+    w = generate_world(5000, cfg, "useful")
+    assert w.events
+    r = run_episode(w, cfg, "oracle", densities=None, budget_fraction=0.05,
+                    seed=5000)
+    led = r.ledger
+    for e in w.events:
+        covered = False
+        for _, g in led[led.granted].groupby("request_ns"):
+            if g.apply_ns.min() <= e["onset_ns"] <= g.apply_ns.max():
+                covered = True
+                break
+        assert covered, f"oracle look does not cover onset {e['onset_ns']}"

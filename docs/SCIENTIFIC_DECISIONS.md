@@ -33,9 +33,12 @@
    from the frozen grid; selection prefers the lowest failure among thresholds
    meeting the <=1 false-alarm/minute target.  Test worlds are never used for
    selection.
-9. **Statistics.** Primary comparison is paired `fused_s2` minus `s0_decusum`
-   at 5% budget with a useful cue; repeat at 2.5%.  Cluster bootstrap resamples
-   worlds, not rows.  Negative differences favor fused S2.
+9. **Statistics.** Primary comparison is paired `fused_s2` minus
+   `fused_s2_nocomms` at 5% budget with a useful cue; repeat at 2.5%.
+   `s0_decusum` is reported separately as the sensing-only reference.  Cluster
+   bootstrap resamples whole world seeds, not rows.  Report both the mean of
+   per-world failure rates and the pooled event-weighted rate; negative
+   differences favor fused S2.
 10. **Known limitation from the pilot.** With the frozen S0 recurrence, S0
     already requests whenever W >= 0, so the trigger can only change actions
     when W < 0 or when it bypasses the cooldown with an early burst.  In the
@@ -52,11 +55,14 @@
     is scored for those claims.
 
 13. **Confirmatory result (synthetic).** With A=8 selected on validation, the
-    primary test paired difference in `p_fail` (fused S2 minus S0, useful cue,
-    5% budget) was -0.087 with a 95% cluster-bootstrap interval [-0.217, 0.000]
-    over 23 worlds.  The point estimate favors fusion slightly but the interval
-    includes zero; this is reported as no detectable benefit, not a positive
-    result.  Realized cost was effectively equal (about 1% of eligible resource).
+    5% useful-cue comparison has 6/24 timely for fused S2 and 4/24 for
+    `fused_s2_nocomms`.  The world-mean difference is -0.0870 (95% CI
+    [-0.2174, 0.0000]) over 23 event-bearing worlds; the pooled event-weighted
+    difference is -0.0833 (CI [-0.2105, 0.0000]).  Both intervals include zero,
+    so the result is inconclusive.  At 2.5% the direction reverses: 3/24 versus
+    5/24 timely, world-mean +0.0870 (CI [0.0000, 0.2174]).  Realized cost is
+    1.007% versus 0.999%, a 0.0079 percentage-point difference within the
+    0.1-point equal-cost tolerance.  No cost saving is claimed.
 14. **Oracle caveat.** The oracle is a truth-scheduled reference that still uses
     the common RF detector, threshold and burst geometry.  It performed poorly
     at 5% budget and is not an upper bound; its role is diagnostic only.
@@ -64,3 +70,29 @@
     for the primary policies, but the one-sided 95% upper bound exceeds 1/min.
     The target is therefore not certified from this run, and sensitivity/stress
     results must be read with that limitation.
+
+
+16. **Disabled-fusion identity.** `fused_s2_nocomms` strips the communication
+    input, disables trigger/latch/stale scheduling, and uses the same detector,
+    scheduler, admission and exogenous worlds as `s0_decusum`.  All 30 stored
+    pairs are episode-identical in alarms, scheduler counters, detector state and
+    decision rows.  The earlier `fused S2 minus S0` claim is therefore the same
+    numerical comparison, but it is relabeled as the communication-disabled
+    comparison; S0 remains a separate reference label.
+17. **Two estimands.** The per-world mean gives each event-bearing world equal
+    weight; the pooled event-weighted rate gives each event equal weight.  They
+    answer different questions and are both reported.  Seven of 30 worlds have
+    no eligible events; they contribute idle exposure and cost but not either
+    failure estimand.  This explains 23 paired worlds despite 30 planned runs.
+18. **Oracle diagnosis.** In the stored trace the look spanning the onset has
+    statistic -0.048; the following post-onset look has statistic 0.194 (LLR
+    about 7.36).  With W=-2 it reaches about 5.36 and cannot cross A=8; one look
+    cannot cross from a negative accumulator because LLR is capped at 8.  Ten
+    observed alarms were late and none timely.  The oracle is diagnostic only and
+    is not an upper bound; no tuning to test outcomes is permitted.
+19. **Provisional provenance.** The original `study-d7cb97256544f7018e43`
+    freeze recorded `git_sha=UNKNOWN` and predates commit `f8edce7`; keep it as a
+    provisional run.  Corrected analysis and any policy/documentation change
+    require a new study ID frozen from a committed tree.  If a correction changes
+    analysis or policy after seeing original test results, use untouched seeds
+    for independent confirmatory evidence.

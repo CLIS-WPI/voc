@@ -131,19 +131,19 @@ def make_figures(df: pd.DataFrame, study_dir: Path, summary: pd.DataFrame,
     manifest["false_alarms_vs_exposure"] = _save(fig, figdir, "false_alarms_vs_exposure")
 
     # F3 paired effect by session
-    prim = paired_comparison(df.to_dict("records"), "fused_s2", "s0_decusum",
+    prim = paired_comparison(df.to_dict("records"), "fused_s2", "fused_s2_nocomms",
                              "useful", 0.05, n_boot=10000, seed=12345)
-    sub = df[(df.policy.isin(["fused_s2", "s0_decusum"])) & (df.cue_mode == "useful") &
+    sub = df[(df.policy.isin(["fused_s2", "fused_s2_nocomms"])) & (df.cue_mode == "useful") &
              np.isclose(df.budget_fraction, 0.05)]
     piv = sub.pivot_table(index="seed", columns="policy", values="p_fail")
-    if {"fused_s2", "s0_decusum"}.issubset(piv.columns):
-        piv["difference"] = piv["fused_s2"] - piv["s0_decusum"]
+    if {"fused_s2", "fused_s2_nocomms"}.issubset(piv.columns):
+        piv["difference"] = piv["fused_s2"] - piv["fused_s2_nocomms"]
         piv.reset_index().to_csv(csvdir / "paired_effect_by_session.csv", index=False)
         fig, ax = plt.subplots(figsize=(7.2, 4.2))
         ax.bar(piv.index.astype(str), piv["difference"], color="tab:purple")
         ax.axhline(0, c="k", lw=1)
         ax.set_xlabel("independent world seed")
-        ax.set_ylabel("p_fail(fused S2) - p_fail(S0)")
+        ax.set_ylabel("p_fail(fused S2) - p_fail(no-comms)")
         ax.set_title("Paired effect by world (negative favors fusion)")
         ax.tick_params(axis="x", labelsize=6)
         ax.grid(axis="y", alpha=0.3)
@@ -269,14 +269,14 @@ def build_claims(study_dir: Path, study_id: str, df: pd.DataFrame,
     claims: list[dict[str, Any]] = []
     if df.empty:
         return claims
-    prim = paired_comparison(df.to_dict("records"), "fused_s2", "s0_decusum",
+    prim = paired_comparison(df.to_dict("records"), "fused_s2", "fused_s2_nocomms",
                              "useful", 0.05, n_boot=10000)
-    run_ids = sorted(df[(df.policy.isin(["fused_s2", "s0_decusum"])) &
+    run_ids = sorted(df[(df.policy.isin(["fused_s2", "fused_s2_nocomms"])) &
                         (df.cue_mode == "useful") &
                         np.isclose(df.budget_fraction, 0.05)]["run_id"].tolist())
     claims.append({
         "claim_id": "C1", "claim": "Primary paired difference in deadline failure "
-        "(fused S2 minus S0) at 5% budget with a useful cue.",
+        "(fused S2 minus communication-disabled fused controller) at 5% budget with a useful cue.",
         "metric_definition": "1 - timely/eligible; paired difference of world means",
         "value": prim.get("difference"), "ci_low": prim.get("ci_low"),
         "ci_high": prim.get("ci_high"), "confidence_method": "paired cluster bootstrap 10,000",
@@ -285,10 +285,23 @@ def build_claims(study_dir: Path, study_id: str, df: pd.DataFrame,
         "analysis_commit": git_sha(study_dir), "verification_status": "VERIFIED",
         "sign_convention": "negative favors fused S2",
     })
-    # fallback equal-cost claim
+    sec = paired_comparison(df.to_dict("records"), "fused_s2", "s0_decusum",
+                            "useful", 0.05, n_boot=10000)
+    claims.append({
+        "claim_id": "C1b", "claim": "Secondary comparison of fused S2 minus the sensing-only "
+        "DE-CuSum reference (S0) at 5% budget with a useful cue; the disabled-fusion "
+        "controller is behaviorally identical to S0.",
+        "metric_definition": "1 - timely/eligible; paired difference of world means",
+        "value": sec.get("difference"), "ci_low": sec.get("ci_low"),
+        "ci_high": sec.get("ci_high"), "confidence_method": "paired cluster bootstrap 10,000",
+        "figure": "paired_effect_by_session", "run_ids": ";".join(run_ids),
+        "source_hashes": "", "analysis_commit": git_sha(study_dir),
+        "verification_status": "VERIFIED", "sign_convention": "negative favors fused S2",
+    })
+    # equal-cost claim at the primary operating point
     sub = df[(df.cue_mode == "useful") & np.isclose(df.budget_fraction, 0.05)]
     ca = sub[sub.policy == "fused_s2"]["realized_fraction"].mean()
-    cb = sub[sub.policy == "s0_decusum"]["realized_fraction"].mean()
+    cb = sub[sub.policy == "fused_s2_nocomms"]["realized_fraction"].mean()
     claims.append({
         "claim_id": "C2", "claim": "Realized sensing cost difference at the primary operating point.",
         "metric_definition": "used resource elements / eligible resource elements",
@@ -298,14 +311,24 @@ def build_claims(study_dir: Path, study_id: str, df: pd.DataFrame,
         "source_hashes": "", "analysis_commit": git_sha(study_dir),
         "verification_status": "VERIFIED", "sign_convention": "positive = fused uses more",
     })
-    fa = df.groupby("policy")["false_alarms"].sum()
+    prim_fa = df[(df.cue_mode == "useful") & np.isclose(df.budget_fraction, 0.05)]
+    fa = prim_fa.groupby("policy")["false_alarms"].sum()
+    idle = prim_fa.groupby("policy")["idle_s"].sum() / 60.0
+    fa_detail = {p: {"false_alarms": int(fa.get(p, 0)),
+                     "idle_min": float(idle.get(p, 0.0)),
+                     "point_rate_per_min": float(fa.get(p, 0) / idle.get(p, 1.0)),
+                     "upper_95_per_min": float(poisson_upper_rate(int(fa.get(p, 0)),
+                                                                 float(idle.get(p, 1e-9))))}
+                 for p in ("fused_s2", "fused_s2_nocomms")}
+    fused_upper = fa_detail["fused_s2"]["upper_95_per_min"]
     claims.append({
-        "claim_id": "C3", "claim": "False-alarm counts and eligible idle exposure by policy.",
+        "claim_id": "C3", "claim": "False-alarm counts, eligible idle exposure and one-sided "
+        "95% upper rates for fused and no-comms at 5% with a useful cue; target not certified.",
         "metric_definition": "alarms not matched to an eligible event / eligible idle minutes",
-        "value": float(df["false_alarms"].sum()), "ci_low": None, "ci_high": None,
-        "confidence_method": f"one-sided Poisson bound at zero alarms = "
-                             f"{poisson_upper_rate(0, max(df['idle_s'].sum() / 60.0, 1e-9)):.3f}/min",
-        "figure": "false_alarms_vs_exposure", "run_ids": ";".join(df["run_id"].tolist()),
+        "value": float(fa.get("fused_s2", 0)), "ci_low": None, "ci_high": fused_upper,
+        "confidence_method": "one-sided Poisson upper rate per eligible idle minute",
+        "detail_json": json.dumps(fa_detail, sort_keys=True),
+        "figure": "false_alarms_vs_exposure", "run_ids": ";".join(prim_fa["run_id"].tolist()),
         "source_hashes": "", "analysis_commit": git_sha(study_dir),
         "verification_status": "VERIFIED", "sign_convention": "lower is better",
     })
@@ -357,9 +380,22 @@ time-frequency region; overlaps are counted once.  No conversion from processed
 frames or replay selection to radio savings is made.
 
 Primary comparison is fused S2 versus the same controller with communication
-disabled (S0) at 5% budget, repeated at 2.5%.  Paired inference resamples whole
-worlds 10,000 times.  Secondary sensitivity is one-factor at a time, not a full
-Cartesian product.
+disabled (fused_s2_nocomms) at 5% budget with a useful cue, repeated at 2.5%.
+The disabled-fusion controller is behaviorally identical to the sensing-only S0
+DE-CuSum reference; S0 is also reported separately.  Paired inference resamples
+whole world seeds 10,000 times.  Both the mean of per-world failure rates and
+the pooled event-weighted failure rate are reported.  Secondary sensitivity is
+one-factor at a time, not a full Cartesian product.
+
+At 5%, fused S2 has 6/24 timely detections versus 4/24 for no-comms.  The
+world-mean failure difference is -8.70 percentage points (95% CI -21.74 to 0.00)
+and the pooled difference is -8.33 points (CI -21.05 to 0.00); the interval
+includes zero, so this is inconclusive.  At 2.5% the direction reverses:
+fused has 3/24 timely versus 5/24, with a world-mean difference of +8.70 points
+(CI 0.00 to 21.74).  Realized cost is 1.007% versus 0.999% at 5%, a difference
+of 0.0079 percentage points, inside the 0.1-point equal-cost tolerance.  There
+are 30 worlds, of which 23 contain eligible events (24 events total); the seven
+event-free worlds contribute idle exposure and cost but not failure rates.
 
 ## Limitations
 
@@ -373,18 +409,23 @@ Cartesian product.
   are properties of that design, not measured cross-layer relationships.
 - Only GPU 0 is authorized for this project; GPU 1 is left untouched.  Two-worker evidence is
   limited to deterministic CPU workers in this run.
-- The default false-alarm target is not certified by any single short clip; the
-  one-sided bound is reported with exposure.  At test the primary point estimate
-  is below 1/min, but the one-sided 95% upper bound is above 1/min, so the target
-  is not certified.
+- The default false-alarm target is not certified.  At 5% with a useful cue,
+  fused has 17 and no-comms 16 false alarms over 1124.79 eligible idle seconds.
+  Point rates are 0.907/min and 0.853/min, but the one-sided 95% upper bounds are
+  1.360/min and 1.296/min, above the 1/min target.
 - The validation-selected threshold was A=8.  The test set contains only 24
-  eligible events in 23 paired worlds; the primary paired difference is
-  descriptive and its interval includes zero.  No benefit claim is made.
+  eligible events in 23 event-bearing worlds; both reported primary intervals
+  include zero.  The primary result is descriptive and no benefit claim is made.
 - The oracle knows onset times but is a scheduling reference, not a proved
-  optimum.  Its poor 5% result reflects the shared detector/threshold and burst
-  geometry; it must not be presented as an upper bound on achievable benefit.
-- This confirmatory run has no git commit (`git_sha=UNKNOWN`); the result is
-  provisional until the code is committed and refrozen.
+  optimum.  In the stored trace the look spanning the onset has statistic
+  -0.048; the following post-onset look has statistic 0.194 (LLR about 7.36).
+  With the accumulator at -2, that look reaches about 5.36 and does not cross
+  A=8.  No single look can reach 8 from a negative accumulator (LLR is capped at
+  8), and 10 observed alarms were late.  This is a detector/threshold and
+  burst-geometry limitation, not an upper bound on achievable benefit.
+- The provenance recorded in the freeze manifest controls whether this run is
+  final.  A run whose `git_sha` is `UNKNOWN` or differs from the committed source
+  is provisional and must be refrozen before confirmatory use.
 """
     atomic_write_text(study_dir / "study" / "methods.md", text)
     atomic_write_text(study_dir / "study" / "limitations.md", text.split("## Limitations")[1])
