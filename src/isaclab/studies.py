@@ -207,7 +207,7 @@ def _frozen_payload(cfg: Mapping[str, Any], plan: Mapping[str, Any],
         "split_hash": split["split_hash"],
         "data_fingerprint": data_fingerprint,
         "analysis_plan": analysis_plan,
-        "code_sha": git_sha(Path(__file__).resolve().parents[2]),
+        "code_sha": git_sha(os.environ.get("ISAC_ROOT") or Path(__file__).resolve().parents[2]),
         "environment_digest": environment_digest(),
         "assumptions": {
             "channel": "analytic bistatic single reflector plus static clutter; no RT",

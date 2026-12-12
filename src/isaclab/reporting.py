@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import shutil
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -20,6 +21,10 @@ from .metrics import poisson_upper_rate
 from .provenance import (atomic_write_json, atomic_write_text, git_sha, read_json,
                          sha256_file, utc_now, verify_checksums, write_checksums)
 from .schemas import SCHEMA_VERSION
+
+
+def _repo_sha(study_dir: str | Path) -> str:
+    return git_sha(os.environ.get("ISAC_ROOT") or study_dir)
 
 
 def load_run_metrics(study_dir: str | Path) -> pd.DataFrame:
@@ -258,7 +263,7 @@ def build_study_report(study_dir: str | Path, study_id: str,
     atomic_write_json(study_dir / "study" / "figure_manifest.json", figman)
     atomic_write_json(study_dir / "study" / "report_manifest.json", {
         "study_id": study_id, "utc": utc_now(), "n_runs": int(len(df)),
-        "figures": figman, "git_sha": git_sha(study_dir.parents[2] if len(study_dir.parents) > 2 else "."),
+        "figures": figman, "git_sha": _repo_sha(study_dir),
         "evidence_class": "SYNTHETIC",
     })
     return {"n_runs": int(len(df)), "figures": figman, "claims": claims}
@@ -282,7 +287,7 @@ def build_claims(study_dir: Path, study_id: str, df: pd.DataFrame,
         "ci_high": prim.get("ci_high"), "confidence_method": "paired cluster bootstrap 10,000",
         "figure": "paired_effect_by_session", "run_ids": ";".join(run_ids),
         "source_hashes": ";".join(sorted(set(df.get("world_exogenous_hash", pd.Series()).dropna().astype(str)))),
-        "analysis_commit": git_sha(study_dir), "verification_status": "VERIFIED",
+        "analysis_commit": _repo_sha(study_dir), "verification_status": "VERIFIED",
         "sign_convention": "negative favors fused S2",
     })
     sec = paired_comparison(df.to_dict("records"), "fused_s2", "s0_decusum",
@@ -295,7 +300,7 @@ def build_claims(study_dir: Path, study_id: str, df: pd.DataFrame,
         "value": sec.get("difference"), "ci_low": sec.get("ci_low"),
         "ci_high": sec.get("ci_high"), "confidence_method": "paired cluster bootstrap 10,000",
         "figure": "paired_effect_by_session", "run_ids": ";".join(run_ids),
-        "source_hashes": "", "analysis_commit": git_sha(study_dir),
+        "source_hashes": "", "analysis_commit": _repo_sha(study_dir),
         "verification_status": "VERIFIED", "sign_convention": "negative favors fused S2",
     })
     # equal-cost claim at the primary operating point
@@ -308,7 +313,7 @@ def build_claims(study_dir: Path, study_id: str, df: pd.DataFrame,
         "value": float(ca - cb) if np.isfinite(ca) and np.isfinite(cb) else None,
         "ci_low": None, "ci_high": None, "confidence_method": "descriptive",
         "figure": "cost_vs_failure", "run_ids": ";".join(run_ids),
-        "source_hashes": "", "analysis_commit": git_sha(study_dir),
+        "source_hashes": "", "analysis_commit": _repo_sha(study_dir),
         "verification_status": "VERIFIED", "sign_convention": "positive = fused uses more",
     })
     prim_fa = df[(df.cue_mode == "useful") & np.isclose(df.budget_fraction, 0.05)]
@@ -329,7 +334,7 @@ def build_claims(study_dir: Path, study_id: str, df: pd.DataFrame,
         "confidence_method": "one-sided Poisson upper rate per eligible idle minute",
         "detail_json": json.dumps(fa_detail, sort_keys=True),
         "figure": "false_alarms_vs_exposure", "run_ids": ";".join(prim_fa["run_id"].tolist()),
-        "source_hashes": "", "analysis_commit": git_sha(study_dir),
+        "source_hashes": "", "analysis_commit": _repo_sha(study_dir),
         "verification_status": "VERIFIED", "sign_convention": "lower is better",
     })
     claims.append({
@@ -339,7 +344,7 @@ def build_claims(study_dir: Path, study_id: str, df: pd.DataFrame,
         "value": None, "ci_low": None, "ci_high": None,
         "confidence_method": "not applicable",
         "figure": "conventional_vs_neural", "run_ids": "",
-        "source_hashes": "", "analysis_commit": git_sha(study_dir),
+        "source_hashes": "", "analysis_commit": _repo_sha(study_dir),
         "verification_status": "BLOCKED", "sign_convention": "not applicable",
     })
     cdf = pd.DataFrame(claims)
