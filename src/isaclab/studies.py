@@ -346,16 +346,18 @@ def freeze(root: str | Path, cfg: Mapping[str, Any], plan_name: str = "confirmat
         "burst_spacing_slots": int(cfg["scheduler"]["burst_spacing_slots"]),
         "deadline_ms": float(cfg["scheduler"]["deadline_ms"]),
         "budgets": plan["budgets"],
-        "policy_pair": ["fused_s2", "s0_decusum"],
+        "policy_pair": ["fused_s2", "fused_s2_nocomms"],
         "lsh": {"bits": cfg["traffic"]["lsh_bits"], "seed": cfg["traffic"]["lsh_seed"]},
     }
     analysis_plan = (
-        "Primary: paired fused S2 minus S0 at 5% budget, useful cue, 200 ms deadline. "
-        "Secondary: 2.5% budget, no-cue and delayed-cue controls, periodic/randomized/"
-        "fixed-burst baselines. Negative difference in p_fail favors fusion. "
-        "10,000 paired cluster bootstrap resamples over whole worlds. "
-        "Sensitivity is one-factor; no full Cartesian product. Holdout seeds are disjoint "
-        "from train, validation and pilot seeds."
+        "Primary: paired fused S2 minus fused_s2_nocomms at 5% budget, useful cue, "
+        "200 ms deadline; S0 is a separate sensing-only reference. Secondary: 2.5% "
+        "budget, no-cue and delayed-cue controls, periodic/randomized/fixed-burst "
+        "baselines. Negative difference in p_fail favors fusion. Report the mean of "
+        "per-world failure rates and the pooled event-weighted rate; 10,000 paired "
+        "cluster bootstrap resamples over whole worlds. Sensitivity is one-factor; no "
+        "full Cartesian product. Holdout seeds are disjoint from train, validation and "
+        "pilot seeds."
     )
     payload = _frozen_payload(cfg, plan, assets, split, params, analysis_plan)
     study_id = _study_id_from_payload(payload, root)

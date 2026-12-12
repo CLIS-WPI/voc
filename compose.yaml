@@ -12,6 +12,7 @@ services:
       - /tmp:size=2g,mode=1777
     volumes:
       - ./artifacts:/workspace/artifacts:rw
+      - ./.git:/workspace/.git:ro
       - ./configs:/workspace/configs:ro
       - ./data:/workspace/data:ro
       - ./locks:/workspace/locks:ro
