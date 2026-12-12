@@ -34,6 +34,7 @@ class DetectorState:
         self.mu = float(s["decusum_mu"])
         self.W = 0.0
         self.prior_logodds = 0.0
+        self.prior_forecast_id = None
         self.densities = densities
         self.refractory_ns = int(s["refractory_s"] * 1e9)
         self.reset_ns = 0
@@ -189,6 +190,45 @@ class DeCuSumPolicy(BasePolicy):
         return []
 
 
+class ContinuousPhysicalPolicy(BasePolicy):
+    """Reference A: unrestricted physical aperture with adjacent samples."""
+
+    name = "continuous_physical"
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.L = 2
+        self.spacing = 1
+
+    def decide(self, t_ns, slot, ctx):
+        if self.pending is not None:
+            return []
+        start = slot + int(self.cfg["time"]["ctrl_delay_slots"] +
+                           self.cfg["time"]["lead_slots"])
+        look = self.make_look(start, ctx["n_slots"])
+        return [look] if look else []
+
+
+class ContinuousBudgetedPolicy(BasePolicy):
+    """Reference B: 5% budget with a feasible two-sample aperture."""
+
+    name = "continuous_budgeted"
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.L = 2
+        self.spacing = 20
+        self.initial_offset_slots = 10
+
+    def decide(self, t_ns, slot, ctx):
+        if self.pending is not None:
+            return []
+        start = slot + int(self.cfg["time"]["ctrl_delay_slots"] +
+                           self.cfg["time"]["lead_slots"]) + self.initial_offset_slots
+        look = self.make_look(start, ctx["n_slots"])
+        return [look] if look else []
+
+
 class CorrectedDeCuSumPolicy(BasePolicy):
     """Explicit fallback/recovery DE-CuSum variant for scheduler semantics."""
 
@@ -332,9 +372,10 @@ class CommPriorFusedPolicy(FusedPolicy):
         p = float(np.clip(ctx.get("forecast", 0.0), 1e-4, 1.0 - 1e-4))
         age = float(ctx.get("age_s", 1e9))
         usable = age * 1e9 <= self.ttl_ns
-        vintage = (round(p, 6), round(age, 6))
-        if usable and (not self._prior_consumed or vintage != self._last_prior):
+        vintage = ctx.get("forecast_id")
+        if usable and vintage is not None and vintage != self._last_prior:
             self.det.prior_logodds = self.prior_weight * np.log(p / (1.0 - p))
+            self.det.prior_forecast_id = vintage
             self._last_prior = vintage
             self._prior_consumed = True
         return super().decide(t_ns, slot, ctx)
@@ -534,6 +575,8 @@ POLICIES = {
     "fixed_burst": FixedBurstPolicy,
     "s0_decusum": DeCuSumPolicy,
     "de_cusum_corrected": CorrectedDeCuSumPolicy,
+    "continuous_physical": ContinuousPhysicalPolicy,
+    "continuous_budgeted": ContinuousBudgetedPolicy,
     "traffic_only": TrafficOnlyPolicy,
     "fused_s2": FusedPolicy,
     "oracle": OraclePolicy,

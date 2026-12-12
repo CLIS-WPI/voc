@@ -1,0 +1,3 @@
+reference,worlds,looks,requested_slots,granted_slots,detector_updates,valid_observations,invalid_observations,alarm_opportunities,alarms,timely,late,missed,false_alarms,used,slots,realized_fraction,updates_per_world,valid_fraction
+budgeted,150,333300,666600,555600,333300,142121,191179,4795,4795,34,54,41,4420,443951,12000000,0.03699591666666667,2222.0,0.4264056405640564
+physical,150,1500000,3000000,3000000,1500000,960182,539818,5848,5848,70,28,31,5438,2400293,12000000,0.20002441666666668,10000.0,0.6401213333333333

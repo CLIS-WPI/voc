@@ -134,6 +134,8 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
                 "max_gap_ns": max(gaps) if gaps else None,
                 "z": float(z) if z is not None else None,
                 "W_before": w_before, "W_after": float(policy.det.W),
+                "prior_logodds": float(getattr(policy.det, "prior_logodds", 0.0)),
+                "prior_forecast_id": getattr(policy.det, "prior_forecast_id", None),
                 "alarm": bool(alarm),
             })
             dm = meta.get("decision_row")
@@ -159,14 +161,20 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
                 "slot": slot, "budget_tokens": float(scheduler.s.tokens),
                 "budget_capacity": float(scheduler.s.capacity),
                 "budget_remaining": int(scheduler.s.total_cap - scheduler.s.granted),
+                "forecast_id": f"{world.seed}:{world.cue_mode}:{step_ns}:{i_series}",
+                "forecast_created_ns": int(i_series * step_ns),
             }
             looks = policy.decide(int(t_ns), slot, ctx)
             for look in looks:
                 look_meta[look.gid] = {
                     "decision_ns": int(t_ns), "slots": list(look.slots),
-                    "prior": float(p_series[i_series]), "decision_row": _decision_row(
-                        cfg, policy.name, int(t_ns), int(t_ns), float(p_series[i_series]),
-                        0.0, "request_look", len(look.slots), 0, ""),
+                    "prior": float(p_series[i_series]), "decision_row": {
+                        **_decision_row(cfg, policy.name, int(t_ns), int(t_ns),
+                                        float(p_series[i_series]), 0.0,
+                                        "request_look", len(look.slots), 0, ""),
+                        "x_forecast_id": ctx.get("forecast_id"),
+                        "x_forecast_created_ns": ctx.get("forecast_created_ns"),
+                    },
                 }
                 reqs = policy.to_requests(look)
                 arr_slot = min(look.slots) - lead

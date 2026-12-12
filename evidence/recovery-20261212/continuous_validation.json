@@ -1,0 +1,48 @@
+{
+  "summary": [
+    {
+      "reference": "budgeted",
+      "worlds": 150,
+      "looks": 333300,
+      "requested_slots": 666600,
+      "granted_slots": 555600,
+      "detector_updates": 333300,
+      "valid_observations": 142121,
+      "invalid_observations": 191179,
+      "alarm_opportunities": 4795,
+      "alarms": 4795,
+      "timely": 34,
+      "late": 54,
+      "missed": 41,
+      "false_alarms": 4420,
+      "used": 443951,
+      "slots": 12000000,
+      "realized_fraction": 0.03699591666666667,
+      "updates_per_world": 2222.0,
+      "valid_fraction": 0.4264056405640564
+    },
+    {
+      "reference": "physical",
+      "worlds": 150,
+      "looks": 1500000,
+      "requested_slots": 3000000,
+      "granted_slots": 3000000,
+      "detector_updates": 1500000,
+      "valid_observations": 960182,
+      "invalid_observations": 539818,
+      "alarm_opportunities": 5848,
+      "alarms": 5848,
+      "timely": 70,
+      "late": 28,
+      "missed": 31,
+      "false_alarms": 5438,
+      "used": 2400293,
+      "slots": 12000000,
+      "realized_fraction": 0.20002441666666668,
+      "updates_per_world": 10000.0,
+      "valid_fraction": 0.6401213333333333
+    }
+  ],
+  "all_worlds_have_updates": true,
+  "all_worlds_have_valid": true
+}
