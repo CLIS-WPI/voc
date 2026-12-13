@@ -98,7 +98,7 @@ def make_state(root: Path, mode: str = "CONTROLLED_CUE", extra: dict | None = No
     """Fit the cue model once, on fresh worlds drawn from the nominal v2 stream."""
     from .experiment import fit_assets
     cfg = S.arm_config(root, S.Arm("A", "glrt_uniform", False), mode, None, budget,
-                       extra or base_extra())
+                       base_extra() if extra is None else extra)
     assets = fit_assets(cfg, seeds("forecast_train"), seeds("forecast_validation"), "useful")
     return {"root": str(root), "mode": mode, "model": assets.model, "model_hash": assets.model_hash}
 
