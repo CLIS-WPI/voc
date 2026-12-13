@@ -257,6 +257,12 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
     starts_idx: list[int] = []
     warm = int(cfg["study"]["warmup_s"] * NS_PER_S / dt_ns)
     tcur = warm + int(0.8 * NS_PER_S / dt_ns)
+    # Optional diagnostic (default 0 = historical stream, bit-identical): shift the task-start lattice
+    # by a fixed or per-world random offset in [0, 100) ms; physical durations and order are untouched.
+    shift_ms = r.get("task_lattice_shift_ms", 0.0)
+    if shift_ms == "random":
+        shift_ms = float(rng(seed, "task_lattice").uniform(0.0, 100.0))
+    tcur += int(float(shift_ms) * NS_PER_MS / dt_ns)
     while tcur < n - int(1.5 * NS_PER_S / dt_ns):
         if task_rng.random() < rate * dt_ns / NS_PER_S * 2.0:
             starts_idx.append(int(tcur))
@@ -269,6 +275,19 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
         starts_idx = []
     elif not starts_idx:
         starts_idx = [int(3.0 * NS_PER_S / dt_ns)]
+    # Optional diagnostics (defaults 0: the historical stream is bit-identical). The task-start sequence is drawn exactly
+    # as before and then translated in time: `task_lattice_shift_ms` moves the phase of the 100 ms task lattice,
+    # `task_clock_origin_s` moves the whole task clock (including the fixed fallback start). Durations, gaps, order and every
+    # other draw are untouched; a start beyond the episode end is dropped.
+    shift_ms = r.get("task_lattice_shift_ms", 0.0)
+    if shift_ms == "random":
+        shift_ms = float(rng(seed, "task_lattice").uniform(0.0, 100.0))
+    origin_s = r.get("task_clock_origin_s", 0.0)
+    if origin_s == "random":
+        origin_s = float(rng(seed, "task_clock_origin").uniform(0.0, 20.0))
+    shift_idx = int((float(shift_ms) * NS_PER_MS + float(origin_s) * NS_PER_S) / dt_ns)
+    if shift_idx:
+        starts_idx = [s + shift_idx for s in starts_idx if s + shift_idx < n - int(1.5 * NS_PER_S / dt_ns)]
     starts_idx = sorted(set(starts_idx))
 
     events: list[dict[str, Any]] = []

@@ -1,0 +1,4 @@
+contrast,events,fail_comparator,fail_candidate,wins,losses,net,V_pp,ci95_low,ci95_high,ci_method
+H316_vs_nocue,175,97,83,34,20,14.0,7.9999999999999964,-0.5465231489821658,16.09243295019157,"paired world bootstrap (10000), ratio recomputed"
+H200_vs_nocue,175,97,98,23,24,-1.0,-0.5714285714285783,-8.287292817679548,6.897093905877245,"paired world bootstrap (10000), ratio recomputed"
+H316_vs_H200,175,98,83,49,34,15.0,8.571428571428575,-1.7647058823529351,18.539914552916642,"paired world bootstrap (10000), ratio recomputed"

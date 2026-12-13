@@ -1,0 +1,14 @@
+feature,definition,source_timestamp,availability_rule,online_visible,leakage_risk,used_in
+"count_w .. burst_w, empty_w","packet count, bytes, uplink ratio, length std, interarrival mean/std, max 10 ms-bin burst, empty flag; 25/100/500 ms trailing windows of OBSERVED packet time",packet observed_ns (capture stamp),when observed<=t and available<=t and feature_ready<=t,yes,low: only visible packets,"traffic, forecast"
+last_age_s,time since the latest AVAILABLE packet,packet available_ns,at t,yes,low,"age, ctx, traffic"
+p_fc,production forecast probability at the vintage,function of the window features above,at t,yes,"low (a function of visible packets); includes total_available, a cumulative count, see below","age, ctx, traffic"
+cue_age_s,t minus the observed time of the first packet of the trailing burst (gaps <= 60 ms),packet observed_ns,when available<=t,yes,low,"age, ctx, traffic"
+"chain_n, chain_bytes, chain_ul","packets, bytes, uplink ratio of the trailing burst","packet observed_ns, length, direction",when available<=t,yes,low,traffic
+log_gap_prev_s,log time since the previous cue-run decision (sentinel for the first),past decisions,at t,yes,"HIGH: the sentinel marks the first run of a world, a proxy of the world clock because most events are the fixed first event",excluded after the clock audit
+clock_k (one-hot of t0 in 100 ms bins),absolute time since world start,world clock,at t,yes (a clock),HIGH: 78% of events fall at 3.0-3.5 s (clock_audit_generator.json); used only by the clock diagnostics,clock diagnostics
+phase_k (one-hot),t mod 100 ms on the 10 ms forecast grid,world clock,at t,yes (a clock),"HIGH: the generator places task starts on a 100 ms lattice; used only by the phase diagnostics, never by the candidate",phase diagnostics
+total_available,cumulative number of visible packets since t=0,packets,at t,yes,"clock proxy: excluded from every Gate P model (still inside p_fc, disclosed)",excluded
+"device id, transaction id",source identifier,packet header,yes,not used: outside the Phase 2 feature interface; the cue run could otherwise be separated from background by source,excluded,
+"command issue time, command id, command type",hidden command provenance,generator,no,label/leakage: never visible,excluded (labels and association only),
+"true lead, onset, event index, seed, generator state",labels and provenance,generator,no,leakage,"excluded (labels, association and splits only)",
+"future burst duration, burst end",depends on packets after t,generator,no,leakage,excluded; the mask enforces observed<=t and available<=t,

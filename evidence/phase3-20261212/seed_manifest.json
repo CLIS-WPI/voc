@@ -1,0 +1,349 @@
+{
+  "base_commit": "d363257668d572ed2e295fb1a181796d97d69422",
+  "disk_scan": {
+    "dirs": [
+      "integration-20261212",
+      "phase2-20261212",
+      "prior-session-run-20261212"
+    ],
+    "distinct_seeds_on_disk": 4007,
+    "freeze_files_with_cohorts": [
+      {
+        "cohorts": {
+          "drift_calibration": [
+            40100,
+            40499
+          ],
+          "drift_dev": [
+            40000,
+            40039
+          ],
+          "drift_validation": [
+            40500,
+            40899
+          ],
+          "stationary_calibration": [
+            40900,
+            41019
+          ],
+          "stationary_validation": [
+            41020,
+            41139
+          ]
+        },
+        "file": "evidence/phase2-20261212/gate_a/gate_a_freeze.json"
+      },
+      {
+        "cohorts": {
+          "drift_calibration": [
+            40100,
+            40499
+          ],
+          "drift_dev": [
+            40000,
+            40039
+          ],
+          "drift_validation": [
+            40500,
+            40899
+          ],
+          "stationary_calibration": [
+            40900,
+            41019
+          ],
+          "stationary_validation": [
+            41020,
+            41139
+          ]
+        },
+        "file": "evidence/phase2-20261212/gate_a/gate_a_freeze_superseded_target1p0.json"
+      },
+      {
+        "cohorts": {
+          "dev_heldout": [
+            42000,
+            42399
+          ],
+          "dev_heldout_td": [
+            42700,
+            42899
+          ],
+          "dev_pilot": [
+            41400,
+            41599
+          ],
+          "dev_primary": [
+            41200,
+            41399
+          ],
+          "dev_task_driven": [
+            42500,
+            42699
+          ],
+          "drift_calibration": [
+            40100,
+            40499
+          ],
+          "drift_dev": [
+            40000,
+            40039
+          ],
+          "drift_validation": [
+            40500,
+            40899
+          ],
+          "forecast_train": [
+            45000,
+            45019
+          ],
+          "forecast_validation": [
+            45020,
+            45029
+          ],
+          "smoke": [
+            46000,
+            46003
+          ],
+          "stationary_cal_primary": [
+            41140,
+            41199
+          ],
+          "stationary_calibration": [
+            40900,
+            41019
+          ],
+          "stationary_validation": [
+            41020,
+            41139
+          ],
+          "td_calibration": [
+            44400,
+            44799
+          ],
+          "td_stationary_calibration": [
+            44800,
+            44919
+          ],
+          "threshold_calibration": [
+            44000,
+            44399
+          ]
+        },
+        "file": "evidence/phase2-20261212/primary_freeze.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            23000,
+            23059
+          ],
+          "evaluation": [
+            24200,
+            24399
+          ],
+          "validation": [
+            23100,
+            23239
+          ]
+        },
+        "file": "evidence/integration-20261212/controlled_cue_25pm/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            23000,
+            23059
+          ],
+          "evaluation": [
+            24200,
+            24399
+          ],
+          "validation": [
+            23100,
+            23239
+          ]
+        },
+        "file": "evidence/integration-20261212/controlled_cue_50pm/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            21900,
+            21929
+          ],
+          "evaluation": [
+            21940,
+            21959
+          ],
+          "validation": [
+            21930,
+            21939
+          ]
+        },
+        "file": "evidence/integration-20261212/pilot/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            23000,
+            23059
+          ],
+          "evaluation": [
+            24000,
+            24199
+          ],
+          "validation": [
+            23100,
+            23239
+          ]
+        },
+        "file": "evidence/integration-20261212/superseded_run1_fixed_phase/controlled_cue_50pm/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            21900,
+            21929
+          ],
+          "evaluation": [
+            21940,
+            21959
+          ],
+          "validation": [
+            21930,
+            21939
+          ]
+        },
+        "file": "evidence/integration-20261212/superseded_run1_fixed_phase/pilot/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            23000,
+            23059
+          ],
+          "evaluation": [
+            24200,
+            24399
+          ],
+          "validation": [
+            23100,
+            23239
+          ]
+        },
+        "file": "evidence/integration-20261212/task_driven_50pm/manifest_before_generation.json"
+      }
+    ],
+    "max": 46003,
+    "min": 21000,
+    "seed_files": 55447
+  },
+  "excluded_prior_registry": {
+    "seeds": 8363
+  },
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "manifest_sha256": "24a85429db91051d2eab10412d3c1772ab0b9c7e24803692fcd4ccb0f7c99bc2",
+  "protocol": "phase3-v1",
+  "reserved_closed": [
+    [
+      30000,
+      31599
+    ],
+    [
+      10000,
+      11499
+    ]
+  ],
+  "roles": {
+    "calibration": {
+      "range": [
+        57000,
+        57399
+      ],
+      "sha256_of_seed_list": "01dffc69352c762c538582c1871cff145a73e18cb7f44da2f54463c84a750245",
+      "worlds": 400
+    },
+    "calibration_stationary": {
+      "range": [
+        57400,
+        57519
+      ],
+      "sha256_of_seed_list": "745241225b75794e2811d6e42a43ba5d04ecf49c127b908edf16b07b1f839f99",
+      "worlds": 120
+    },
+    "clock_diagnostic": {
+      "range": [
+        58000,
+        58399
+      ],
+      "sha256_of_seed_list": "40f66fd2e20f80a7547e30c00f72ab37697dff5bfd3d67072910e1739711a579",
+      "worlds": 400
+    },
+    "final": {
+      "range": [
+        56000,
+        56699
+      ],
+      "sha256_of_seed_list": "ff2381c20813ba9ce98548711ba0a50e5db4abb955205e049d4c13e27677c7e7",
+      "worlds": 700
+    },
+    "final_reserve": {
+      "range": [
+        56700,
+        56999
+      ],
+      "sha256_of_seed_list": "641699495640b0dd3a9419e8e599f5e2d784bb0400685fcafaa3629004d14905",
+      "worlds": 300
+    },
+    "screen": {
+      "range": [
+        54000,
+        54899
+      ],
+      "sha256_of_seed_list": "dfdbda269626c23391f2e733265597e6d7f20b7051a8c3390b08f9e1f215ab9b",
+      "worlds": 900
+    },
+    "screen_repair": {
+      "range": [
+        55000,
+        55899
+      ],
+      "sha256_of_seed_list": "b90a112128b16520a51455ae4687d60ddc8d832af13cf61daf5c729f6f0d776e",
+      "worlds": 900
+    },
+    "secondary": {
+      "range": [
+        59000,
+        59599
+      ],
+      "sha256_of_seed_list": "fbf8a3d55c89c9e3c06f88249597a52355077ab37b668e020d907bfdd1cad437",
+      "worlds": 600
+    },
+    "smoke": {
+      "range": [
+        50000,
+        50003
+      ],
+      "sha256_of_seed_list": "3de70ae9c9b0616e1a32360ca494918fd489712bfca6def49ffe67613c739e31",
+      "worlds": 4
+    },
+    "train": {
+      "range": [
+        51000,
+        52999
+      ],
+      "sha256_of_seed_list": "a366f0029f88d2573025e5c0019022d396eef87e6eedbb9bb236b021fbb3bf2f",
+      "worlds": 2000
+    },
+    "tune": {
+      "range": [
+        53000,
+        53599
+      ],
+      "sha256_of_seed_list": "94a4f73a9ae38a4289cd507b502f7be4f1a335807ca6b12626599d5bf49b72c0",
+      "worlds": 600
+    }
+  },
+  "split_unit": "entire world (the world seed is the parent scenario); no packet-, event- or look-level split",
+  "study_never_run": "study-68b55a0ec461da283d6b"
+}

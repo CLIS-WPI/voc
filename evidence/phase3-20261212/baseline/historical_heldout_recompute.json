@@ -1,0 +1,67 @@
+{
+  "expected": {
+    "H200_fail": 98,
+    "H316_fail": 83,
+    "H316_vs_nocue": [
+      34,
+      20
+    ],
+    "events": 175,
+    "nocue_fail": 97
+  },
+  "match": true,
+  "recomputed": {
+    "H200_fail": 98,
+    "H316_fail": 83,
+    "H316_vs_nocue": [
+      34,
+      20
+    ],
+    "events": 175,
+    "nocue_fail": 97
+  },
+  "rows": [
+    {
+      "V_pp": 7.9999999999999964,
+      "ci95_high": 16.09243295019157,
+      "ci95_low": -0.5465231489821658,
+      "ci_method": "paired world bootstrap (10000), ratio recomputed",
+      "contrast": "H316_vs_nocue",
+      "events": 175,
+      "fail_candidate": 83,
+      "fail_comparator": 97,
+      "losses": 20,
+      "net": 14.0,
+      "wins": 34
+    },
+    {
+      "V_pp": -0.5714285714285783,
+      "ci95_high": 6.897093905877245,
+      "ci95_low": -8.287292817679548,
+      "ci_method": "paired world bootstrap (10000), ratio recomputed",
+      "contrast": "H200_vs_nocue",
+      "events": 175,
+      "fail_candidate": 98,
+      "fail_comparator": 97,
+      "losses": 24,
+      "net": -1.0,
+      "wins": 23
+    },
+    {
+      "V_pp": 8.571428571428575,
+      "ci95_high": 18.539914552916642,
+      "ci95_low": -1.7647058823529351,
+      "ci_method": "paired world bootstrap (10000), ratio recomputed",
+      "contrast": "H316_vs_H200",
+      "events": 175,
+      "fail_candidate": 83,
+      "fail_comparator": 98,
+      "losses": 34,
+      "net": 15.0,
+      "wins": 49
+    }
+  ],
+  "source": "artifacts/phase2-20261212/grid/TASK_DRIVEN (raw per-world looks, rescored)",
+  "unavailable_inputs": [],
+  "worlds": 200
+}

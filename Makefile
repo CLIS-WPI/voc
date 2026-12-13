@@ -10,7 +10,7 @@ RUN = $(COMPOSE) run --rm -T isac
 GPU ?= 0
 TRACE_BYTES ?= 0
 
-.PHONY: dev-aliasing help preflight lock build doctor test-select p2-prior p2-smoke p2-gate-a p2-grid test-cpu test-gpu test-failure test-all \
+.PHONY: dev-aliasing help preflight lock build doctor test-select p2-prior p2-smoke p2-gate-a p2-grid p3 test-cpu test-gpu test-failure test-all \
 	smoke audit-sources fetch verify-data replay pilot freeze evaluate report \
 	verify reproduce resume paired clean detector-check detector-unit detector-parity dev-pilot dev-compare \
 	phy-check verify-dev report-dev clean-preview dev-compare-task dev-compare-2p5 build-phy-host
@@ -195,3 +195,8 @@ clean:
 # usage: make dev-aliasing RAW=artifacts/.../stage2_validation OUT=evidence/.../aliasing.json
 dev-aliasing:
 	@$(RUN) dev-aliasing --raw $(RAW) --out $(OUT)
+
+P3_ARGS ?=
+p3:  # make p3 P3_ARGS="manifest|gate_dataset|gate|..." (Phase 3 stages; see evidence/phase3-20261212/protocol.md)
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) cmd=p3 $(P3_ARGS)"
+	@$(RUN) p3 $(P3_ARGS)
