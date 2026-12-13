@@ -85,6 +85,13 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
         p_series, age_series, step_ns = forecast_series(world, model, cfg)
     else:
         p_series, age_series, step_ns = forecast
+    # Optional pure-delay diagnostic (default 0, identical): each completed forecast reaches the policy `forecast_queue_delay_ms`
+    # later with unchanged contents; the first steps have no forecast (boundary censoring).
+    q_ms = float(cfg.get("scheduler", {}).get("forecast_queue_delay_ms", 0.0))
+    if q_ms > 0.0:
+        k = int(round(q_ms * 1e6 / step_ns))
+        p_series = np.concatenate([np.zeros(k), np.asarray(p_series)[:-k]])
+        age_series = np.concatenate([np.full(k, 1e9), np.asarray(age_series)[:-k]])
     ticks = int(tm["tick_slots"])
     ctrl = int(tm["ctrl_delay_slots"])
     lead = int(tm["lead_slots"])

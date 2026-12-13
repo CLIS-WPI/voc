@@ -138,3 +138,17 @@ two traffic shifts (motion lag 35 -> 75 ms for timing, false-cue rate x3 for fal
 
 `manifest`, `historical`, `provenance`, `gate_fit` (train+tune, writes the lock), `gate_screen` (once), `gate_clock`, then the
 comparison stages added in `phase3_eval.py`. Raw runs go to ignored `artifacts/phase3-20261212/`.
+
+## 7. Amendments made before the final cohort was opened (no final outcome existed)
+
+1. **True-lead diagnostic alignment.** The first definition (look starts exactly at the true onset, offset 0) was the arm `DX`; on the tuning
+   worlds it failed more than the fixed H316 (0.522 vs 0.474), so it was not an informative reference. The look-start offset after the true
+   onset is therefore a tuning choice over `{0, 50, 100, 150, 200, 250}` ms (`Arm.offset_ms`, policy option `true_lead_offset_ms`),
+   selected on tuning worlds only (lowest failure, ties to the smaller offset) and locked in `eval/comparison_lock.json`. The lead is
+   event-specific truth (the next eligible onset in [tick - 150 ms, tick + 450 ms]); a cue with no such onset falls back to H316, so the arm never
+   discards a cue because it knows the cue is false. It is a privileged reference, never a comparator for a claim.
+2. **Forecast queue delay.** `scheduler.forecast_queue_delay_ms` (default 0, identical) delays delivery of completed forecasts with unchanged
+   contents; used only by the secondary pure-delay check. `traffic.added_delay_ms` (existing) is the separate stale-feature check.
+3. **Parallel threshold fit.** `fit_threshold` is run per arm in forked workers; the function is unchanged and deterministic.
+4. **Tuning stage executed twice.** The first execution wrote a lock that lacked the true-lead offset; that lock was deleted before any commit
+   and the stage was rerun (the main arm records are cached and identical). Nothing from the final cohort existed at that time.

@@ -139,3 +139,103 @@ def test_fit_uses_training_data_only_and_predict_is_pure():
 
 def test_phase_features_are_not_in_candidate():
     assert "phase" not in " ".join(G.ALLF) and "total_available" not in G.ALLF
+
+
+# ----------------------------------------------------------------------- locked comparison
+
+from isaclab import phase3_eval as E
+from isaclab.engine import run_episode
+
+
+def _tab(cls_a, cls_b, w):
+    return {"w": np.asarray(w), "event": np.arange(len(w)), "onset_ms": np.full(len(w), 3100.0),
+            "cls": {"A": np.asarray(cls_a), "B": np.asarray(cls_b)}, "n_worlds": int(max(w)) + 1, "seeds": [100 + i for i in range(int(max(w)) + 1)]}
+
+
+def test_paired_sign_convention_wins_losses_and_ratio_recompute():
+    tab = _tab(["late", "timely", "late", "timely"], ["timely", "timely", "timely", "late"], [0, 0, 1, 1])
+    idx = np.array([[0, 1], [0, 0], [1, 1]])
+    r = E.vstat(tab, "A", "B", None, idx, "event")
+    # comparator A fails 2, candidate B fails 1: V = 100 (2/4 - 1/4) = +25; wins 2 (A fails, B succeeds), losses 1
+    assert r["V_pp"] == pytest.approx(25.0) and (r["wins"], r["losses"], r["net"]) == (2, 1, 1)
+    assert r["fail_comparator"] == 2 and r["fail_candidate"] == 1
+    w = E.vstat(tab, "A", "B", None, idx, "world")
+    assert w["V_pp"] == pytest.approx(100 * np.mean([(0.5 - 0.0), (0.5 - 0.5)]))
+
+
+def test_strict_event_selection_is_outcome_blind_and_one_per_world():
+    a = _tab(["late"] * 5, ["timely"] * 5, [0, 0, 0, 1, 1])
+    b = _tab(["timely"] * 5, ["late"] * 5, [0, 0, 0, 1, 1])
+    ma, mb = E.strict_mask(a), E.strict_mask(b)
+    assert np.array_equal(ma, mb) and ma.sum() == 2
+    assert ma[a["w"] == 0].sum() == 1 and ma[a["w"] == 1].sum() == 1
+
+
+def _forecast(n_steps, i0, i1):
+    p = np.zeros(n_steps); age = np.full(n_steps, 1e9)
+    p[i0:i1] = 0.9; age[i0:i1] = 0.01
+    return p, age, 10_000_000
+
+
+def _run(world, arm, forecast, extra=None):
+    cfg = S.arm_config(ROOT, arm, "TASK_DRIVEN", 3.0, 0.05, extra)
+    return run_episode(world, cfg, arm.policy, densities=None, model=None, comms_enabled=arm.comms, seed=world.seed,
+                       budget_fraction=0.05, forecast=forecast)
+
+
+@pytest.fixture(scope="module")
+def world():
+    return generate_world(50001, _cfg(), "useful")
+
+
+def test_disabled_cue_inputs_equal_the_sensing_only_baseline(world):
+    n = world.duration_ns // 10_000_000 + 1
+    zero = (np.zeros(n), np.full(n, 1e9), 10_000_000)
+    base = _run(world, S.Arm("A", "glrt_uniform", False), zero)
+    cue = _run(world, S.Arm("H316", "glrt_uniform", True, horizon_ms=316.0, cooldown_ms=0.0), zero)
+    dx = _run(world, S.Arm("DX", "glrt_true_lead_diagnostic", True, horizon_ms=316.0, cooldown_ms=0.0), zero)
+    assert base.diagnostics["look_ledger"] == cue.diagnostics["look_ledger"] == dx.diagnostics["look_ledger"]
+
+
+def test_true_lead_never_places_in_the_past_and_falls_back_for_false_cues(world):
+    n = world.duration_ns // 10_000_000 + 1
+    on = int(world.events[0]["onset_ns"])
+    i_true = (on - 200_000_000) // 10_000_000         # a cue 200 ms before the onset
+    arm_h = S.Arm("H316", "glrt_uniform", True, horizon_ms=316.0, cooldown_ms=0.0)
+    arm_x = S.Arm("DX", "glrt_true_lead_diagnostic", True, horizon_ms=316.0, cooldown_ms=0.0)
+    fx = _forecast(n, i_true, i_true + 1)
+    rx = _run(world, arm_x, fx)
+    pl = [p for p in rx.diagnostics["placement_log"] if p["trigger"]]
+    assert pl, "the cue must trigger"
+    slot_ns = world.slot_duration_ns
+    for p in pl:
+        assert p["start_slot"] is not None and p["start_slot"] * slot_ns >= p["time_ns"]      # never in the past
+        assert p["start_slot"] * slot_ns >= on - slot_ns                                     # aligned to the true onset
+    # a cue with no onset in [-150, +450] ms behaves exactly like the fixed horizon
+    i_false = 20_000_000_000 // 10_000_000
+    ff = _forecast(n, i_false, i_false + 30)
+    a = [p for p in _run(world, arm_x, ff).diagnostics["placement_log"] if p["trigger"]]
+    b = [p for p in _run(world, arm_h, ff).diagnostics["placement_log"] if p["trigger"]]
+    assert a and [x["start_slot"] for x in a[:1]] == [x["start_slot"] for x in b[:1]]
+
+
+def test_queued_forecast_delay_shifts_cue_time_and_default_is_identity(world):
+    n = world.duration_ns // 10_000_000 + 1
+    f = _forecast(n, 280, 281)
+    arm = S.Arm("H316", "glrt_uniform", True, horizon_ms=316.0, cooldown_ms=0.0)
+    r0 = _run(world, arm, f)
+    r0b = _run(world, arm, f, {"scheduler": {"forecast_queue_delay_ms": 0.0}})
+    r1 = _run(world, arm, f, {"scheduler": {"forecast_queue_delay_ms": 100.0}})
+    t0 = [p["time_ns"] for p in r0.diagnostics["placement_log"] if p["trigger"]]
+    t1 = [p["time_ns"] for p in r1.diagnostics["placement_log"] if p["trigger"]]
+    assert r0.diagnostics["look_ledger"] == r0b.diagnostics["look_ledger"]
+    assert len(t0) == len(t1) == 1 and 95_000_000 <= t1[0] - t0[0] <= 105_000_000
+
+
+def test_replay_from_empty_output_is_deterministic(tmp_path, world):
+    n = world.duration_ns // 10_000_000 + 1
+    f = _forecast(n, 280, 290)
+    arm = S.Arm("H316", "glrt_uniform", True, horizon_ms=316.0, cooldown_ms=0.0)
+    a = _run(world, arm, f).diagnostics["look_ledger"]
+    b = _run(generate_world(50001, _cfg(), "useful"), arm, f).diagnostics["look_ledger"]
+    assert a == b

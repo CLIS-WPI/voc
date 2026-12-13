@@ -125,6 +125,7 @@ class Arm:
     cooldown_ms: float = 250.0
     role: str = "core"
     horizon_ms: float | None = None      # cue-placement horizon override (None: traffic forecast horizon)
+    offset_ms: float | None = None       # true-lead diagnostic only: look start = true onset + offset
 
     @property
     def geometry(self) -> str:
@@ -197,6 +198,8 @@ def arm_config(root: Path, arm: Arm, mode: str, threshold: float | None, budget:
     }
     if arm.horizon_ms is not None:
         over["detector"]["cue_horizon_ms"] = float(arm.horizon_ms)
+    if arm.offset_ms is not None:
+        over["detector"]["true_lead_offset_ms"] = float(arm.offset_ms)
     for key, val in (extra or {}).items():
         over.setdefault(key, {}).update(val)
     return load_config(Path(root) / CONFIG_REL, overrides=over)

@@ -1,0 +1,628 @@
+{
+  "best_fixed_horizon": "H316",
+  "best_fixed_horizon_ms": 316.0,
+  "best_fixed_tune_p_fail": 0.4742857142857143,
+  "calibration_sha256": "bf3b32703e71509d09862edcd7276815b5fc97f1220ee489248472683b86f014",
+  "final_arms": [
+    "A",
+    "P0",
+    "P60",
+    "P100",
+    "P140",
+    "P250",
+    "P360",
+    "Himm",
+    "H100",
+    "H150",
+    "H200",
+    "H266",
+    "H316",
+    "H366",
+    "H416",
+    "S_best",
+    "DX"
+  ],
+  "final_event_count_outcome_blind": {
+    "eligible_events": 620,
+    "event_bearing_worlds": 608,
+    "max_events_per_world": 2,
+    "worlds": 700
+  },
+  "final_reserve_used": false,
+  "final_worlds": [
+    56000,
+    56699,
+    700
+  ],
+  "protocol": "phase3-v1",
+  "rules": {
+    "horizon": "lowest tuning failure, ties to the smaller horizon (immediate = 0)",
+    "reserve": "added whole iff the outcome-blind eligible-event count of the final block is < 500",
+    "sensing_only": "within |dcost|<=0.1pp and <=5% of the best fixed arm on tuning, lowest tuning failure, ties lower cost"
+  },
+  "sensing_only": "A",
+  "sensing_only_candidates": [
+    "A",
+    "N4_G100",
+    "N5_G140",
+    "N6_G180",
+    "N8_G260"
+  ],
+  "sha256": "23ba49963818d8edd15c0f4649886ad7de21f61171627f0df2d2bf0fa0ae7cb2",
+  "thresholds": {
+    "uniform_n4_g100": 3.0559355475792986,
+    "uniform_n4_g120": 3.0110720958263757,
+    "uniform_n4_g140": 2.9368506202003393,
+    "uniform_n4_g160": 2.9060227495826387,
+    "uniform_n4_g180": 2.9262572220367216,
+    "uniform_n4_g200": 2.918911682804673,
+    "uniform_n4_g220": 2.7629434006677798,
+    "uniform_n4_g240": 2.807310768280472,
+    "uniform_n4_g260": 2.7356754611018372,
+    "uniform_n5_g100": 3.4673299666110173,
+    "uniform_n5_g120": 3.3503814260434055,
+    "uniform_n5_g140": 3.334614388981651,
+    "uniform_n5_g160": 3.3353514240401,
+    "uniform_n5_g180": 3.2113185415692795,
+    "uniform_n5_g200": 3.223706799666114,
+    "uniform_n5_g220": 3.224402570951585,
+    "uniform_n5_g240": 3.2043048681135233,
+    "uniform_n5_g260": 3.114558891485814,
+    "uniform_n6_g0": 4.0276392878130505,
+    "uniform_n6_g100": 3.628317295492486,
+    "uniform_n6_g120": 3.5997692913188737,
+    "uniform_n6_g140": 3.5526547595993287,
+    "uniform_n6_g160": 3.516364538063452,
+    "uniform_n6_g180": 3.5251378143571994,
+    "uniform_n6_g200": 3.4541865395659457,
+    "uniform_n6_g220": 3.384828805342238,
+    "uniform_n6_g240": 3.3807464808013354,
+    "uniform_n6_g250": 3.3693183228714525,
+    "uniform_n6_g260": 3.3803188447412356,
+    "uniform_n6_g360": 3.186424405342237,
+    "uniform_n6_g60": 3.7333958848080098,
+    "uniform_n8_g100": 3.750040560267135,
+    "uniform_n8_g120": 3.6811375141902984,
+    "uniform_n8_g140": 3.6634605091819705,
+    "uniform_n8_g160": 3.5812797652754598,
+    "uniform_n8_g180": 3.548940692821372,
+    "uniform_n8_g200": 3.5662884173622795,
+    "uniform_n8_g220": 3.487721741903178,
+    "uniform_n8_g240": 3.4434994457429053,
+    "uniform_n8_g260": 3.4612054808013526
+  },
+  "true_lead_offset_ms": 50.0,
+  "true_lead_tune_stats": {
+    "DXo0": {
+      "cost_pct": 0.9578937499999999,
+      "events": 525,
+      "late": 249,
+      "missed": 25,
+      "p_fail": 0.5219047619047619,
+      "timely": 251
+    },
+    "DXo100": {
+      "cost_pct": 0.9548312499999999,
+      "events": 525,
+      "late": 129,
+      "missed": 20,
+      "p_fail": 0.28380952380952384,
+      "timely": 376
+    },
+    "DXo150": {
+      "cost_pct": 0.95485625,
+      "events": 525,
+      "late": 414,
+      "missed": 26,
+      "p_fail": 0.8380952380952381,
+      "timely": 85
+    },
+    "DXo200": {
+      "cost_pct": 0.9544958333333334,
+      "events": 525,
+      "late": 416,
+      "missed": 23,
+      "p_fail": 0.8361904761904762,
+      "timely": 86
+    },
+    "DXo250": {
+      "cost_pct": 0.9543520833333332,
+      "events": 525,
+      "late": 406,
+      "missed": 34,
+      "p_fail": 0.8380952380952381,
+      "timely": 85
+    },
+    "DXo50": {
+      "cost_pct": 0.95735625,
+      "events": 525,
+      "late": 132,
+      "missed": 17,
+      "p_fail": 0.28380952380952384,
+      "timely": 376
+    }
+  },
+  "tune_stats": {
+    "A": {
+      "cost_pct": 0.9587583333333332,
+      "events": 525,
+      "late": 262,
+      "missed": 19,
+      "p_fail": 0.5352380952380953,
+      "timely": 244
+    },
+    "DX": {
+      "cost_pct": 0.9578937499999999,
+      "events": 525,
+      "late": 249,
+      "missed": 25,
+      "p_fail": 0.5219047619047619,
+      "timely": 251
+    },
+    "H100": {
+      "cost_pct": 0.9604375,
+      "events": 525,
+      "late": 271,
+      "missed": 24,
+      "p_fail": 0.5619047619047619,
+      "timely": 230
+    },
+    "H150": {
+      "cost_pct": 0.9585458333333333,
+      "events": 525,
+      "late": 277,
+      "missed": 21,
+      "p_fail": 0.5676190476190477,
+      "timely": 227
+    },
+    "H200": {
+      "cost_pct": 0.9583791666666668,
+      "events": 525,
+      "late": 285,
+      "missed": 22,
+      "p_fail": 0.5847619047619048,
+      "timely": 218
+    },
+    "H266": {
+      "cost_pct": 0.9577604166666668,
+      "events": 525,
+      "late": 249,
+      "missed": 26,
+      "p_fail": 0.5238095238095238,
+      "timely": 250
+    },
+    "H316": {
+      "cost_pct": 0.9559416666666666,
+      "events": 525,
+      "late": 227,
+      "missed": 22,
+      "p_fail": 0.4742857142857143,
+      "timely": 276
+    },
+    "H366": {
+      "cost_pct": 0.9544249999999999,
+      "events": 525,
+      "late": 277,
+      "missed": 19,
+      "p_fail": 0.5638095238095238,
+      "timely": 229
+    },
+    "H416": {
+      "cost_pct": 0.9546812499999998,
+      "events": 525,
+      "late": 324,
+      "missed": 26,
+      "p_fail": 0.6666666666666667,
+      "timely": 175
+    },
+    "Himm": {
+      "cost_pct": 0.9629729166666666,
+      "events": 525,
+      "late": 300,
+      "missed": 23,
+      "p_fail": 0.6152380952380953,
+      "timely": 202
+    },
+    "N4_G100": {
+      "cost_pct": 0.9400312499999999,
+      "events": 525,
+      "late": 258,
+      "missed": 107,
+      "p_fail": 0.6952380952380952,
+      "timely": 160
+    },
+    "N4_G120": {
+      "cost_pct": 0.8407458333333334,
+      "events": 525,
+      "late": 262,
+      "missed": 131,
+      "p_fail": 0.7485714285714286,
+      "timely": 132
+    },
+    "N4_G140": {
+      "cost_pct": 0.7608020833333334,
+      "events": 525,
+      "late": 273,
+      "missed": 118,
+      "p_fail": 0.7447619047619047,
+      "timely": 134
+    },
+    "N4_G160": {
+      "cost_pct": 0.6948124999999999,
+      "events": 525,
+      "late": 237,
+      "missed": 165,
+      "p_fail": 0.7657142857142857,
+      "timely": 123
+    },
+    "N4_G180": {
+      "cost_pct": 0.6385708333333333,
+      "events": 525,
+      "late": 250,
+      "missed": 159,
+      "p_fail": 0.779047619047619,
+      "timely": 116
+    },
+    "N4_G200": {
+      "cost_pct": 0.5920604166666666,
+      "events": 525,
+      "late": 224,
+      "missed": 187,
+      "p_fail": 0.7828571428571429,
+      "timely": 114
+    },
+    "N4_G220": {
+      "cost_pct": 0.55065,
+      "events": 525,
+      "late": 243,
+      "missed": 187,
+      "p_fail": 0.819047619047619,
+      "timely": 95
+    },
+    "N4_G240": {
+      "cost_pct": 0.514525,
+      "events": 525,
+      "late": 235,
+      "missed": 206,
+      "p_fail": 0.84,
+      "timely": 84
+    },
+    "N4_G260": {
+      "cost_pct": 0.48401249999999996,
+      "events": 525,
+      "late": 228,
+      "missed": 218,
+      "p_fail": 0.8495238095238096,
+      "timely": 79
+    },
+    "N5_G100": {
+      "cost_pct": 1.17375,
+      "events": 525,
+      "late": 219,
+      "missed": 27,
+      "p_fail": 0.4685714285714285,
+      "timely": 279
+    },
+    "N5_G120": {
+      "cost_pct": 1.0516416666666668,
+      "events": 525,
+      "late": 249,
+      "missed": 33,
+      "p_fail": 0.5371428571428571,
+      "timely": 243
+    },
+    "N5_G140": {
+      "cost_pct": 0.9503333333333334,
+      "events": 525,
+      "late": 275,
+      "missed": 29,
+      "p_fail": 0.579047619047619,
+      "timely": 221
+    },
+    "N5_G160": {
+      "cost_pct": 0.8677895833333332,
+      "events": 525,
+      "late": 270,
+      "missed": 43,
+      "p_fail": 0.5961904761904762,
+      "timely": 212
+    },
+    "N5_G180": {
+      "cost_pct": 0.79855,
+      "events": 525,
+      "late": 277,
+      "missed": 47,
+      "p_fail": 0.6171428571428572,
+      "timely": 201
+    },
+    "N5_G200": {
+      "cost_pct": 0.7399791666666669,
+      "events": 525,
+      "late": 276,
+      "missed": 53,
+      "p_fail": 0.6266666666666667,
+      "timely": 196
+    },
+    "N5_G220": {
+      "cost_pct": 0.6888583333333335,
+      "events": 525,
+      "late": 287,
+      "missed": 60,
+      "p_fail": 0.660952380952381,
+      "timely": 178
+    },
+    "N5_G240": {
+      "cost_pct": 0.6439416666666666,
+      "events": 525,
+      "late": 307,
+      "missed": 71,
+      "p_fail": 0.72,
+      "timely": 147
+    },
+    "N5_G260": {
+      "cost_pct": 0.6053625,
+      "events": 525,
+      "late": 290,
+      "missed": 82,
+      "p_fail": 0.7085714285714286,
+      "timely": 153
+    },
+    "N6_G100": {
+      "cost_pct": 1.4097729166666664,
+      "events": 525,
+      "late": 177,
+      "missed": 6,
+      "p_fail": 0.34857142857142853,
+      "timely": 342
+    },
+    "N6_G120": {
+      "cost_pct": 1.2610000000000001,
+      "events": 525,
+      "late": 188,
+      "missed": 10,
+      "p_fail": 0.3771428571428571,
+      "timely": 327
+    },
+    "N6_G140": {
+      "cost_pct": 1.14126875,
+      "events": 525,
+      "late": 236,
+      "missed": 16,
+      "p_fail": 0.48,
+      "timely": 273
+    },
+    "N6_G160": {
+      "cost_pct": 1.0419645833333333,
+      "events": 525,
+      "late": 253,
+      "missed": 13,
+      "p_fail": 0.5066666666666666,
+      "timely": 259
+    },
+    "N6_G180": {
+      "cost_pct": 0.9587583333333332,
+      "events": 525,
+      "late": 262,
+      "missed": 19,
+      "p_fail": 0.5352380952380953,
+      "timely": 244
+    },
+    "N6_G200": {
+      "cost_pct": 0.8881854166666666,
+      "events": 525,
+      "late": 267,
+      "missed": 26,
+      "p_fail": 0.5580952380952381,
+      "timely": 232
+    },
+    "N6_G220": {
+      "cost_pct": 0.8272854166666667,
+      "events": 525,
+      "late": 282,
+      "missed": 26,
+      "p_fail": 0.5866666666666667,
+      "timely": 217
+    },
+    "N6_G240": {
+      "cost_pct": 0.77286875,
+      "events": 525,
+      "late": 308,
+      "missed": 25,
+      "p_fail": 0.6342857142857143,
+      "timely": 192
+    },
+    "N6_G260": {
+      "cost_pct": 0.7253729166666665,
+      "events": 525,
+      "late": 306,
+      "missed": 36,
+      "p_fail": 0.6514285714285715,
+      "timely": 183
+    },
+    "N8_G100": {
+      "cost_pct": 1.8789916666666666,
+      "events": 525,
+      "late": 118,
+      "missed": 3,
+      "p_fail": 0.2304761904761905,
+      "timely": 404
+    },
+    "N8_G120": {
+      "cost_pct": 1.6815708333333335,
+      "events": 525,
+      "late": 148,
+      "missed": 5,
+      "p_fail": 0.2914285714285715,
+      "timely": 372
+    },
+    "N8_G140": {
+      "cost_pct": 1.5230854166666665,
+      "events": 525,
+      "late": 195,
+      "missed": 3,
+      "p_fail": 0.3771428571428571,
+      "timely": 327
+    },
+    "N8_G160": {
+      "cost_pct": 1.389802083333333,
+      "events": 525,
+      "late": 200,
+      "missed": 3,
+      "p_fail": 0.3866666666666667,
+      "timely": 322
+    },
+    "N8_G180": {
+      "cost_pct": 1.2784854166666666,
+      "events": 525,
+      "late": 236,
+      "missed": 7,
+      "p_fail": 0.46285714285714286,
+      "timely": 282
+    },
+    "N8_G200": {
+      "cost_pct": 1.1838229166666667,
+      "events": 525,
+      "late": 230,
+      "missed": 9,
+      "p_fail": 0.4552380952380952,
+      "timely": 286
+    },
+    "N8_G220": {
+      "cost_pct": 1.1014125000000001,
+      "events": 525,
+      "late": 272,
+      "missed": 5,
+      "p_fail": 0.5276190476190477,
+      "timely": 248
+    },
+    "N8_G240": {
+      "cost_pct": 1.0309104166666665,
+      "events": 525,
+      "late": 294,
+      "missed": 8,
+      "p_fail": 0.5752380952380952,
+      "timely": 223
+    },
+    "N8_G260": {
+      "cost_pct": 0.96818125,
+      "events": 525,
+      "late": 288,
+      "missed": 16,
+      "p_fail": 0.579047619047619,
+      "timely": 221
+    },
+    "P0": {
+      "cost_pct": 3.3284604166666667,
+      "events": 525,
+      "late": 33,
+      "missed": 1,
+      "p_fail": 0.0647619047619048,
+      "timely": 491
+    },
+    "P100": {
+      "cost_pct": 1.4097729166666664,
+      "events": 525,
+      "late": 177,
+      "missed": 6,
+      "p_fail": 0.34857142857142853,
+      "timely": 342
+    },
+    "P140": {
+      "cost_pct": 1.14126875,
+      "events": 525,
+      "late": 236,
+      "missed": 16,
+      "p_fail": 0.48,
+      "timely": 273
+    },
+    "P250": {
+      "cost_pct": 0.74801875,
+      "events": 525,
+      "late": 309,
+      "missed": 27,
+      "p_fail": 0.64,
+      "timely": 189
+    },
+    "P360": {
+      "cost_pct": 0.5568041666666667,
+      "events": 525,
+      "late": 327,
+      "missed": 55,
+      "p_fail": 0.7276190476190476,
+      "timely": 143
+    },
+    "P60": {
+      "cost_pct": 1.8417229166666667,
+      "events": 525,
+      "late": 84,
+      "missed": 1,
+      "p_fail": 0.16190476190476188,
+      "timely": 440
+    },
+    "Sx100": {
+      "cost_pct": 0.9603604166666666,
+      "events": 525,
+      "late": 260,
+      "missed": 19,
+      "p_fail": 0.5314285714285714,
+      "timely": 246
+    },
+    "Sx150": {
+      "cost_pct": 0.9585104166666666,
+      "events": 525,
+      "late": 262,
+      "missed": 19,
+      "p_fail": 0.5352380952380953,
+      "timely": 244
+    },
+    "Sx200": {
+      "cost_pct": 0.95814375,
+      "events": 525,
+      "late": 262,
+      "missed": 19,
+      "p_fail": 0.5352380952380953,
+      "timely": 244
+    },
+    "Sx266": {
+      "cost_pct": 0.9575708333333331,
+      "events": 525,
+      "late": 263,
+      "missed": 19,
+      "p_fail": 0.5371428571428571,
+      "timely": 243
+    },
+    "Sx316": {
+      "cost_pct": 0.9555604166666667,
+      "events": 525,
+      "late": 264,
+      "missed": 19,
+      "p_fail": 0.539047619047619,
+      "timely": 242
+    },
+    "Sx366": {
+      "cost_pct": 0.9541333333333334,
+      "events": 525,
+      "late": 262,
+      "missed": 20,
+      "p_fail": 0.5371428571428571,
+      "timely": 243
+    },
+    "Sx416": {
+      "cost_pct": 0.9546083333333334,
+      "events": 525,
+      "late": 262,
+      "missed": 20,
+      "p_fail": 0.5371428571428571,
+      "timely": 243
+    },
+    "Sximm": {
+      "cost_pct": 0.9628395833333334,
+      "events": 525,
+      "late": 262,
+      "missed": 19,
+      "p_fail": 0.5352380952380953,
+      "timely": 244
+    }
+  },
+  "tuning_reference_cost_pct": 0.9559416666666666
+}

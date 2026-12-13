@@ -729,18 +729,41 @@ class GlrtGeometryPolicy(BasePolicy):
         start = slot + ctrl + lead
         shifted = False
         if trigger and str(det.get("cue_placement", "horizon")) == "horizon":
-            slot_s = float(self.cfg["time"]["slot_duration_s"])
-            h_ms = det.get("cue_horizon_ms")
-            h_ms = float(self.cfg["traffic"]["forecast_horizon_ms"]) if h_ms is None else float(h_ms)
-            horizon = int(round(h_ms * 1e-3 / slot_s))
-            start += max(0, horizon - aperture)
+            start = self._horizon_start(start, t_ns, ctx, det, aperture)
             shifted = True
         return self._place(t_ns, slot, ctx, start, trigger, shifted, p, age)
+
+    def _horizon_start(self, start, t_ns, ctx, det, aperture):
+        slot_s = float(self.cfg["time"]["slot_duration_s"])
+        h_ms = det.get("cue_horizon_ms")
+        h_ms = float(self.cfg["traffic"]["forecast_horizon_ms"]) if h_ms is None else float(h_ms)
+        horizon = int(round(h_ms * 1e-3 / slot_s))
+        return start + max(0, horizon - aperture)
 
 
 class GlrtEndpointPolicy(GlrtGeometryPolicy):
     name = "glrt_endpoint"
     geometry = "endpoint"
+
+
+class GlrtTrueLeadDiagnostic(GlrtGeometryPolicy):
+    """DIAGNOSTIC ONLY (Phase 3). A cue triggers exactly as in the fixed-horizon arm, but the look is placed from the
+    event-specific TRUE onset: it starts at max(earliest feasible slot, onset slot) for the next eligible onset in
+    [decision tick - 150 ms, decision tick + 450 ms], plus a fixed offset (`true_lead_offset_ms`, default 0); a cue with no such onset (a false or cancelled cue) falls back to
+    the locked fixed horizon, so the arm never ignores a cue because it knows the cue is false. Privilege: the exact onset
+    time of the next event. It is not a causal controller and never a comparator for a claim.
+    """
+
+    name = "glrt_true_lead_diagnostic"
+    uses_onsets = True
+
+    def _horizon_start(self, start, t_ns, ctx, det, aperture):
+        slot_ns = float(self.cfg["time"]["slot_duration_s"]) * 1e9
+        cand = [int(o) for o in ctx.get("oracle_onsets", []) if t_ns - 150_000_000 <= int(o) <= t_ns + 450_000_000]
+        if not cand:
+            return super()._horizon_start(start, t_ns, ctx, det, aperture)
+        off = int(round(float(det.get("true_lead_offset_ms", 0.0)) * 1e6 / slot_ns))
+        return max(start, int(min(cand) // slot_ns) + off)
 
 
 class GlrtOracleDiagnostic(GlrtGeometryPolicy):
@@ -804,6 +827,7 @@ POLICIES = {
     "glrt_uniform": GlrtGeometryPolicy,
     "glrt_endpoint": GlrtEndpointPolicy,
     "glrt_oracle_diagnostic": GlrtOracleDiagnostic,
+    "glrt_true_lead_diagnostic": GlrtTrueLeadDiagnostic,
 }
 
 
