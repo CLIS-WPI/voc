@@ -1,0 +1,10 @@
+ .../phase2-20261212/figures/fig1_value_surface.pdf  | Bin 18428 -> 18428 bytes
+ .../phase2-20261212/figures/fig2_lead_sweep.pdf     | Bin 18076 -> 18076 bytes
+ .../figures/fig3_budget_deadline.pdf                | Bin 19683 -> 19683 bytes
+ .../phase2-20261212/figures/fig4_cost_failure.pdf   | Bin 18912 -> 18912 bytes
+ .../figures/fig5_manipulation_checks.pdf            | Bin 15755 -> 15755 bytes
+ .../figures/fig6_boundary_heldout.pdf               | Bin 15966 -> 15966 bytes
+ .../phase2-20261212/figures/fig7_task_driven.pdf    | Bin 15928 -> 15928 bytes
+ evidence/phase2-20261212/primary_freeze.json        |  13 +++++++++++--
+ evidence/phase2-20261212/primary_freeze.sha256      |   2 +-
+ 9 files changed, 12 insertions(+), 3 deletions(-)

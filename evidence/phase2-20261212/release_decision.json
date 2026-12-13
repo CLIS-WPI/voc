@@ -1,0 +1,18 @@
+{
+  "release": "HOLD",
+  "confirmatory_execution": "ON HOLD",
+  "phase": "VOC Phase 2 (development)",
+  "branch": "integration/voc-glrt-docker",
+  "reasons": [
+    "Development study only; no confirmation freeze was created and none was executed.",
+    "Held-out validation of the boundary model passed only at the 200 ms deadline and failed on deadline extrapolation and task-driven transfer.",
+    "The natural task-driven stream benefit with matched placement is positive but not resolved on untouched worlds (+8.0 pp, 95% CI -0.5 to 16.1).",
+    "Detector qualification holds only inside |LO offset| <= 0.1 Hz (Gate A); broader drift claims are not supported.",
+    "Lead-matched placement and the task-driven horizon sweep were added after pilot/primary outcomes were read (Amendments 1 and 2)."
+  ],
+  "closed_studies": ["study-68b55a0ec461da283d6b"],
+  "immutable_studies": ["study-d7cb97256544f7018e43", "study-0ba4f0ea665f4eb300d1"],
+  "reserved_seeds_untouched": "30000-31599; 10000-11499 excluded",
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "merge_to_main": false
+}
