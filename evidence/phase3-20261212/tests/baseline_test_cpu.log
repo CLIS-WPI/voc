@@ -1,0 +1,13 @@
+docker compose -p voc-glrt -f compose.yaml -f compose.integration.yaml run --rm -T isac test --kind cpu
+ Container voc-glrt-isac-run-1baa849c2256 Creating 
+ Container voc-glrt-isac-run-1baa849c2256 Created 
+........................................................................ [ 60%]
+...............s...............................                          [100%]
+=============================== warnings summary ===============================
+tests/test_study_atomicity.py::test_study_lock_serializes_concurrent_writers
+tests/test_study_atomicity.py::test_study_lock_serializes_concurrent_writers
+  /usr/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=73) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+118 passed, 1 skipped, 2 deselected, 2 warnings in 30.82s

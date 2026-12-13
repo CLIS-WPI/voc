@@ -1,0 +1,5 @@
+docker compose -p voc-glrt -f compose.yaml -f compose.integration.yaml run --rm -T isac test --kind gpu --gpu 0
+ Container voc-glrt-isac-run-aac8b550db07 Creating 
+ Container voc-glrt-isac-run-aac8b550db07 Created 
+..                                                                       [100%]
+2 passed in 2.27s
