@@ -1,0 +1,11 @@
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+docker compose -p voc-glrt -f compose.yaml -f compose.integration.yaml run --rm -T isac test --kind gpu --gpu 0
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+ Container voc-glrt-isac-run-0d047fd78d3d Creating 
+ Container voc-glrt-isac-run-0d047fd78d3d Created 
+..                                                                       [100%]
+2 passed in 2.28s

@@ -1,0 +1,61 @@
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+project=voc-glrt service=isac image=isaclab:1.0.0 id=sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3 sha=48fa994f19738ca9b7af3c4bf34c5abd33648b8c tree=1df88e3d49d39725c545f21477c9fa7ee16f5822fe430006a7d586dc579ebcb7 cmd=p4 tune
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+ Container voc-glrt-isac-run-ef43595d9173 Creating 
+ Container voc-glrt-isac-run-ef43595d9173 Created 
+{
+  "best_fixed_by_law": {
+    "const100": "H216",
+    "jitter": "H116",
+    "two_state": "H116",
+    "zero": "H266"
+  },
+  "expected_precision": {
+    "expected_95pct_halfwidth_pp": 4.011959840784821,
+    "expected_events": 575,
+    "expected_se_pp": 2.0469182861147046,
+    "minimum_detectable_effect_pp_80pct_power": 5.731371201121172,
+    "tuning_discordance_rate_age_vs_best_fixed": 0.24091778202676864
+  },
+  "final_event_count_outcome_blind": {
+    "eligible_events": 575,
+    "empty_worlds": 274,
+    "event_bearing_worlds": 426,
+    "max_events_per_world": 4,
+    "worlds": 700
+  },
+  "final_reserve_used": false,
+  "sensing_only": "N5_G140",
+  "shuffled_stream_n": 208,
+  "zero_delay_horizon_ms": 266.0
+}
+{
+  "best_fixed_by_law": {
+    "const100": "H216",
+    "jitter": "H116",
+    "two_state": "H116",
+    "zero": "H266"
+  },
+  "expected_precision": {
+    "expected_95pct_halfwidth_pp": 4.011959840784821,
+    "expected_events": 575,
+    "expected_se_pp": 2.0469182861147046,
+    "minimum_detectable_effect_pp_80pct_power": 5.731371201121172,
+    "tuning_discordance_rate_age_vs_best_fixed": 0.24091778202676864
+  },
+  "final_event_count_outcome_blind": {
+    "eligible_events": 575,
+    "empty_worlds": 274,
+    "event_bearing_worlds": 426,
+    "max_events_per_world": 4,
+    "worlds": 700
+  },
+  "final_reserve_used": false,
+  "sensing_only": "N5_G140",
+  "shuffled_stream_n": 208,
+  "zero_delay_horizon_ms": 266.0
+}

@@ -1,0 +1,35 @@
+{
+  "release": "HOLD",
+  "confirmatory_execution": "ON HOLD",
+  "phase": "VOC Phase 4 (development): does forecast age improve sensing schedules?",
+  "branch": "integration/voc-glrt-docker",
+  "verdict": "neither: a delay-matched fixed shift is as good as age correction; age correction is not supported over a tuned fixed horizon",
+  "recommendation": "keep a fixed horizon tuned to the network delay law; do not implement age-aware scheduling for confirmation",
+  "primary": {
+    "contrast": "AGE266 vs distribution-tuned fixed horizon H116 (jitter U(0,200) ms), event-weighted",
+    "V_pp": 0.348,
+    "ci95": [-4.09, 4.67],
+    "holm_adjusted_p": 0.909,
+    "events": 575,
+    "wins_losses": [79, 77]
+  },
+  "versus_sensing_only": {
+    "V_pp": 6.61,
+    "ci95": [0.69, 12.50],
+    "holm_adjusted_p": 0.0588,
+    "note": "the tuned fixed horizon H116 shows +6.26 pp [0.52, 12.12] against the same sensing-only arm"
+  },
+  "reasons": [
+    "Age correction equals a fixed shift exactly under constant delay (200/200 pilot worlds identical at 0/50/100 ms).",
+    "Under U(0,200) ms jitter the age rule was not better than the jitter-tuned fixed horizon, and the age-shuffled control performed the same as the real age.",
+    "With newest-delivered selection the used forecast had residence quantiles 4/22/59 ms, which leaves little age variance to correct.",
+    "The legacy generator forced a 3.0 s onset in about 81% of worlds and redrew durations in 98.7% of cases; with continuous-time arrivals the historical H316 gain over sensing-only is not reproduced at zero delay (pilot -5.1 pp, CI includes zero).",
+    "No confirmation freeze was created and none was executed."
+  ],
+  "closed_studies": ["study-68b55a0ec461da283d6b"],
+  "immutable_studies": ["study-d7cb97256544f7018e43", "study-0ba4f0ea665f4eb300d1"],
+  "reserved_seeds_untouched": "10000-11499 and 30000-31599",
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "lock_sha256": "8cfb985d4d5e6f9953112a92e886e079ab5b8f91cfa586583eb4f9773121585b",
+  "merge_to_main": false
+}

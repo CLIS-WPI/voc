@@ -1,0 +1,26 @@
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+project=voc-glrt service=isac image=isaclab:1.0.0 id=sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3 sha=06dd5f0df2ae90d903f614a022e3d16a47e76d5c tree=1df88e3d49d39725c545f21477c9fa7ee16f5822fe430006a7d586dc579ebcb7 cmd=p4 eval_secondary
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+ Container voc-glrt-isac-run-bfb5d578b25b Creating 
+ Container voc-glrt-isac-run-bfb5d578b25b Created 
+{
+  "const100": {
+    "best_fixed": "H216",
+    "events": 362,
+    "worlds": 400
+  },
+  "two_state": {
+    "best_fixed": "H116",
+    "events": 362,
+    "worlds": 400
+  },
+  "zero": {
+    "best_fixed": "H266",
+    "events": 362,
+    "worlds": 400
+  }
+}

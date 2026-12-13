@@ -1,0 +1,5 @@
+{
+  "before_changes_at_771d8f83": {"cpu": "134 passed, 1 skipped, 2 deselected", "gpu": "2 passed", "failure": "2 passed"},
+  "after_changes": {"cpu": "152 passed, 1 skipped, 2 deselected", "gpu": "2 passed", "failure": "2 passed"},
+  "new_tests": "tests/test_phase4.py: 18 tests (generator rate/empty worlds/legacy identity, timestamp causality, zero-delay identity, fixed-delay equivalence, insufficient remaining time, stale/reordered forecasts, duplicate consumption, denied grants, budget conservation, boundary censoring, future-label invariance, seed freshness)"
+}

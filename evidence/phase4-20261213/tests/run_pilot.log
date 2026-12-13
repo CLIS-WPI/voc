@@ -1,0 +1,41 @@
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+project=voc-glrt service=isac image=isaclab:1.0.0 id=sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3 sha=2275548a1cf7411ab0f16cc5175f3c72e1a4efe3 tree=1df88e3d49d39725c545f21477c9fa7ee16f5822fe430006a7d586dc579ebcb7 cmd=p4 pilot
+/bin/bash: /home/tanglab/miniconda3/envs/causal-xai/lib/libtinfo.so.6: no version information available (required by /bin/bash)
+ Container voc-glrt-isac-run-62acfe33582d Creating 
+ Container voc-glrt-isac-run-62acfe33582d Created 
+{
+  "equivalence": {
+    "const100": {
+      "age_vs": "H216",
+      "all_identical": true,
+      "identical_alarms": 200,
+      "identical_ledgers": 200,
+      "identical_looks": 200,
+      "identical_trigger_placements": 200,
+      "worlds": 200
+    },
+    "const50": {
+      "age_vs": "H266",
+      "all_identical": true,
+      "identical_alarms": 200,
+      "identical_ledgers": 200,
+      "identical_looks": 200,
+      "identical_trigger_placements": 200,
+      "worlds": 200
+    },
+    "zero": {
+      "age_vs": "H316",
+      "all_identical": true,
+      "identical_alarms": 200,
+      "identical_ledgers": 200,
+      "identical_looks": 200,
+      "identical_trigger_placements": 200,
+      "worlds": 200
+    }
+  },
+  "equivalence_all_pass": true
+}
