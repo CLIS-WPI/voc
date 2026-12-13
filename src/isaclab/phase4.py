@@ -144,7 +144,7 @@ def stage_baseline(root: Path, workers: int = 0) -> dict[str, Any]:
 
 def dispatch(root: Path, stage: str, workers: int = 0) -> Any:
     import importlib
-    for mod in ("phase4", "phase4_gen", "phase4_clock", "phase4_eval"):
+    for mod in ("phase4", "phase4_gen", "phase4_clock", "phase4_eval", "phase4_report"):
         try:
             m = importlib.import_module(f"isaclab.{mod}")
         except ModuleNotFoundError:

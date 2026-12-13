@@ -1,0 +1,17 @@
+{
+  "const100": {
+    "best_fixed": "H216",
+    "events": 362,
+    "worlds": 400
+  },
+  "two_state": {
+    "best_fixed": "H116",
+    "events": 362,
+    "worlds": 400
+  },
+  "zero": {
+    "best_fixed": "H266",
+    "events": 362,
+    "worlds": 400
+  }
+}

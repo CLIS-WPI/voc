@@ -1,0 +1,5 @@
+tag,arm,cue_looks,infeasible_proposals,residence_ms_q10,residence_ms_q50,residence_ms_q90,measurement_age_ms_q50,measurement_age_ms_q90,forecast_age_ms_q50,forecast_age_ms_q90,skipped_remaining,skipped_timestamp,displaced_baseline_looks,stale_drops,forecasts_created,unfinished_looks
+zero,H316,198,1610,0.0,0.0,0.0,4.636181,13.130753300000007,0.0,4.0,0,0,3,0,0,4
+zero,H266,193,1750,0.0,0.0,0.0,4.8643209999999995,13.439068800000008,0.0,6.0,0,0,1,0,0,4
+zero,AGE266,193,1750,0.0,0.0,0.0,4.8643209999999995,13.439068800000008,0.0,6.0,0,0,1,0,0,4
+zero,AGESH266,193,1898,0.0,0.0,0.0,4.8754159999999995,14.054282200000006,0.0,6.0,0,0,1,0,0,4
