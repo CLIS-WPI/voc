@@ -46,7 +46,7 @@ def stage_recon(root: Path, workers: int = 0) -> dict[str, Any]:
             losses += int(fd and not fc)
         est = 100 * num.sum() / den.sum()
         boot = 100 * num[idx].sum(1) / np.maximum(den[idx].sum(1), 1.0)
-        out[name] = {"comparator": comp, "candidate": cand, "V_pp": est, "wins": wins, "losses": losses,
+        out[name] = {"comparator": comp, "candidate": cand, "V_pp": float(est), "wins": wins, "losses": losses,
                      "ci95": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
                      "p_two_sided": float(min(1.0, 2 * min((boot <= 0).mean(), (boot >= 0).mean())))}
     ref = {c["contrast"]: c for c in _read(ev / EV / "final" / "contrasts_final.csv") if c["estimate"] == "event-weighted"}
@@ -54,7 +54,7 @@ def stage_recon(root: Path, workers: int = 0) -> dict[str, Any]:
     for name, key in (("age_vs_tuned_fixed", "PRIMARY: age correction vs distribution-tuned fixed (jitter)"),
                       ("age_vs_sensing_only", "PRIMARY: age correction vs best sensing-only")):
         pv = float(ref[key]["V_pp"])
-        chk[name] = {"pipeline_V_pp": pv, "reconstructed_V_pp": out[name]["V_pp"], "match": abs(pv - out[name]["V_pp"]) < 1e-9,
+        chk[name] = {"pipeline_V_pp": pv, "reconstructed_V_pp": out[name]["V_pp"], "match": bool(abs(pv - out[name]["V_pp"]) < 1e-9),
                      "pipeline_wins_losses": [int(ref[key]["wins"]), int(ref[key]["losses"])],
                      "reconstructed_wins_losses": [out[name]["wins"], out[name]["losses"]]}
     out["check"] = chk
