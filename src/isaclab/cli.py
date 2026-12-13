@@ -109,6 +109,10 @@ def main(argv: list[str] | None = None) -> int:
     al.add_argument("--raw", required=True, help="a stage2_validation directory of per-world gz files")
     al.add_argument("--out", required=True)
     sub.add_parser("phy-check")
+    sub.add_parser("p2-smoke")
+    g2 = sub.add_parser("p2-gate-a")
+    g2.add_argument("stage", choices=["dev", "freeze", "validate"])
+    g2.add_argument("--workers", type=int, default=48)
     pp = sub.add_parser("p2-prior")
     pp.add_argument("--out", default="evidence/phase2-20261212/prior_recompute")
 
@@ -261,6 +265,13 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "phy-check":
         from .phy_check import run_phy_check
         run_phy_check(root)
+    elif a.cmd == "p2-gate-a":
+        from . import phase2 as p2
+        fn = {"dev": p2.gate_a_dev, "freeze": p2.gate_a_freeze, "validate": p2.gate_a_validate}[a.stage]
+        _print(fn(root, workers=a.workers))
+    elif a.cmd == "p2-smoke":
+        from .phase2 import smoke as p2_smoke
+        _print(p2_smoke(root))
     elif a.cmd == "p2-prior":
         from .phase2_audit import run as p2_prior
         res = p2_prior(root, a.out)
