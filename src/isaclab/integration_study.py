@@ -272,7 +272,7 @@ def _execute(task: dict[str, Any]) -> dict[str, Any]:
             "warmup_ns": int(probe["study"]["warmup_s"] * 1e9),
             "deadline_ns": int(probe["scheduler"]["deadline_ms"] * 1e6),
             "n_world_events": len(world.events),
-            "exogenous_hash": world.exogenous_hash(), "arms": packed,
+            "exogenous_hash": world.exogenous_hash(), "physical_hash": world.physical_hash(), "arms": packed,
             "excluded_events": next(iter(packed.values()))["score"]["excluded_events"]}
 
 

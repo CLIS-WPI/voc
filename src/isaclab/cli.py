@@ -110,6 +110,9 @@ def main(argv: list[str] | None = None) -> int:
     al.add_argument("--out", required=True)
     sub.add_parser("phy-check")
     sub.add_parser("p2-smoke")
+    g3 = sub.add_parser("p2-grid")
+    g3.add_argument("stage")
+    g3.add_argument("--workers", type=int, default=56)
     g2 = sub.add_parser("p2-gate-a")
     g2.add_argument("stage", choices=["dev", "freeze", "validate"])
     g2.add_argument("--workers", type=int, default=48)
@@ -265,6 +268,15 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "phy-check":
         from .phy_check import run_phy_check
         run_phy_check(root)
+    elif a.cmd == "p2-grid":
+        from . import phase2_grid as G
+        if a.stage == "freeze":
+            res = G.freeze(root, workers=a.workers)
+            _print({"thresholds": res["thresholds"]})
+        elif a.stage in ("reduce", "heldout", "lock", "report", "recompute"):
+            _print(getattr(G, "stage_" + a.stage)(root, workers=a.workers))
+        else:
+            _print(G.run_stage(root, a.stage, workers=a.workers))
     elif a.cmd == "p2-gate-a":
         from . import phase2 as p2
         fn = {"dev": p2.gate_a_dev, "freeze": p2.gate_a_freeze, "validate": p2.gate_a_validate}[a.stage]

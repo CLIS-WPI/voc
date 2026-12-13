@@ -1,0 +1,374 @@
+"""Phase 2, section 3 and 4: lead x reliability grid, slices, value surface and boundary model.
+
+Design (frozen in `primary_freeze.json` before any evaluation world is read):
+
+* production detector (Gate A: no compensation), uniform sampling, 10 dB, 200 ms deadline, 5% cap;
+* A  = cue disabled; B = scheduling-only cues (horizon placement, cooldown 0); S = sham cues
+  (the forecast of 2 s earlier, same placement rule); sensing-only frontier = A plus the
+  prespecified maximum-gap curve P0..P360 (cue-independent, so computed once per cohort);
+* one threshold per calibration group, calibrated on fresh worlds, shared by A, B and S;
+* cells differ only in traffic parameters (lead, delivery probability, false-cue multiplier,
+  added delay) or in budget / deadline. A cell is a set of per-world runs of B and S; A and
+  the frontier come from the baseline cell of the same cohort, mode and cap.
+
+Alarms never feed back into scheduling, so every stored run is rescored at any threshold and
+any deadline without re-running the engine.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Iterable
+
+import numpy as np
+
+from . import integration_study as S
+from . import lead_audit as LA
+from . import phase2 as P
+
+LEADS_MS = (-100, -50, 0, 25, 50, 75, 100, 125, 150, 200, 250)
+RELIABILITIES = (0.0, 0.25, 0.5, 0.75, 1.0)
+DELAYS_MS = (0, 25, 50, 100)
+FALSE_MULTS = (0.0, 1.0, 2.0)
+CAPS = (0.025, 0.05)
+DEADLINES_MS = (100.0, 200.0, 300.0)
+BASE_LEAD, BASE_REL = 150.0, 1.0           # nominal stream (the v2 equivalent of the legacy default)
+CAL_TARGET_UB = P.CAL_TARGET_UB
+GRID = Path("grid")
+
+ARM_A = S.Arm("A", "glrt_uniform", False)
+ARM_B = S.Arm("B", "glrt_uniform", True, placement="horizon", cooldown_ms=0.0)
+ARM_S = S.Arm("S", "glrt_uniform", True, sham=True, placement="horizon", cooldown_ms=0.0, role="sham")
+FRONTIER = [a for a in S.sensing_candidates() if a.id != "A"]          # P0..P360
+SENSING = [ARM_A] + FRONTIER
+ASSISTED = [ARM_B, ARM_S]
+ALL_ARMS = SENSING + ASSISTED
+
+
+@dataclass(frozen=True)
+class Cell:
+    name: str
+    mode: str = "CONTROLLED_CUE"
+    cohort: str = "dev_primary"
+    budget: float = 0.05
+    traffic: tuple = ()                 # (key, value) pairs
+    role: str = "assisted"              # "assisted" (B,S) | "baseline" (A + frontier)
+
+    @property
+    def extra(self) -> dict[str, Any]:
+        if self.mode == "CONTROLLED_CUE":
+            tr = {"stream_version": 2, **dict(self.traffic)}
+        else:
+            tr = dict(self.traffic)         # task-driven keeps the legacy stream
+        return {"traffic": tr}
+
+    @property
+    def arms(self) -> list[S.Arm]:
+        return SENSING if self.role == "baseline" else ASSISTED
+
+
+def cell_name(mode: str, cohort: str, cap: float, lead=None, rel=None, fm=None, delay=None) -> str:
+    parts = [("CC" if mode == "CONTROLLED_CUE" else "TD"), cohort, f"cap{cap * 100:g}"]
+    if lead is not None:
+        parts.append(f"L{lead:g}")
+    if rel is not None:
+        parts.append(f"R{rel:g}")
+    if fm is not None:
+        parts.append(f"F{fm:g}")
+    if delay is not None:
+        parts.append(f"D{delay:g}")
+    return "_".join(parts)
+
+
+def cc_cell(cohort: str, cap: float, lead: float, rel: float, fm: float = 1.0) -> Cell:
+    return Cell(cell_name("CONTROLLED_CUE", cohort, cap, lead, rel, fm), "CONTROLLED_CUE", cohort, cap,
+                (("lead_ms", float(lead)), ("cue_reliability", float(rel)), ("false_cue_multiplier", float(fm))))
+
+
+def baseline_cell(mode: str, cohort: str, cap: float) -> Cell:
+    return Cell(cell_name(mode, cohort, cap) + "_baseline", mode, cohort, cap, (), "baseline")
+
+
+def td_cell(cohort: str, cap: float, delay: float) -> Cell:
+    return Cell(cell_name("TASK_DRIVEN", cohort, cap, delay=delay), "TASK_DRIVEN", cohort, cap,
+                (("added_delay_ms", float(delay)),))
+
+
+# ------------------------------------------------------------------ running and storage
+
+def _raw(root: Path) -> Path:
+    return root / P.RAW / GRID
+
+
+def run_cell(root: Path, state: dict, cell: Cell, th: dict[str, float] | None, workers: int) -> list[dict]:
+    th = th or {a.group: 3.0 for a in cell.arms}     # placeholder: alarms never alter scheduling
+    return S.run_cohort(P.seeds(cell.cohort), cell.arms, th, _raw(root) / cell.mode / cell.name, workers,
+                        cell.budget, state, extra=cell.extra)
+
+
+def states(root: Path) -> dict[str, dict]:
+    return {"CONTROLLED_CUE": P.make_state(root, "CONTROLLED_CUE"),
+            "TASK_DRIVEN": P.make_state(root, "TASK_DRIVEN", extra={})}
+
+
+def calibrate(root: Path, st: dict, mode: str, workers: int) -> dict[str, Any]:
+    """One threshold per calibration group on fresh worlds (events + event-free), frozen."""
+    cal = "threshold_calibration" if mode == "CONTROLLED_CUE" else "td_calibration"
+    stat = "stationary_cal_primary" if mode == "CONTROLLED_CUE" else "td_stationary_calibration"
+    arms = ALL_ARMS
+    rows: list[dict] = []
+    for cohort, stationary in ((cal, False), (stat, True)):
+        extra = P.merge(Cell("x", mode).extra, P.STATIONARY if stationary else {})
+        th = {a.group: 3.0 for a in arms}
+        rows += S.run_cohort(P.seeds(cohort), arms, th,
+                             _raw(root) / mode / f"calibration_{cohort}", workers, 0.05, st, extra=extra)
+    worlds = {r["seed"]: P._proxy_world(r) for r in rows}
+    per = {a.id: S.fit_threshold(rows, a.id, worlds, 200.0, 2.0, target=CAL_TARGET_UB) for a in arms}
+    groups: dict[str, list[str]] = {}
+    for a in arms:
+        groups.setdefault(a.group, []).append(a.id)
+    thr = {}
+    for g, ids in groups.items():
+        vals = [per[i]["threshold"] for i in ids]
+        thr[g] = None if any(v is None for v in vals) else float(max(vals))
+    return {"mode": mode, "thresholds": thr, "per_arm": per, "calibration_worlds": len(rows)}
+
+
+def freeze(root: Path, workers: int = 56) -> dict[str, Any]:
+    P.assert_fresh()
+    st = states(root)
+    out = root / P.EVID / "primary_freeze.json"
+    cells = {
+        "lead_sweep": [cc_cell("dev_primary", 0.05, L, 1.0).name for L in LEADS_MS],
+        "grid": [cc_cell("dev_primary", 0.05, L, R).name for L in LEADS_MS for R in RELIABILITIES],
+    }
+    frozen = {"protocol": P.PROTOCOL_VERSION, "source_sha": os.environ.get("ISAC_SOURCE_SHA", ""),
+              "source_tree_hash": os.environ.get("ISAC_TREE_HASH", ""),
+              "model_hash": {m: s["model_hash"] for m, s in st.items()},
+              "detector": "production GLRT, compensation none (Gate A)",
+              "arms": {a.id: a.__dict__ for a in ALL_ARMS},
+              "calibration_target_ub95_per_min": CAL_TARGET_UB,
+              "primary": {"snr_db": 10, "deadline_ms": 200, "cap": 0.05, "worlds": len(P.seeds("dev_primary"))},
+              "grids": {"leads_ms": LEADS_MS, "reliabilities": RELIABILITIES, "delays_ms": DELAYS_MS,
+                        "false_multipliers": FALSE_MULTS, "caps": CAPS, "deadlines_ms": DEADLINES_MS},
+              "cohorts": {k: list(v) for k, v in P.SEEDS.items()},
+              "cells": cells,
+              "qualification": {"fa": "both A and B: UB95 <= 1 per valid idle minute (Garwood and world-cluster bootstrap)",
+                                "cost_matching": "|dCost| <= 0.1 pp AND <= 5% relative, else sensing-only frontier inside overlap",
+                                "bands": "simultaneous 95% paired world-bootstrap sup-t band over the primary grid",
+                                "bootstrap": 10000},
+              "thresholds": {}}
+    for mode in ("CONTROLLED_CUE", "TASK_DRIVEN"):
+        c = calibrate(root, st[mode], mode, workers)
+        frozen["thresholds"][mode] = c["thresholds"]
+        frozen.setdefault("calibration", {})[mode] = {"per_arm": c["per_arm"], "worlds": c["calibration_worlds"]}
+    S._write(out, frozen)
+    (out.parent / "primary_freeze.sha256").write_text(P.sha_json(frozen) + "\n")
+    return frozen
+
+
+def load_freeze(root: Path) -> dict[str, Any]:
+    return json.loads((root / P.EVID / "primary_freeze.json").read_text())
+
+
+# --------------------------------------------------------------------- reductions
+
+def _read(path: Path):
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def compact(root: Path, cell: Cell, rows: list[dict] | None = None) -> dict[str, Any]:
+    """Per-cell compact record: everything needed to rescore at any threshold or deadline."""
+    cache = _raw(root) / cell.mode / cell.name / "compact.json.gz"
+    if cache.exists():
+        return _read(cache)
+    if rows is None:
+        d = _raw(root) / cell.mode / cell.name
+        rows = [_read(d / f"seed_{s}.json.gz") for s in P.seeds(cell.cohort)]
+    rec: dict[str, Any] = {"cell": cell.name, "seeds": [], "events": {}, "duration_ns": None, "arms": {},
+                           "audit": {}, "bursts": {}}
+    for r in rows:
+        s = str(r["seed"])
+        rec["seeds"].append(r["seed"])
+        rec["events"][s] = [[e["onset_ns"], e["end_ns"]] for e in r["events"]]
+        rec["duration_ns"] = r["duration_ns"]
+        for a, o in r["arms"].items():
+            d = rec["arms"].setdefault(a, {})
+            sch = o["scheduler"]
+            d[s] = {"looks": [[x[0], x[1]] for x in o["looks"]],
+                    "realized": sch["realized_fraction"], "granted": sch["granted_fraction"],
+                    "requested": sch["requested"], "n_slots": sch["n_slots"],
+                    "infeasible": o["counters"]["n_infeasible_proposals"]}
+        if cell.role == "assisted":
+            for a in ("B", "S"):
+                if a not in r["arms"]:
+                    continue
+                ev, st = LA.arm_event_rows(r["cue_rows"], r["false_bursts"], a, True, a == "S",
+                                           r["arms"][a], r["deadline_ns"], r["seed"])
+                keep = ("event_index", "input_lead_ns", "actionable_lead_ns", "placement_lead_ns", "path",
+                        "cue_timing", "n_assoc_packets", "trigger_time_ns", "granted_samples")
+                rec["audit"].setdefault(a, {})[s] = {
+                    "events": [{k: x[k] for k in keep} for x in ev],
+                    "triggers": [{"t": x["trigger_time_ns"], "assoc": x["associated_event_index"],
+                                  "outcome": x["outcome"], "granted": x["granted"]} for x in st]}
+            rec["bursts"][s] = [b["kind"] for b in r["bursts"]]
+    S._atomic_gz(cache, rec)
+    return rec
+
+
+def per_world(rec: dict, arm: str, th: float, deadline_ms: float) -> list[dict]:
+    out = []
+    for s in rec["seeds"]:
+        sk = str(s)
+        row = {"events": [{"onset_ns": a, "end_ns": b} for a, b in rec["events"][sk]],
+               "duration_ns": rec["duration_ns"], "seed": s,
+               "arms": {arm: {"looks": rec["arms"][arm][sk]["looks"]}}}
+        pw = P.rescore(row, arm, th, deadline_ms)
+        c = rec["arms"][arm][sk]
+        pw.update({"realized": c["realized"], "granted": c["granted"], "infeasible": c["infeasible"]})
+        out.append(pw)
+    return out
+
+
+def vec(pw: list[dict]) -> tuple[np.ndarray, np.ndarray]:
+    return (np.array([r["eligible"] for r in pw], float), np.array([r["timely"] for r in pw], float))
+
+
+def boot_index(n: int, b: int = 10_000, seed: int = 20261212) -> np.ndarray:
+    return np.random.default_rng(seed).integers(0, n, size=(b, n))
+
+
+def v_samples(pw_a: list[dict], pw_b: list[dict], idx: np.ndarray) -> tuple[float, np.ndarray, dict]:
+    """V_pp = 100 (P_fail,A - P_fail,B), observed and bootstrap (ratios recomputed per replicate)."""
+    ea, ta = vec(pw_a)
+    eb, tb = vec(pw_b)
+    assert (ea == eb).all(), "arms must score the same eligible events"
+    pa = 1 - ta.sum() / ea.sum()
+    pb = 1 - tb.sum() / eb.sum()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        boot = 100.0 * ((1 - ta[idx].sum(1) / ea[idx].sum(1)) - (1 - tb[idx].sum(1) / eb[idx].sum(1)))
+    # discordant event pairs are not recoverable from the per-world totals alone; the paired
+    # counts per world give the net: (A fails, B succeeds) - (A succeeds, B fails).
+    net = float((tb - ta).sum())
+    return 100.0 * (pa - pb), boot, {"events": int(ea.sum()), "p_fail_A": pa, "p_fail_B": pb,
+                                    "net_events_B_over_A": net}
+
+
+def sup_t_band(estimates: np.ndarray, boots: np.ndarray, level: float = 0.95) -> tuple[np.ndarray, np.ndarray, float]:
+    """Simultaneous band: estimates (k,), boots (k, B). Uses the max studentized deviation."""
+    ok = np.isfinite(boots).all(0)
+    bt = boots[:, ok]
+    se = bt.std(1, ddof=1)
+    se = np.where(se > 0, se, np.nan)
+    dev = np.nanmax(np.abs(bt - estimates[:, None]) / se[:, None], axis=0)
+    c = float(np.quantile(dev, level))
+    return estimates - c * se, estimates + c * se, c
+
+
+def pointwise(boot: np.ndarray) -> tuple[float, float]:
+    b = boot[np.isfinite(boot)]
+    return float(np.quantile(b, 0.025)), float(np.quantile(b, 0.975))
+
+
+def manipulation(rec: dict, th: float, deadline_ms: float) -> dict[str, Any]:
+    """Achieved lead, recall, precision, false triggers per idle minute for arm B."""
+    ev = [e for s in rec["seeds"] for e in rec["audit"]["B"][str(s)]["events"]]
+    trig = [t for s in rec["seeds"] for t in rec["audit"]["B"][str(s)]["triggers"]]
+    idle_min = sum(r["idle_s"] for r in per_world(rec, "B", th, deadline_ms)) / 60.0
+    n = len(ev)
+    cued = [e for e in ev if e["n_assoc_packets"] > 0]
+    lead = np.array([e["input_lead_ns"] / 1e6 for e in cued]) if cued else np.array([])
+    trig_ev = [e for e in ev if e["trigger_time_ns"] is not None]
+    unmatched = [t for t in trig if t["assoc"] is None]
+    out = {"events": n, "events_with_cue": len(cued), "missing_fraction": 1 - len(cued) / n if n else None,
+           "late_cues": sum(1 for e in cued if e["input_lead_ns"] < 0),
+           "input_lead_ms_median": float(np.median(lead)) if lead.size else None,
+           "input_lead_ms_p10": float(np.percentile(lead, 10)) if lead.size else None,
+           "input_lead_ms_p90": float(np.percentile(lead, 90)) if lead.size else None,
+           "event_recall_triggered": len(trig_ev) / n if n else None,
+           "triggers": len(trig), "triggers_matched": len(trig) - len(unmatched),
+           "precision_matched": (len(trig) - len(unmatched)) / len(trig) if trig else None,
+           "false_triggers_per_idle_min": len(unmatched) / idle_min if idle_min > 0 else None,
+           "idle_min": idle_min}
+    for p in LA.PATH_ORDER:
+        out[f"path_{p}"] = sum(1 for e in ev if e["path"] == p)
+    return out
+
+
+def exposure_stats(pw: list[dict]) -> dict[str, Any]:
+    return P.fa_stats(pw)
+
+
+def cell_summary(root: Path, cell: Cell, base: dict, th: dict[str, float], deadline_ms: float, idx: np.ndarray) -> dict:
+    """Everything one grid cell contributes to the value surface, at the frozen threshold."""
+    rec = compact(root, cell)
+    g = ARM_B.group
+    thr = th[g]
+    pw_a = per_world(base, "A", thr, deadline_ms)
+    pw_b = per_world(rec, "B", thr, deadline_ms)
+    pw_s = per_world(rec, "S", thr, deadline_ms)
+    v, boot, info = v_samples(pw_a, pw_b, idx)
+    vs, boot_s, info_s = v_samples(pw_a, pw_s, idx)
+    cost_a = 100 * float(np.mean([r["realized"] for r in pw_a]))
+    cost_b = 100 * float(np.mean([r["realized"] for r in pw_b]))
+    fa_a, fa_b = exposure_stats(pw_a), exposure_stats(pw_b)
+    lo, hi = pointwise(boot)
+    return {"cell": cell.name, "mode": cell.mode, "cohort": cell.cohort, "cap": cell.budget,
+            "deadline_ms": deadline_ms, **dict(cell.traffic),
+            "V_pp": v, "V_ci95_low": lo, "V_ci95_high": hi, "boot": boot,
+            "V_sham_pp": vs, "boot_sham": boot_s, **info,
+            "cost_A_pct": cost_a, "cost_B_pct": cost_b, "cost_diff_pp": cost_b - cost_a,
+            "cost_rel_diff": (cost_b - cost_a) / cost_a if cost_a else None,
+            "cost_matched_direct": abs(cost_b - cost_a) <= 0.1 and (abs(cost_b - cost_a) <= 0.05 * cost_a),
+            "granted_B_pct": 100 * float(np.mean([r["granted"] for r in pw_b])),
+            "infeasible_proposals_B": int(sum(r["infeasible"] for r in pw_b)),
+            "fa_A_rate": fa_a["rate_per_min"], "fa_A_ub": fa_a["ub95_used_per_min"],
+            "fa_B_rate": fa_b["rate_per_min"], "fa_B_ub": fa_b["ub95_used_per_min"],
+            "fa_alarms_A": fa_a["alarms"], "fa_alarms_B": fa_b["alarms"], "idle_min": fa_b["idle_min"],
+            "qualified_fa": bool(fa_a["ub95_used_per_min"] <= 1.0 and fa_b["ub95_used_per_min"] <= 1.0),
+            **{f"manip_{k}": v_ for k, v_ in manipulation(rec, thr, deadline_ms).items()}}
+
+
+# ------------------------------------------------------------------------- cell lists
+
+def cells_for(stage: str) -> list[Cell]:
+    pc, cap = "dev_primary", 0.05
+    if stage == "baseline":
+        return [baseline_cell("CONTROLLED_CUE", pc, cap), baseline_cell("CONTROLLED_CUE", pc, 0.025),
+                baseline_cell("TASK_DRIVEN", "dev_task_driven", cap)]
+    if stage == "pilot":      # small reliability slice, development pilot cohort
+        out = [baseline_cell("CONTROLLED_CUE", "dev_pilot", cap)]
+        out += [cc_cell("dev_pilot", cap, L, R) for L in (50, 150) for R in (0.25, 0.5, 0.75, 1.0)]
+        out += [cc_cell("dev_pilot", cap, L, 1.0) for L in (0, 100, 250)]
+        return out
+    if stage == "lead_sweep":
+        return [cc_cell(pc, cap, L, 1.0) for L in LEADS_MS]
+    if stage == "grid":
+        return [cc_cell(pc, cap, L, R) for L in LEADS_MS for R in RELIABILITIES]
+    if stage == "fa_slice":
+        return [cc_cell(pc, cap, L, 1.0, fm) for L in (50, 150) for fm in FALSE_MULTS]
+    if stage == "budget":
+        return [cc_cell(pc, 0.025, L, R) for L in (0, 50, 100, 200) for R in (0.5, 1.0)]
+    if stage == "taskdriven":
+        return [td_cell("dev_task_driven", cap, d) for d in DELAYS_MS]
+    raise ValueError(stage)
+
+
+def run_stage(root: Path, stage: str, workers: int = 56) -> dict[str, Any]:
+    P.assert_fresh()
+    fz = load_freeze(root)
+    st = states(root)
+    for m, s in st.items():
+        if s["model_hash"] != fz["model_hash"][m]:
+            raise RuntimeError("model changed since the freeze")
+    done = []
+    for cell in cells_for(stage):
+        rows = run_cell(root, st[cell.mode], cell, None, workers)
+        compact(root, cell, rows)
+        done.append(cell.name)
+    return {"stage": stage, "cells": done}

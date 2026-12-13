@@ -10,7 +10,7 @@ RUN = $(COMPOSE) run --rm -T isac
 GPU ?= 0
 TRACE_BYTES ?= 0
 
-.PHONY: dev-aliasing help preflight lock build doctor test-select p2-prior p2-smoke p2-gate-a test-cpu test-gpu test-failure test-all \
+.PHONY: dev-aliasing help preflight lock build doctor test-select p2-prior p2-smoke p2-gate-a p2-grid test-cpu test-gpu test-failure test-all \
 	smoke audit-sources fetch verify-data replay pilot freeze evaluate report \
 	verify reproduce resume paired clean detector-check detector-unit detector-parity dev-pilot dev-compare \
 	phy-check verify-dev report-dev clean-preview dev-compare-task dev-compare-2p5 build-phy-host
@@ -52,7 +52,7 @@ p2-prior:  # Phase 2 step 0/1: recompute the previous 5% tables and audit the le
 	@$(RUN) p2-prior
 
 P2_ARGS ?=
-p2-smoke p2-gate-a:  # make p2-gate-a P2_ARGS="dev|freeze|validate"
+p2-smoke p2-gate-a p2-grid:  # make p2-gate-a P2_ARGS="dev|freeze|validate"
 	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) cmd=$@ $(P2_ARGS)"
 	@$(RUN) $@ $(P2_ARGS)
 

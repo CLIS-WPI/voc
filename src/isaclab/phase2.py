@@ -39,6 +39,10 @@ SEEDS: dict[str, tuple[int, int]] = {
     "dev_pilot": (41400, 41599),            # pilot slices before the grid is filled
     "dev_heldout": (42000, 42399),          # untouched until the boundary model is locked
     "dev_task_driven": (42500, 42699),
+    "td_calibration": (44400, 44799),
+    "td_stationary_calibration": (44800, 44919),
+    "dev_heldout_td": (42700, 42899),
+    "stationary_cal_primary": (41140, 41199),
 }
 RESERVED_CONFIRMATORY = (30000, 31599)
 TEST_SEEDS = (24500, 24999)
