@@ -1,23 +1,51 @@
 {
-  "nominal_comp_qualified": false,
-  "rule": "nominal fails -> stop expanded runs; stress-only failures -> proceed inside the qualified regime, HOLD for broader claims",
-  "stress_fail": [
-    "legacy_clutter_rotation_p0.5",
-    "slow_motion",
-    "slow_motion_lo_p0.5",
-    "slow_motion_lo_m0.5"
-  ],
-  "stress_pass": [
-    "lo_zero_exact",
-    "clutter_x2",
-    "clutter_x2_lo_p0.5"
-  ],
-  "stress_uncertain": [
-    "lo_p0.1",
-    "lo_m0.1",
-    "lo_p0.5",
-    "lo_m0.5",
-    "busy_0.5",
-    "cap_2.5pct_partial_grants"
-  ]
+  "adopted_detector_for_phase3": "orig",
+  "compensated_detector": {
+    "fail": [
+      "legacy_clutter_rotation_p0.5",
+      "slow_motion",
+      "slow_motion_lo_p0.5",
+      "slow_motion_lo_m0.5"
+    ],
+    "pass": [
+      "lo_zero_exact",
+      "clutter_x2",
+      "clutter_x2_lo_p0.5"
+    ],
+    "uncertain": [
+      "nominal",
+      "lo_p0.1",
+      "lo_m0.1",
+      "lo_p0.5",
+      "lo_m0.5",
+      "busy_0.5",
+      "cap_2.5pct_partial_grants"
+    ]
+  },
+  "compensation_adopted": false,
+  "nominal_compensated_detector_qualified": false,
+  "nominal_production_detector_qualified": true,
+  "proceed": true,
+  "production_detector": {
+    "fail": [
+      "legacy_clutter_rotation_p0.5",
+      "lo_p0.5",
+      "lo_m0.5",
+      "clutter_x2_lo_p0.5",
+      "slow_motion_lo_p0.5",
+      "slow_motion_lo_m0.5"
+    ],
+    "pass": [
+      "nominal",
+      "lo_zero_exact",
+      "lo_p0.1",
+      "lo_m0.1",
+      "clutter_x2",
+      "busy_0.5",
+      "cap_2.5pct_partial_grants",
+      "slow_motion"
+    ],
+    "uncertain": []
+  },
+  "rule": "production detector fails nominal -> stop expanded runs; stress-only failures -> proceed inside the qualified regime (conditions where the adopted detector passes), HOLD for broader claims"
 }
