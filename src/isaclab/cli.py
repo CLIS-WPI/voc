@@ -113,6 +113,9 @@ def main(argv: list[str] | None = None) -> int:
     g4 = sub.add_parser("p3")
     g4.add_argument("stage")
     g4.add_argument("--workers", type=int, default=56)
+    g5 = sub.add_parser("p4")
+    g5.add_argument("stage")
+    g5.add_argument("--workers", type=int, default=56)
     g3 = sub.add_parser("p2-grid")
     g3.add_argument("stage")
     g3.add_argument("--workers", type=int, default=56)
@@ -274,6 +277,9 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "p3":
         from . import phase3
         _print(phase3.dispatch(root, a.stage, workers=a.workers))
+    elif a.cmd == "p4":
+        from . import phase4
+        _print(phase4.dispatch(root, a.stage, workers=a.workers))
     elif a.cmd == "p2-grid":
         from . import phase2_grid as G
         if a.stage == "freeze":
