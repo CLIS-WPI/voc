@@ -255,8 +255,13 @@ def event_table(rows: list[dict], arms: list[S.Arm], th: dict[str, float], deadl
         for a in arms:
             sc = score_episode(_proxy(r), S._alarm_times(r["arms"][a.id]["looks"], float(th[a.group])), deadline, 2.0,
                                matched_exposure=True)
-            m = {c["event"]: c["class"] for c in sc.classifications}
-            cls[a.id] += [m[i] for i in range(sc.n_eligible)]
+            m: dict[int, str] = {}
+            for c in sc.classifications:
+                if c["class"] in ("timely", "late") and c["event"] not in m:
+                    m[c["event"]] = c["class"]
+            labels = [m.get(i, "missed") for i in range(sc.n_eligible)]
+            assert (labels.count("timely"), labels.count("late"), labels.count("missed")) == (sc.timely, sc.late, sc.missed)
+            cls[a.id] += labels
         for i, e in enumerate(evs):
             w.append(k); ev.append(i); onset.append(e["onset_ns"] / 1e6)
     return {"w": np.asarray(w, int), "event": np.asarray(ev, int), "onset_ms": np.asarray(onset, float),
@@ -441,3 +446,22 @@ def stage_eval_secondary(root: Path, workers: int = 56) -> dict[str, Any]:
                 summary[f"nominal_deadline_{int(d)}ms"].pop("fa", None)
     S._write(ev / "secondary" / "summary_secondary.json", summary)
     return {k: {"events": v["n_events"], "worlds": v["n_worlds"]} for k, v in summary.items()}
+
+
+def stage_eval_dryrun(root: Path, workers: int = 0) -> dict[str, Any]:
+    """Exercise the analysis code on TUNING worlds (never the final cohort) to catch defects before the final is opened."""
+    ev = root / P3.EVID / EVAL_DIR
+    lock = json.loads((ev / "comparison_lock.json").read_text())
+    th = lock["thresholds"]
+    best = BY_ID[lock["best_fixed_horizon"]]
+    so = BY_ID.get(lock["sensing_only"])
+    dx = _dx(lock)
+    arms = final_arms(best, so, dx)
+    rows = load_rows(root, "tune", P3.seeds("tune"))
+    rows_dx = load_rows(root, "tune_dx", P3.seeds("tune"))
+    for r, q in zip(rows, rows_dx):                     # graft the chosen true-lead arm and the renamed sham onto the tune rows
+        r["arms"]["DX"] = q["arms"][dx.id]
+        r["arms"]["S_best"] = r["arms"][f"Sx{hid(best.horizon_ms)}"]
+    out = analyse(rows, arms, th, lock, "tune_dryrun", out=root / P3.RAW / "dryrun")
+    return {"events": out["n_events"], "contrast_rows": len(out["contrasts"]), "frontier": out["frontier"][:3],
+            "first_contrasts": [(c["contrast"], c["estimate"], round(c["V_pp"], 2), c["wins"], c["losses"]) for c in out["contrasts"][:6]]}
