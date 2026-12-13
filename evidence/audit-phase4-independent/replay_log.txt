@@ -1,0 +1,16 @@
+# replay of commit f1ac456 from a clean local clone; command: bash evidence/audit-phase4-independent/replay.sh f1ac456
+clean checkout: f1ac45609523a4337c6f1c43f8033545ff6e42ae in /tmp/voc-audit-replay-1/checkout
+committed tree matches SHA256SUMS
+== extract
+== integrity
+== contrasts
+== selection
+== mechanism
+== diagnostics
+== cost_fa
+== pilot_check
+== horizon_profile
+== figure
+== assemble
+== env_record
+REPLAY OK: every file listed in SHA256SUMS is byte-identical after regeneration
