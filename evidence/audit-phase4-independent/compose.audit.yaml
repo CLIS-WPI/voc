@@ -1,0 +1,32 @@
+# Independent audit service. Same image, user and sandbox as the project `isac` service (no network, read-only root,
+# 2 GB tmpfs). Differences, by design: no GPU, every input mount is read-only, and exactly one writable mount
+# (the audit output directory). Run from the audit worktree root:
+#   docker compose -p voc-glrt --project-directory . -f evidence/audit-phase4-independent/compose.audit.yaml run --rm -T audit <script> [args]
+# RAW_DIR must point at the historical Phase 4 raw ledgers (git-ignored, kept in the integration worktree).
+services:
+  audit:
+    image: ${ISAC_IMAGE:-isaclab:1.0.0}
+    user: "1000:1000"
+    working_dir: /workspace
+    network_mode: none
+    read_only: true
+    entrypoint: ["python"]
+    tmpfs:
+      - /tmp:size=2g,mode=1777
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONHASHSEED=0
+      - MPLCONFIGDIR=/tmp/matplotlib
+      - XDG_CACHE_HOME=/tmp/cache
+      - OMP_NUM_THREADS=1
+      - OPENBLAS_NUM_THREADS=1
+      - AUDIT_SOURCE_SHA=${AUDIT_SOURCE_SHA:-unset}
+    volumes:
+      - ./src:/workspace/src:ro
+      - ./evidence/phase2-20261212:/in/phase2-20261212:ro
+      - ./evidence/phase3-20261212:/in/phase3-20261212:ro
+      - ./evidence/phase4-20261213:/in/phase4-20261213:ro
+      - ./configs:/in/configs:ro
+      - ${RAW_DIR:-/nonexistent-raw-dir}:/in/raw-phase4:ro
+      - ./evidence/audit-phase4-independent:/audit:rw
+      - ./evidence/audit-phase4-independent/code:/audit_code:ro
