@@ -347,7 +347,7 @@ def _alarm_times(looks: list, threshold: float, refractory_ns: int = 1_000_000_0
 
 
 def fit_threshold(rows: list[dict], arm_id: str, worlds: dict[int, Any], deadline_ms: float,
-                  warmup_s: float) -> dict[str, Any]:
+                  warmup_s: float, target: float = FA_TARGET_PER_MIN) -> dict[str, Any]:
     """Smallest threshold whose calibration 95 % upper bound is <= 1 per idle minute."""
     looks_by_seed = {int(r["seed"]): r["arms"][arm_id]["looks"] for r in rows}
     z_all = np.asarray([z for looks in looks_by_seed.values() for _, z, *_ in looks
@@ -367,7 +367,7 @@ def fit_threshold(rows: list[dict], arm_id: str, worlds: dict[int, Any], deadlin
         ub = poisson_upper_rate(fa, idle / 60.0) if idle > 0 else float("inf")
         last = {"threshold": float(th), "false_alarms": int(fa), "idle_s": float(idle),
                 "fa_per_min": fa / (idle / 60.0), "fa_upper95_per_min": float(ub)}
-        if ub <= FA_TARGET_PER_MIN:
+        if ub <= target:
             last["reason"] = "calibration_upper95_at_most_1_per_min"
             return last
     return {"threshold": None, "reason": "no_candidate_meets_the_bound", "highest": last}

@@ -137,6 +137,11 @@ from .metrics import poisson_upper_rate, score_episode
 
 PREV_THRESHOLD_UNIFORM_N6_G180 = 3.4399830417362383   # controlled_cue_50pm calibration map
 GATE_A_BUDGET = 0.05
+# Calibration target: Garwood 95% upper bound on the calibration worlds. The qualification test is
+# a held-out upper bound <= 1, so calibrating at exactly 1 would make a nominal pass a coin flip;
+# 0.75 leaves a margin. Set before any validation world was read; the first freeze (target 1.0)
+# is kept as gate_a_freeze_superseded_target1p0.json.
+CAL_TARGET_UB = 0.75
 
 
 def _proxy_world(row: dict) -> SimpleNamespace:
@@ -289,13 +294,14 @@ def gate_a_freeze(root: Path, workers: int = 48) -> dict[str, Any]:
                                                  "cost": "realized slot fraction <= cap"},
                               "cohorts": {k: list(SEEDS[k]) for k in ("drift_dev", "drift_calibration", "drift_validation",
                                                                       "stationary_calibration", "stationary_validation")},
+                              "calibration_target_ub95_per_min": CAL_TARGET_UB,
                               "prior_regression_threshold": PREV_THRESHOLD_UNIFORM_N6_G180}
     for det in DETECTORS:
         rows = _cell(root, state, raw, "calibration_nominal", "drift_calibration", det, {}, GATE_A_BUDGET, workers)
         rows += _cell(root, state, raw, "calibration_nominal", "stationary_calibration", det, {}, GATE_A_BUDGET,
                       workers, stationary=True)
         worlds = {r["seed"]: _proxy_world(r) for r in rows}
-        per = {a.id: S.fit_threshold(rows, a.id, worlds, 200.0, 2.0) for a in GATE_ARMS}
+        per = {a.id: S.fit_threshold(rows, a.id, worlds, 200.0, 2.0, target=CAL_TARGET_UB) for a in GATE_ARMS}
         vals = [per[a.id]["threshold"] for a in GATE_ARMS]
         frozen["calibration"][det] = per
         frozen["thresholds"][det] = None if any(v is None for v in vals) else float(max(vals))

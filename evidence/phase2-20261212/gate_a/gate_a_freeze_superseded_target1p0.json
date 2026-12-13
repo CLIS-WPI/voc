@@ -1,0 +1,231 @@
+{
+  "calibration": {
+    "comp": {
+      "A": {
+        "fa_per_min": 0.8776037373807252,
+        "fa_upper95_per_min": 0.9680548323250193,
+        "false_alarms": 285,
+        "idle_s": 19484.876000000007,
+        "reason": "calibration_upper95_at_most_1_per_min",
+        "threshold": 3.368786958263792
+      },
+      "B": {
+        "fa_per_min": 0.8960796055361089,
+        "fa_upper95_per_min": 0.9874249144734464,
+        "false_alarms": 291,
+        "idle_s": 19484.876000000007,
+        "reason": "calibration_upper95_at_most_1_per_min",
+        "threshold": 3.3718038409015034
+      }
+    },
+    "orig": {
+      "A": {
+        "fa_per_min": 0.8930002941768782,
+        "fa_upper95_per_min": 0.9841972104008717,
+        "false_alarms": 290,
+        "idle_s": 19484.876000000007,
+        "reason": "calibration_upper95_at_most_1_per_min",
+        "threshold": 3.3231384262103454
+      },
+      "B": {
+        "fa_per_min": 0.8991589168953394,
+        "fa_upper95_per_min": 0.9906523644531183,
+        "false_alarms": 292,
+        "idle_s": 19484.876000000007,
+        "reason": "calibration_upper95_at_most_1_per_min",
+        "threshold": 3.3317435382303873
+      }
+    }
+  },
+  "classification": {
+    "cost": "realized slot fraction <= cap",
+    "fa": "pass: UB95<=1/min; fail: LB95>1/min; else uncertain; UB=max(Garwood, cluster bootstrap)",
+    "sensitivity": "pass: retention>=0.90 and CI-low>=0.80; fail: CI-high<0.90; else uncertain"
+  },
+  "cohorts": {
+    "drift_calibration": [
+      40100,
+      40499
+    ],
+    "drift_dev": [
+      40000,
+      40039
+    ],
+    "drift_validation": [
+      40500,
+      40899
+    ],
+    "stationary_calibration": [
+      40900,
+      41019
+    ],
+    "stationary_validation": [
+      41020,
+      41139
+    ]
+  },
+  "conditions": {
+    "busy_0.5": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "opportunity_busy_prob": 0.5
+        }
+      },
+      "reference": "busy"
+    },
+    "cap_2.5pct_partial_grants": {
+      "budget": 0.025,
+      "extra": {},
+      "reference": "cap2.5"
+    },
+    "clutter_x2": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "clutter_amplitude": 12.0
+        }
+      },
+      "reference": "nominal"
+    },
+    "clutter_x2_lo_p0.5": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "clutter_amplitude": 12.0,
+          "drift_hz": 0.5,
+          "drift_model": "common_lo"
+        }
+      },
+      "reference": "nominal"
+    },
+    "legacy_clutter_rotation_p0.5": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "drift_hz": 0.5
+        }
+      },
+      "reference": "nominal"
+    },
+    "lo_m0.1": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "drift_hz": -0.1,
+          "drift_model": "common_lo"
+        }
+      },
+      "reference": "nominal"
+    },
+    "lo_m0.5": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "drift_hz": -0.5,
+          "drift_model": "common_lo"
+        }
+      },
+      "reference": "nominal"
+    },
+    "lo_p0.1": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "drift_hz": 0.1,
+          "drift_model": "common_lo"
+        }
+      },
+      "reference": "nominal"
+    },
+    "lo_p0.5": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "drift_hz": 0.5,
+          "drift_model": "common_lo"
+        }
+      },
+      "reference": "nominal"
+    },
+    "lo_zero_exact": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "drift_hz": 0.0,
+          "drift_model": "common_lo"
+        }
+      },
+      "reference": "nominal"
+    },
+    "nominal": {
+      "budget": 0.05,
+      "extra": {},
+      "reference": "nominal"
+    },
+    "slow_motion": {
+      "budget": 0.05,
+      "extra": {
+        "robot": {
+          "speed_max_mps": 0.35
+        }
+      },
+      "reference": "slow"
+    },
+    "slow_motion_lo_m0.5": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "drift_hz": -0.5,
+          "drift_model": "common_lo"
+        },
+        "robot": {
+          "speed_max_mps": 0.35
+        }
+      },
+      "reference": "slow"
+    },
+    "slow_motion_lo_p0.5": {
+      "budget": 0.05,
+      "extra": {
+        "radio": {
+          "drift_hz": 0.5,
+          "drift_model": "common_lo"
+        },
+        "robot": {
+          "speed_max_mps": 0.35
+        }
+      },
+      "reference": "slow"
+    }
+  },
+  "model_hash": "0df463591bedeeb498e0fc151c9bb786e3b61690083dd057f3ca07f9459148db",
+  "offset_grid_hz": [
+    -1.0,
+    -0.875,
+    -0.75,
+    -0.625,
+    -0.5,
+    -0.375,
+    -0.25,
+    -0.125,
+    0.0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875,
+    1.0
+  ],
+  "prior_regression_threshold": 3.4399830417362383,
+  "protocol": "phase2-v1",
+  "source_sha": "27625ee870ab03ec50903cf9b9441ad0742c57c6",
+  "source_tree_hash": "5c829d03cc1cd72a425199ec80a4d7383cefeb77e4aa7b6323a6416f9b53fdbb",
+  "thresholds": {
+    "comp": 3.3718038409015034,
+    "orig": 3.3317435382303873,
+    "prior_regression_control": 3.4399830417362383
+  }
+}
