@@ -1109,3 +1109,54 @@ def stage_tables(root: Path, workers: int = 0) -> dict[str, Any]:
     return {"calibration_rows": len(cal), "fa_rows": len(fa),
             "max_fa_ub_A": max(float(r["fa_A_ub"]) for r in fa), "max_fa_ub_B": max(float(r["fa_B_ub"]) for r in fa),
             "unqualified_cells": sum(1 for r in fa if r["qualified_fa"] in ("False", "false"))}
+
+
+def stage_facts(root: Path, workers: int = 0) -> dict[str, Any]:
+    res = root / P.EVID / "results"
+    surf = _rows(res / "value_surface_primary.csv")
+    tuned = _rows(res / "value_surface_tuned_horizon_ablation.csv")
+    f: dict[str, Any] = {}
+    f["cells_primary"] = len(surf)
+    f["events_per_cell"] = int(surf[0]["events"])
+    f["max_abs_cost_diff_pp"] = max(abs(r["cost_diff_pp"]) for r in surf + tuned)
+    f["all_direct_cost_matched"] = all(str(r["cost_matched_direct"]) in ("True", "1.0", "true") for r in surf + tuned)
+    f["max_fa_ub_used"] = max(max(r["fa_A_ub"], r["fa_B_ub"]) for r in surf + tuned)
+    f["max_abs_sham_V_pp"] = max(abs(r["V_sham_pp"]) for r in surf + tuned)
+    f["sham_V_mean_pp"] = float(np.mean([r["V_sham_pp"] for r in surf if r["cue_reliability"] > 0]))
+    f["V_at_R0_pp"] = float(np.mean([r["V_pp"] for r in surf if r["cue_reliability"] == 0.0]))
+    def lst(rows, cond):
+        return sorted({r["lead_ms"] for r in rows if cond(r)})
+    f["fixed_heuristic_R1"] = {"supported_benefit_leads": lst(surf, lambda r: r["cue_reliability"] == 1 and r["class_direct"] == "supported_benefit"),
+                               "supported_harm_leads": lst(surf, lambda r: r["cue_reliability"] == 1 and r["class_direct"] == "supported_harm"),
+                               "peak_V_pp": max(r["V_pp"] for r in surf if r["cue_reliability"] == 1),
+                               "min_V_pp": min(r["V_pp"] for r in surf)}
+    f["lead_matched_R1"] = {"supported_benefit_leads": lst(tuned, lambda r: r["cue_reliability"] == 1 and r["class_direct"] == "supported_benefit"),
+                            "unresolved_leads": lst(tuned, lambda r: r["cue_reliability"] == 1 and r["class_direct"] == "unresolved"),
+                            "supported_harm_leads": lst(tuned, lambda r: r["class_direct"] == "supported_harm"),
+                            "V_range_pp": [min(r["V_pp"] for r in tuned if r["cue_reliability"] == 1), max(r["V_pp"] for r in tuned if r["cue_reliability"] == 1)]}
+    # delivery scaling: slope of V on R through the b0 intercept at fixed lead, plateau leads
+    sl = {}
+    for L in (100, 125, 150):
+        pts = sorted([(r["cue_reliability"], r["V_pp"]) for r in surf if r["lead_ms"] == L])
+        x = np.array([p[0] for p in pts]); y = np.array([p[1] for p in pts])
+        sl[str(L)] = {"slope_pp_per_unit_R": float(np.polyfit(x, y, 1)[0]), "r2": float(np.corrcoef(x, y)[0, 1] ** 2)}
+    f["delivery_linearity"] = sl
+    ident = []
+    for r in surf:
+        if r["cue_reliability"] == 1.0 and r["lead_ms"] in (-50, 0, 100, 150, 250):
+            ident.append({"cell": r["cell"], "V_pp": r["V_pp"], "n_A_fail_B_succeed": r["n_A_fail_B_succeed"],
+                          "n_A_succeed_B_fail": r["n_A_succeed_B_fail"], "events": r["events"],
+                          "V_from_counts_pp": 100.0 * (r["n_A_fail_B_succeed"] - r["n_A_succeed_B_fail"]) / r["events"]})
+    f["identity_check"] = ident
+    # all-event availability of leads in the natural task-driven stream
+    ev = _rows(res / "per_event_task_driven.csv")
+    nat = [r for r in ev if r["cell"].endswith("_D0")]
+    n = len(nat)
+    f["task_driven_natural"] = {"eligible_events": n,
+                                "input_lead_available_fraction_of_all": {str(L): sum(1 for r in nat if r["input_lead_ms"] != "" and r["input_lead_ms"] >= L) / n for L in (0, 50, 100, 150, 200, 250, 300)},
+                                "missing_fraction": sum(1 for r in nat if r["input_lead_ms"] == "") / n}
+    ho = _rows(res / "boundary_heldout_eval.csv")
+    f["heldout_controlled_cap5_deadline200"] = [{"cell": r["cell"], "V": r["V_pp"], "V_hat": r["V_hat"]} for r in ho
+                                                if r["kind"] == "controlled" and r["cap"] == 0.05 and r["deadline_ms"] == 200.0]
+    S._write(res / "key_facts.json", f)
+    return f

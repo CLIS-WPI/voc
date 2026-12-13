@@ -1,0 +1,12 @@
+{
+  "commands": ["make test-cpu", "make test-gpu", "make test-failure", "make test-select TESTS=tests/test_phase2.py"],
+  "compose_project": "voc-glrt",
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "baseline_at_start_of_phase_2": {"cpu": "95 passed, 1 skipped, 2 deselected", "gpu": "2 passed", "failure": "2 passed"},
+  "final": {"cpu": "118 passed, 1 skipped, 2 deselected", "gpu": "2 passed", "failure": "2 passed"},
+  "new_tests": "23 tests in tests/test_phase2.py (stream v2, lead rows and edge cases, audit partition, no-prior and future/label invariance, drift models, compensation, threshold-independent scheduling, placement horizon override)",
+  "no_existing_test_changed": true,
+  "skipped": "1 test skipped by the repository itself (an acceptance check reporting BLOCKED, or the packaged power table absent in this runtime); unchanged from baseline",
+  "deselected": "2 tests carry the `gpu` marker and are deselected by `test --kind cpu`; they are executed by `make test-gpu` (2 passed)",
+  "logs": "tests/*.log"
+}
