@@ -83,3 +83,12 @@ change any primary endpoint, threshold, cohort or cell.
 availability only, so a delay of at least a window length removes the packets from that window: delay
 100 ms empties the 25 and 100 ms windows and almost no cue fires. The delayed task-driven cells therefore
 test "stale features", not a pure time shift; the controlled stream (v2) is the clean lead manipulation.
+
+## Amendment 2 (task-driven placement horizon; written before the sweep is run)
+
+At the natural task-driven stream the cue lead is about 250 ms (median input lead, manipulation check;
+no outcome), outside the fixed heuristic's window. To ask whether the natural stream can help at all, the
+placement horizon is swept on `dev_task_driven` (natural stream, no added delay) over
+{200 (default), 266, 316, 366, 416} ms; the horizon with the largest V_pp is chosen (ties: the smaller)
+and is then evaluated once on the untouched `dev_heldout_td` worlds against the held-out baseline. No
+other quantity is tuned. The selection uses development outcomes by design; the held-out cohort is the test.

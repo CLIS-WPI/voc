@@ -273,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.stage == "freeze":
             res = G.freeze(root, workers=a.workers)
             _print({"thresholds": res["thresholds"]})
-        elif a.stage in ("reduce", "heldout", "heldout_run", "lock", "report", "recompute", "pilot_report"):
+        elif a.stage in ("reduce", "heldout", "heldout_run", "td_horizon_eval", "tables", "lock", "report", "recompute", "pilot_report"):
             _print(getattr(G, "stage_" + a.stage)(root, workers=a.workers))
         else:
             _print(G.run_stage(root, a.stage, workers=a.workers))

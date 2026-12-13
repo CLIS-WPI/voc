@@ -58,6 +58,7 @@ class Cell:
     traffic: tuple = ()                 # (key, value) pairs
     role: str = "assisted"              # "assisted" (B,S) | "baseline" (A + frontier)
     tuned: bool = False                 # ablation: placement horizon set to the true lead of the cell
+    horizon_ms: float | None = None     # explicit placement-horizon override (task-driven horizon sweep)
 
     @property
     def extra(self) -> dict[str, Any]:
@@ -71,6 +72,8 @@ class Cell:
     def arms(self) -> list[S.Arm]:
         if self.role == "baseline":
             return SENSING
+        if self.horizon_ms is not None:
+            return [replace(a, horizon_ms=float(self.horizon_ms)) for a in ASSISTED]
         if self.tuned:
             # the look STARTS at the nominal onset: cue time + lead (the look is 66 ms long)
             h = max(0.0, float(dict(self.traffic)["lead_ms"])) + 66.0
@@ -103,9 +106,9 @@ def baseline_cell(mode: str, cohort: str, cap: float) -> Cell:
     return Cell(cell_name(mode, cohort, cap) + "_baseline", mode, cohort, cap, (), "baseline")
 
 
-def td_cell(cohort: str, cap: float, delay: float) -> Cell:
-    return Cell(cell_name("TASK_DRIVEN", cohort, cap, delay=delay), "TASK_DRIVEN", cohort, cap,
-                (("added_delay_ms", float(delay)),))
+def td_cell(cohort: str, cap: float, delay: float, horizon: float | None = None) -> Cell:
+    nm = cell_name("TASK_DRIVEN", cohort, cap, delay=delay) + ("" if horizon is None else f"_H{horizon:g}")
+    return Cell(nm, "TASK_DRIVEN", cohort, cap, (("added_delay_ms", float(delay)),), horizon_ms=horizon)
 
 
 # ------------------------------------------------------------------ running and storage
@@ -379,6 +382,8 @@ def cells_for(stage: str) -> list[Cell]:
         return [cc_cell(pc, 0.025, L, R) for L in (0, 50, 100, 200) for R in (0.5, 1.0)]
     if stage == "tuned":      # ablation: placement horizon equal to the true lead
         return [cc_cell(pc, cap, L, R, 1.0, True) for L in LEADS_MS for R in (0.5, 1.0)]
+    if stage == "td_horizon":     # development sweep of the placement horizon on the natural task-driven stream
+        return [td_cell("dev_task_driven", cap, 0, h) for h in TD_HORIZONS_MS]
     if stage == "taskdriven":
         return [td_cell("dev_task_driven", cap, d) for d in DELAYS_MS]
     raise ValueError(stage)
@@ -692,6 +697,7 @@ HELDOUT_LEADS = (-25, 10, 40, 90, 135, 175, 225)
 HELDOUT_RELS = (0.4, 0.9)
 HELDOUT_CAP25 = ((40, 0.9), (90, 0.9), (135, 0.9), (225, 0.9))
 HELDOUT_TD_DELAYS = (0, 50, 100)
+TD_HORIZONS_MS = (200.0, 266.0, 316.0, 366.0, 416.0)
 PARAM_NAMES = ("a", "l1", "dw", "w", "c", "b0", "kappa", "c_lo", "dl0")
 PARAM_BOUNDS = ((0.0, -200.0, 10.0, 3.0, 0.0, -5.0, 0.05, 0.0, 30.0), (1.5, 250.0, 400.0, 80.0, 1.5, 5.0, 3.0, 1.5, 300.0))
 LOCKED_SIGNS = {"a": "+", "dw": "+", "w": "+", "c": "+", "c_lo": "+", "dl0": "+", "kappa": "+"}
@@ -898,3 +904,208 @@ def stage_heldout(root: Path, workers: int = 0) -> dict[str, Any]:
                                              "predicted": cross([r["V_hat"] for r in sub])}
     S._write(out.parent / "boundary_heldout_summary.json", summ)
     return summ
+
+
+def stage_td_horizon_eval(root: Path, workers: int = 56) -> dict[str, Any]:
+    """Select the placement horizon on dev_task_driven, evaluate it once on dev_heldout_td."""
+    out = root / P.EVID / "results"
+    tdb = compact(root, baseline_cell("TASK_DRIVEN", "dev_task_driven", 0.05))
+    idx = boot_index(len(tdb["seeds"]), 10_000)
+    dev = surface(root, cells_for("td_horizon"), tdb, 200.0, idx)
+    _write_csv(out / "task_driven_horizon_sweep_dev.csv", dev)
+    best = max(zip(TD_HORIZONS_MS, dev), key=lambda t: (round(t[1]["V_pp"], 9), -t[0]))
+    H = best[0]
+    st = states(root)
+    ho_cell = td_cell("dev_heldout_td", 0.05, 0, H)
+    compact(root, ho_cell, run_cell(root, st["TASK_DRIVEN"], ho_cell, None, workers))
+    hb = compact(root, baseline_cell("TASK_DRIVEN", "dev_heldout_td", 0.05))
+    hrows = surface(root, [td_cell("dev_heldout_td", 0.05, 0), ho_cell], hb, 200.0,
+                    boot_index(len(hb["seeds"]), 10_000))
+    _write_csv(out / "task_driven_horizon_heldout.csv", hrows)
+    summ = {"selected_horizon_ms": H, "rule": "max V_pp on dev_task_driven, ties -> smaller",
+            "dev": [{"horizon_ms": h, "V_pp": r["V_pp"], "ci": [r["V_ci95_low"], r["V_ci95_high"]],
+                     "recall": r["manip_event_recall_triggered"], "missing": r["manip_missing_fraction"]}
+                    for h, r in zip(TD_HORIZONS_MS, dev)],
+            "heldout": [{"cell": r["cell"], "V_pp": r["V_pp"], "ci": [r["V_ci95_low"], r["V_ci95_high"]],
+                         "p_fail_A": r["p_fail_A"], "p_fail_B": r["p_fail_B"], "sham_V": r["V_sham_pp"],
+                         "V_vs_frontier_pp": r["V_vs_frontier_pp"], "cost_diff_pp": r["cost_diff_pp"],
+                         "fa_B_ub": r["fa_B_ub"]} for r in hrows]}
+    S._write(out / "task_driven_horizon_summary.json", summ)
+    return summ
+
+
+# ------------------------------------------------------------------------------- figures
+
+def _rows(path: Path) -> list[dict]:
+    return [{k: (float(v) if v not in ("", None) and _isnum(v) else v) for k, v in r.items()} for r in _read_csv(path)]
+
+
+def _isnum(v: str) -> bool:
+    try:
+        float(v)
+        return True
+    except ValueError:
+        return False
+
+
+def stage_report(root: Path, workers: int = 0) -> dict[str, Any]:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    matplotlib.rcParams.update({"pdf.fonttype": 42, "font.size": 8, "axes.grid": True, "grid.alpha": 0.25,
+                                "figure.dpi": 100})
+    res = root / P.EVID / "results"
+    fig_dir = root / P.EVID / "figures"
+    fig_dir.mkdir(parents=True, exist_ok=True)
+    out: dict[str, str] = {}
+
+    def save(fig, name, rows):
+        fig.savefig(fig_dir / f"{name}.pdf", bbox_inches="tight")
+        prev = root / P.RAW / "preview"
+        prev.mkdir(parents=True, exist_ok=True)
+        fig.savefig(prev / f"{name}.png", dpi=110, bbox_inches="tight")
+        plt.close(fig)
+        _write_csv(fig_dir / f"{name}.csv", rows)
+        out[name] = "ok"
+
+    surf = _rows(res / "value_surface_primary.csv")
+    tuned = _rows(res / "value_surface_tuned_horizon_ablation.csv")
+
+    # 1. heat map of V over lead x delivery probability
+    leads = sorted({r["lead_ms"] for r in surf}); rels = sorted({r["cue_reliability"] for r in surf})
+    Z = np.array([[next(r["V_pp"] for r in surf if r["lead_ms"] == L and r["cue_reliability"] == R) for L in leads] for R in rels])
+    fig, ax = plt.subplots(figsize=(6.4, 2.6))
+    im = ax.imshow(Z, origin="lower", aspect="auto", cmap="RdBu", vmin=-25, vmax=25)
+    ax.set_xticks(range(len(leads)), [f"{int(L)}" for L in leads]); ax.set_yticks(range(len(rels)), [f"{R:g}" for R in rels])
+    for i, R in enumerate(rels):
+        for j, L in enumerate(leads):
+            r = next(r for r in surf if r["lead_ms"] == L and r["cue_reliability"] == R)
+            mark = {"supported_benefit": "+", "supported_harm": "-"}.get(r["class_direct"], "")
+            ax.text(j, i, f"{r['V_pp']:.0f}{mark}", ha="center", va="center", fontsize=6)
+    ax.set_xlabel("assigned cue lead (ms)"); ax.set_ylabel("delivery probability"); ax.grid(False)
+    fig.colorbar(im, ax=ax, label="V (pp), fixed horizon placement")
+    ax.set_title("Value of scheduling-only cues; +/- = supported benefit/harm (simultaneous 95%)", fontsize=8)
+    save(fig, "fig1_value_surface", [{k: r[k] for k in ("cell", "lead_ms", "cue_reliability", "V_pp", "V_ci95_low", "V_ci95_high",
+                                                          "sup_t_low", "sup_t_high", "class_direct")} for r in surf])
+
+    # 2. lead sweep: fixed heuristic vs lead-matched placement
+    fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.7), sharey=True)
+    rows2 = []
+    for ax, R in zip(axes, (0.5, 1.0)):
+        for lab, data, col in (("fixed 200 ms horizon", surf, "C3"), ("lead-matched placement (ablation)", tuned, "C0")):
+            d = sorted([r for r in data if r["cue_reliability"] == R], key=lambda r: r["lead_ms"])
+            x = np.array([r["lead_ms"] for r in d]); y = np.array([r["V_pp"] for r in d])
+            lo = np.array([r["sup_t_low"] for r in d]); hi = np.array([r["sup_t_high"] for r in d])
+            ax.plot(x, y, "o-", ms=3, color=col, label=lab); ax.fill_between(x, lo, hi, color=col, alpha=0.18)
+            rows2 += [{"delivery": R, "arm": lab, "lead_ms": a, "V_pp": b, "sup_t_low": c, "sup_t_high": e} for a, b, c, e in zip(x, y, lo, hi)]
+        ax.axhline(0, color="k", lw=0.6); ax.set_title(f"delivery probability {R:g}", fontsize=8); ax.set_xlabel("assigned cue lead (ms)")
+    axes[0].set_ylabel("V (pp), matched cost"); axes[0].legend(fontsize=6, loc="lower center")
+    save(fig, "fig2_lead_sweep", rows2)
+
+    # 3. budget and deadline panel
+    pan = _rows(res / "budget_deadline_panel.csv")
+    fig, axes = plt.subplots(2, 3, figsize=(7.0, 4.0), sharey=True)
+    rows3 = []
+    for i, cap in enumerate((0.05, 0.025)):
+        for j, d in enumerate(DEADLINES_MS):
+            ax = axes[i, j]
+            for R, col in ((0.5, "C1"), (1.0, "C3")):
+                s = sorted([r for r in pan if r["cap"] == cap and r["deadline_ms"] == d and r["cue_reliability"] == R], key=lambda r: r["lead_ms"])
+                x = [r["lead_ms"] for r in s]; y = [r["V_pp"] for r in s]
+                e = [[r["V_pp"] - r["V_ci95_low"] for r in s], [r["V_ci95_high"] - r["V_pp"] for r in s]]
+                ax.errorbar(x, y, yerr=e, fmt="o-", ms=3, color=col, capsize=2, label=f"R={R:g}")
+                rows3 += [{"cap": cap, "deadline_ms": d, "R": R, "lead_ms": a, "V_pp": b} for a, b in zip(x, y)]
+            ax.axhline(0, color="k", lw=0.6); ax.set_title(f"cap {cap * 100:g}%, deadline {d:g} ms", fontsize=7)
+            if i == 1: ax.set_xlabel("lead (ms)")
+            if j == 0: ax.set_ylabel("V (pp)")
+    axes[0, 0].legend(fontsize=6)
+    save(fig, "fig3_budget_deadline", rows3)
+
+    # 4. cost vs failure
+    cf = _rows(res / "cost_failure_controlled.csv"); cft = _rows(res / "cost_failure_task_driven.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.7))
+    for ax, data, title in ((axes[0], [r for r in cf if r["cell"].startswith("CC_dev_primary_cap5")], "controlled cue, cap 5%"),
+                            (axes[1], cft, "natural task-driven stream")):
+        fr = sorted([r for r in data if "@" not in r["arm"]], key=lambda r: r["cost_pct"])
+        ax.plot([r["cost_pct"] for r in fr], [r["p_fail_pct"] for r in fr], "k-o", ms=3, label="sensing-only frontier (P0..P360, A)")
+        b = [r for r in data if "@" in r["arm"]]
+        ax.scatter([r["cost_pct"] for r in b], [r["p_fail_pct"] for r in b], s=6, c="C3", alpha=0.6, label="assisted B cells")
+        ax.set_xscale("log"); ax.set_xlabel("realized slot cost (%)"); ax.set_title(title, fontsize=8)
+    axes[0].set_ylabel("failure probability (%)"); axes[0].legend(fontsize=6)
+    save(fig, "fig4_cost_failure", [{k: r[k] for k in ("cell", "arm", "cost_pct", "p_fail_pct", "p_fail_ci_low", "p_fail_ci_high")} for r in cf + cft])
+
+    # 5. manipulation check: achieved vs assigned lead, recall vs delivery
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.5))
+    s1 = [r for r in surf if r["cue_reliability"] == 1.0]
+    axes[0].plot([r["lead_ms"] for r in s1], [r["manip_input_lead_ms_median"] for r in s1], "o", ms=3)
+    axes[0].plot([-100, 250], [-100, 250], "k--", lw=0.6)
+    axes[0].set_xlabel("assigned lead (ms)"); axes[0].set_ylabel("median achieved input lead (ms)")
+    for L, col in ((100, "C0"), (150, "C1")):
+        s = sorted([r for r in surf if r["lead_ms"] == L], key=lambda r: r["cue_reliability"])
+        axes[1].plot([r["cue_reliability"] for r in s], [r["manip_event_recall_triggered"] for r in s], "o-", ms=3, color=col, label=f"lead {L} ms")
+    axes[1].plot([0, 1], [0, 1], "k--", lw=0.6); axes[1].set_xlabel("assigned delivery probability"); axes[1].set_ylabel("events with a triggered look"); axes[1].legend(fontsize=6)
+    save(fig, "fig5_manipulation_checks", [{k: r[k] for k in ("cell", "lead_ms", "cue_reliability", "manip_input_lead_ms_median", "manip_event_recall_triggered", "manip_missing_fraction")} for r in surf])
+
+    # 6. boundary model: held-out predicted vs observed
+    ho = _rows(res / "boundary_heldout_eval.csv")
+    fig, ax = plt.subplots(figsize=(3.4, 3.2))
+    for kind, col in (("controlled", "C0"), ("task_driven", "C3")):
+        s = [r for r in ho if r["kind"] == kind]
+        ax.errorbar([r["V_hat"] for r in s], [r["V_pp"] for r in s], yerr=[[r["V_pp"] - r["V_ci95_low"] for r in s], [r["V_ci95_high"] - r["V_pp"] for r in s]],
+                    fmt="o", ms=3, color=col, alpha=0.7, label=kind, lw=0.5)
+    ax.plot([-30, 30], [-30, 30], "k--", lw=0.6); ax.set_xlabel("locked-model prediction (pp)"); ax.set_ylabel("observed V on untouched worlds (pp)"); ax.legend(fontsize=6)
+    save(fig, "fig6_boundary_heldout", [{k: r[k] for k in ("kind", "cell", "deadline_ms", "V_hat", "V_pp", "V_ci95_low", "V_ci95_high")} for r in ho])
+
+    # 7. task-driven: lead distribution and horizon sweep
+    ev = _rows(res / "per_event_task_driven.csv")
+    nat = [r["input_lead_ms"] for r in ev if r["cell"].endswith("_D0") and r["input_lead_ms"] != ""]
+    sw = _rows(res / "task_driven_horizon_sweep_dev.csv"); hh = _rows(res / "task_driven_horizon_heldout.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.5))
+    axes[0].hist(nat, bins=20, color="C2"); axes[0].set_xlabel("input lead of cue, natural task-driven stream (ms)"); axes[0].set_ylabel("events")
+    H = list(TD_HORIZONS_MS)
+    axes[1].errorbar(H, [r["V_pp"] for r in sw], yerr=[[r["V_pp"] - r["V_ci95_low"] for r in sw], [r["V_ci95_high"] - r["V_pp"] for r in sw]], fmt="o-", ms=3, capsize=2, label="development")
+    axes[1].axhline(0, color="k", lw=0.6)
+    sel = json.loads((res / "task_driven_horizon_summary.json").read_text())["selected_horizon_ms"]
+    r2 = hh[1]
+    axes[1].errorbar([sel + 6], [r2["V_pp"]], yerr=[[r2["V_pp"] - r2["V_ci95_low"]], [r2["V_ci95_high"] - r2["V_pp"]]], fmt="s", color="C3", capsize=2, label="held-out (selected)")
+    axes[1].set_xlabel("placement horizon (ms)"); axes[1].set_ylabel("V (pp)"); axes[1].legend(fontsize=6)
+    save(fig, "fig7_task_driven", [{"input_lead_ms": x} for x in nat] + [{"horizon_ms": h, "V_pp": r["V_pp"], "set": "dev"} for h, r in zip(H, sw)] + [{"horizon_ms": sel, "V_pp": r2["V_pp"], "set": "heldout"}])
+    return out
+
+
+def stage_tables(root: Path, workers: int = 0) -> dict[str, Any]:
+    res = root / P.EVID / "results"
+    fz = load_freeze(root)
+    rows = []
+    for mode, d in fz["grids"].items() if "grids" in fz and isinstance(fz.get("grids"), dict) and False else []:
+        pass
+    cal = []
+    for mode, spec in fz["calibration"].items() if "calibration" in fz else []:
+        for arm, v in spec["per_arm"].items():
+            cal.append({"mode": mode, "arm": arm, **v})
+    if not cal:                                           # fall back to the structure found in the freeze file
+        def walk(o, path=()):
+            if isinstance(o, dict):
+                if "fa_upper95_per_min" in o and "threshold" in o:
+                    cal.append({"mode": path[-3] if len(path) >= 3 else "", "arm": path[-1], **o})
+                else:
+                    for k, v in o.items():
+                        walk(v, path + (k,))
+        walk(fz)
+    _write_csv(res / "detector_calibration_primary.csv", cal)
+    fa = []
+    for name in ("value_surface_primary.csv", "value_surface_tuned_horizon_ablation.csv", "false_trigger_slice.csv",
+                 "budget_deadline_panel.csv", "task_driven_value.csv", "boundary_heldout_eval.csv"):
+        p = res / name
+        if not p.exists():
+            continue
+        for r in _read_csv(p):
+            keep = {k: v for k, v in r.items() if k in ("cell", "cap", "deadline_ms", "fa_A_rate", "fa_A_ub", "fa_B_rate",
+                                                        "fa_B_ub", "fa_alarms_A", "fa_alarms_B", "idle_min", "qualified_fa",
+                                                        "manip_false_triggers_per_idle_min")}
+            if "fa_B_ub" in keep:
+                fa.append({"source": name, **keep})
+    _write_csv(res / "fa_exposure_primary.csv", fa)
+    return {"calibration_rows": len(cal), "fa_rows": len(fa),
+            "max_fa_ub_A": max(float(r["fa_A_ub"]) for r in fa), "max_fa_ub_B": max(float(r["fa_B_ub"]) for r in fa),
+            "unqualified_cells": sum(1 for r in fa if r["qualified_fa"] in ("False", "false"))}
