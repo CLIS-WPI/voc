@@ -66,3 +66,20 @@ Forbidden: 1000-1029, 2000-2009, 3000-3009, 4000-4119, 4200-4239, 4300-4419, 500
 * Boundary model fitted on `dev_primary` only, coefficients and signs locked in
   `boundary_lock.json` before `dev_heldout` is read; evaluated in pp error and sign accuracy against a
   constant baseline.
+
+## Amendment 1 (recorded after reading the end-aligned ablation; primary grid unchanged)
+
+The first "tuned" definition (look *ends* at the nominal onset, horizon = max(lead, 0)) was mis-specified:
+a look that ends at the onset contains almost no post-onset samples, so it was worse than the fixed
+heuristic at long leads. The mechanistically correct tuned placement starts the 66 ms look at the nominal
+onset (horizon = max(lead, 0) + 66 ms). The first result is kept as
+`results/value_surface_tuned_end_aligned_SUPERSEDED.csv` (raw cells `*_tuned` are untouched); the
+start-aligned ablation (`*_tunedstart`) replaces it. This is an exploratory secondary arm; it does not
+change any primary endpoint, threshold, cohort or cell.
+
+## Known interaction (task-driven added delay)
+
+`window_features` keys its trailing windows (25, 100, 500 ms) on observation time. An added delay moves
+availability only, so a delay of at least a window length removes the packets from that window: delay
+100 ms empties the 25 and 100 ms windows and almost no cue fires. The delayed task-driven cells therefore
+test "stale features", not a pure time shift; the controlled stream (v2) is the clean lead manipulation.

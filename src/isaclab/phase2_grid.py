@@ -72,7 +72,8 @@ class Cell:
         if self.role == "baseline":
             return SENSING
         if self.tuned:
-            h = max(0.0, float(dict(self.traffic)["lead_ms"]))
+            # the look STARTS at the nominal onset: cue time + lead (the look is 66 ms long)
+            h = max(0.0, float(dict(self.traffic)["lead_ms"])) + 66.0
             return [replace(a, horizon_ms=h) for a in ASSISTED]
         return ASSISTED
 
@@ -88,7 +89,7 @@ def cell_name(mode: str, cohort: str, cap: float, lead=None, rel=None, fm=None, 
     if delay is not None:
         parts.append(f"D{delay:g}")
     if tuned:
-        parts.append("tuned")
+        parts.append("tunedstart")
     return "_".join(parts)
 
 
@@ -550,3 +551,350 @@ def stage_pilot_report(root: Path, workers: int = 0) -> dict[str, Any]:
             "manip_late_cues", "V_sham_pp", "fa_B_ub", "class_pointwise")
     return {"invariants": inv, "rows": [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()
                                          if k in keep} for r in rows]}
+
+
+def audit_events(rec: dict, timely_b: dict[str, set]) -> list[dict]:
+    """Lead-audit event rows (ns) of arm B for one cell, with the final outcome attached."""
+    out = []
+    for s in rec["seeds"]:
+        for e in rec["audit"]["B"][str(s)]["events"]:
+            out.append({**e, "seed": s, "timely": e["event_index"] in timely_b[str(s)]})
+    return out
+
+
+def cell_audit(root: Path, cell: Cell, th: dict[str, float], deadline_ms: float) -> tuple[list[dict], list[dict]]:
+    rec = compact(root, cell)
+    pb = per_world(rec, "B", th[ARM_B.group], deadline_ms)
+    tb = {str(r["seed"]): set(r["timely_idx"]) for r in pb}
+    return audit_events(rec, tb), [{**t, "seed": s} for s in rec["seeds"] for t in rec["audit"]["B"][str(s)]["triggers"]]
+
+
+def lead_tables(root: Path, cells: list[Cell], deadline_ms: float = 200.0) -> tuple[list[dict], list[dict], list[dict]]:
+    th = _th(root, cells[0].mode)
+    avail, funnel, stream = [], [], []
+    for c in cells:
+        ev, trig = cell_audit(root, c, th, deadline_ms)
+        for key in ("input_lead_ns", "actionable_lead_ns", "placement_lead_ns"):
+            for r in LA.lead_availability(ev, key):
+                avail.append({"cell": c.name, **r})
+        funnel.append({"cell": c.name, **LA.path_counts(ev)})
+        stream += [{"cell": c.name, **t} for t in trig]
+    return avail, funnel, stream
+
+
+def cost_failure(root: Path, base: dict, cells: list[Cell], deadline_ms: float, idx: np.ndarray) -> list[dict]:
+    th = _th(root, cells[0].mode if cells else base_mode(base))
+    rows = []
+
+    def one(rec, arm, label, group):
+        pw = per_world(rec, arm, th[group], deadline_ms)
+        e, t = vec(pw)
+        cost = np.array([r["realized"] for r in pw])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            fb = 100 * (1 - t[idx].sum(1) / e[idx].sum(1))
+        lo, hi = pointwise(fb)
+        rows.append({"cell": rec["cell"], "arm": label, "cost_pct": 100 * cost.mean(),
+                     "p_fail_pct": 100 * (1 - t.sum() / e.sum()), "p_fail_ci_low": lo, "p_fail_ci_high": hi,
+                     "events": int(e.sum())})
+
+    for a in SENSING:
+        one(base, a.id, a.id, a.group)
+    for c in cells:
+        one(compact(root, c), "B", "B@" + c.name, ARM_B.group)
+    return rows
+
+
+def base_mode(base: dict) -> str:
+    return "TASK_DRIVEN" if "TD_" in base["cell"] else "CONTROLLED_CUE"
+
+
+def _drop(rows: list[dict], *keys: str) -> list[dict]:
+    return [{k: v for k, v in r.items() if k not in keys} for r in rows]
+
+
+def stage_reduce(root: Path, workers: int = 0) -> dict[str, Any]:
+    out = root / P.EVID / "results"
+    pc = "dev_primary"
+    base5 = compact(root, baseline_cell("CONTROLLED_CUE", pc, 0.05))
+    base25 = compact(root, baseline_cell("CONTROLLED_CUE", pc, 0.025))
+    n = len(base5["seeds"])
+    idx = boot_index(n, 10_000)
+    summary: dict[str, Any] = {"bootstrap_replicates": 10_000, "worlds": n}
+
+    grid = cells_for("grid")
+    rows = surface(root, grid, base5, 200.0, idx)
+    _write_csv(out / "value_surface_primary.csv", rows)
+    summary["grid_classes"] = {k: sum(1 for r in rows if r["class_direct"] == k) for k in
+                               ("supported_benefit", "supported_harm", "unresolved", "unqualified", "infeasible")}
+    summary["sup_t_crit"] = rows[0]["sup_t_crit"]
+    _write_csv(out / "manipulation_checks_primary.csv",
+               [{k: v for k, v in r.items() if k in ("cell", "lead_ms", "cue_reliability", "false_cue_multiplier")
+                 or k.startswith("manip_")} for r in rows])
+    av, fu, st = lead_tables(root, grid)
+    _write_csv(out / "lead_availability_by_cell.csv", av)
+    _write_csv(out / "funnel_by_cell.csv", fu)
+    _write_csv(out / "cue_stream_primary.csv", st)
+    _write_csv(out / "per_world_primary.csv", world_rows(root, grid, base5, 200.0))
+    _write_csv(out / "per_event_primary.csv", event_rows(root, grid, base5, 200.0))
+
+    tuned = cells_for("tuned")
+    trows = surface(root, tuned, base5, 200.0, idx)
+    _write_csv(out / "value_surface_tuned_horizon_ablation.csv", trows)
+
+    fa = cells_for("fa_slice")
+    frows = surface(root, fa, base5, 200.0, idx)
+    _write_csv(out / "false_trigger_slice.csv", frows)
+
+    panel: list[dict] = []
+    for cap, base in ((0.05, base5), (0.025, base25)):
+        pcells = [cc_cell(pc, cap, L, R) for L in (0, 50, 100, 200) for R in (0.5, 1.0)]
+        for d in DEADLINES_MS:
+            for r in surface(root, pcells, base, d, idx):
+                panel.append(r)
+    _write_csv(out / "budget_deadline_panel.csv", panel)
+
+    cf = cost_failure(root, base5, grid, 200.0, idx)
+    cf += cost_failure(root, base25, [cc_cell(pc, 0.025, L, R) for L in (0, 50, 100, 200) for R in (0.5, 1.0)], 200.0, idx)
+    _write_csv(out / "cost_failure_controlled.csv", cf)
+
+    # task-driven
+    tdb = compact(root, baseline_cell("TASK_DRIVEN", "dev_task_driven", 0.05))
+    tcells = cells_for("taskdriven")
+    tr = surface(root, tcells, tdb, 200.0, boot_index(len(tdb["seeds"]), 10_000))
+    _write_csv(out / "task_driven_value.csv", tr)
+    tav, tfu, tst = lead_tables(root, tcells)
+    _write_csv(out / "task_driven_lead_availability.csv", tav)
+    _write_csv(out / "task_driven_funnel.csv", tfu)
+    _write_csv(out / "task_driven_cue_stream.csv", tst)
+    _write_csv(out / "cost_failure_task_driven.csv", cost_failure(root, tdb, tcells, 200.0,
+                                                               boot_index(len(tdb["seeds"]), 10_000)))
+    _write_csv(out / "per_event_task_driven.csv", event_rows(root, tcells, tdb, 200.0))
+    summary["task_driven"] = [{k: r[k] for k in ("cell", "V_pp", "V_ci95_low", "V_ci95_high", "class_pointwise",
+                                                 "manip_input_lead_ms_median", "manip_missing_fraction")}
+                              for r in tr]
+    S._write(out / "reduce_summary.json", summary)
+    return summary
+
+
+# ------------------------------------------------------------------------- boundary model
+#
+# V_hat = b0 + 100 * R * pA * kappa^[cap = 2.5%] * G(L - (200 - D))
+#   G(x) = a S((x-l1)/w) S((l2-x)/w) - c S((x-l2)/w) - c_lo S((l1-x)/w) S((x-l0)/w),  l0 = l1 - dl0,  S = logistic.
+# pA is the observed cue-disabled failure probability of the SAME worlds at (D, cap) (a measured
+# covariate of the baseline arm, never an outcome of B). a = fraction of A's failures averted on
+# the plateau, [l1, l2] = the lead window in which the fixed look placement covers the onset
+# (the look is placed 134-200 ms after the cue and completes ~D after onset), c = fraction of A's
+# failures added by the schedule displacement when the cue is too early, b0 = effect with no cue.
+# The deadline enters only through the shift (200 - D): a look finishing at a fixed delay after the
+# cue meets a shorter deadline only for proportionally later onsets.
+
+HELDOUT_LEADS = (-25, 10, 40, 90, 135, 175, 225)
+HELDOUT_RELS = (0.4, 0.9)
+HELDOUT_CAP25 = ((40, 0.9), (90, 0.9), (135, 0.9), (225, 0.9))
+HELDOUT_TD_DELAYS = (0, 50, 100)
+PARAM_NAMES = ("a", "l1", "dw", "w", "c", "b0", "kappa", "c_lo", "dl0")
+PARAM_BOUNDS = ((0.0, -200.0, 10.0, 3.0, 0.0, -5.0, 0.05, 0.0, 30.0), (1.5, 250.0, 400.0, 80.0, 1.5, 5.0, 3.0, 1.5, 300.0))
+LOCKED_SIGNS = {"a": "+", "dw": "+", "w": "+", "c": "+", "c_lo": "+", "dl0": "+", "kappa": "+"}
+
+
+def _S(x: np.ndarray) -> np.ndarray:
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -60, 60)))
+
+
+def G(x: np.ndarray, p: dict[str, float]) -> np.ndarray:
+    l2 = p["l1"] + p["dw"]
+    l0 = p["l1"] - p["dl0"]
+    return (p["a"] * _S((x - p["l1"]) / p["w"]) * _S((l2 - x) / p["w"]) - p["c"] * _S((x - l2) / p["w"])
+            - p["c_lo"] * _S((p["l1"] - x) / p["w"]) * _S((x - l0) / p["w"]))
+
+
+def predict(p: dict[str, float], lead, rel, deadline, cap, p_fail_a):
+    lead, rel, deadline, cap, pa = (np.asarray(v, float) for v in (lead, rel, deadline, cap, p_fail_a))
+    kap = np.where(cap < 0.04, p["kappa"], 1.0)
+    return p["b0"] + 100.0 * rel * pa * kap * G(lead - (200.0 - deadline), p)
+
+
+def _points(root: Path) -> list[dict]:
+    res = root / P.EVID / "results"
+    pts = []
+    for name in ("value_surface_primary.csv", "budget_deadline_panel.csv", "false_trigger_slice.csv"):
+        for r in _read_csv(res / name):
+            pts.append({"src": name, "cell": r["cell"], "lead": float(r["lead_ms"]), "rel": float(r["cue_reliability"]),
+                        "fm": float(r.get("false_cue_multiplier", 1.0) or 1.0), "deadline": float(r["deadline_ms"]),
+                        "cap": float(r["cap"]), "pA": float(r["p_fail_A"]), "V": float(r["V_pp"]),
+                        "se": max((float(r["V_ci95_high"]) - float(r["V_ci95_low"])) / 3.92, 0.75)})
+    return pts
+
+
+def _read_csv(path: Path) -> list[dict]:
+    import csv
+    with path.open() as f:
+        return list(csv.DictReader(f))
+
+
+def fit_boundary(pts: list[dict], seed: int = 20261212) -> dict[str, Any]:
+    from scipy.optimize import least_squares
+    lead = np.array([p["lead"] for p in pts]); rel = np.array([p["rel"] for p in pts])
+    dl = np.array([p["deadline"] for p in pts]); cap = np.array([p["cap"] for p in pts])
+    pa = np.array([p["pA"] for p in pts]); v = np.array([p["V"] for p in pts]); se = np.array([p["se"] for p in pts])
+    lo, hi = np.array(PARAM_BOUNDS[0]), np.array(PARAM_BOUNDS[1])
+
+    def resid(x):
+        p = dict(zip(PARAM_NAMES, x))
+        return (predict(p, lead, rel, dl, cap, pa) - v) / se
+
+    rng = np.random.default_rng(seed)
+    best = None
+    for _ in range(60):
+        x0 = lo + (hi - lo) * rng.random(len(lo))
+        x0[1] = rng.uniform(-50, 120)
+        x0[2] = rng.uniform(40, 200)
+        try:
+            r = least_squares(resid, x0, bounds=(lo, hi), max_nfev=400)
+        except Exception:
+            continue
+        if best is None or r.cost < best.cost:
+            best = r
+    p = dict(zip(PARAM_NAMES, (float(t) for t in best.x)))
+    pred = predict(p, lead, rel, dl, cap, pa)
+    return {"params": p, "chi2": float(2 * best.cost), "n": len(pts), "rmse_pp": float(np.sqrt(np.mean((pred - v) ** 2))),
+            "pred": pred.tolist()}
+
+
+def stage_lock(root: Path, workers: int = 0) -> dict[str, Any]:
+    out = root / P.EVID / "results"
+    pts = _points(root)
+    fit = fit_boundary(pts)
+    v = np.array([p["V"] for p in pts])
+    const = float(v.mean())
+    # leave-one-lead-out cross-validation on development points only
+    leads = sorted({p["lead"] for p in pts})
+    cv_err, cv_const = [], []
+    for L in leads:
+        tr = [p for p in pts if p["lead"] != L]
+        te = [p for p in pts if p["lead"] == L]
+        f = fit_boundary(tr)
+        pr = predict(f["params"], [p["lead"] for p in te], [p["rel"] for p in te], [p["deadline"] for p in te],
+                     [p["cap"] for p in te], [p["pA"] for p in te])
+        vt = np.array([p["V"] for p in te])
+        cv_err += list(pr - vt)
+        cv_const += list(np.mean([p["V"] for p in tr]) - vt)
+    lock = {"model": "b0 + 100 R pA kappa^[cap=2.5%] G(L-(200-D)); see phase2_grid.py", "params": fit["params"],
+            "signs": LOCKED_SIGNS, "constant_baseline_pp": const,
+            "dev_points": fit["n"], "dev_rmse_pp": fit["rmse_pp"],
+            "dev_constant_rmse_pp": float(np.sqrt(np.mean((v - const) ** 2))),
+            "loo_lead_cv_rmse_pp": float(np.sqrt(np.mean(np.square(cv_err)))),
+            "loo_lead_cv_constant_rmse_pp": float(np.sqrt(np.mean(np.square(cv_const)))),
+            "heldout_cells": {"controlled_cap5": [[L, R] for L in HELDOUT_LEADS for R in HELDOUT_RELS],
+                              "controlled_cap2.5": [list(t) for t in HELDOUT_CAP25],
+                              "deadlines_ms": list(DEADLINES_MS), "task_driven_delays_ms": list(HELDOUT_TD_DELAYS)},
+            "heldout_cohorts": {"controlled": "dev_heldout", "task_driven": "dev_heldout_td"}}
+    lock["lock_sha256"] = P.sha_json({k: v_ for k, v_ in lock.items()})
+    pd = [{**p, "V_hat": h} for p, h in zip(pts, fit["pred"])]
+    _write_csv(out / "boundary_model_dev_fit.csv", pd)
+    S._write(out.parent / "boundary_lock.json", lock)
+    return lock
+
+
+def heldout_cells(kind: str) -> list[Cell]:
+    if kind == "cc":
+        hc = "dev_heldout"
+        out = [baseline_cell("CONTROLLED_CUE", hc, 0.05), baseline_cell("CONTROLLED_CUE", hc, 0.025)]
+        out += [cc_cell(hc, 0.05, L, R) for L in HELDOUT_LEADS for R in HELDOUT_RELS]
+        out += [cc_cell(hc, 0.025, L, R) for L, R in HELDOUT_CAP25]
+        return out
+    out = [baseline_cell("TASK_DRIVEN", "dev_heldout_td", 0.05)]
+    return out + [td_cell("dev_heldout_td", 0.05, d) for d in HELDOUT_TD_DELAYS]
+
+
+def stage_heldout_run(root: Path, workers: int = 56) -> dict[str, Any]:
+    """Runs the untouched validation worlds. Refuses unless the boundary model is locked and committed."""
+    lock = json.loads((root / P.EVID / "boundary_lock.json").read_text())
+    if lock.get("lock_sha256") != P.sha_json({k: v for k, v in lock.items() if k != "lock_sha256"}):
+        raise RuntimeError("boundary lock does not verify")
+    P.assert_fresh()
+    fz = load_freeze(root)
+    st = states(root)
+    done = []
+    for kind in ("cc", "td"):
+        for cell in heldout_cells(kind):
+            compact(root, cell, run_cell(root, st[cell.mode], cell, None, workers))
+            done.append(cell.name)
+    return {"cells": done}
+
+
+def _td_predict(lock: dict, audit: list[dict], p_fail_a: float, deadline: float = 200.0) -> float:
+    """Per-event application of the locked model: V = 100 pA * mean_i present_i * G(L_i)."""
+    p = lock["params"]
+    if not audit:
+        return float("nan")
+    g = [G(np.array(e["input_lead_ns"] / 1e6 - (200.0 - deadline)), p) if e["n_assoc_packets"] > 0 else 0.0 for e in audit]
+    return p["b0"] + 100.0 * p_fail_a * float(np.mean(g))
+
+
+def stage_heldout(root: Path, workers: int = 0) -> dict[str, Any]:
+    out = root / P.EVID / "results"
+    lock = json.loads((root / P.EVID / "boundary_lock.json").read_text())
+    p = lock["params"]
+    const = lock["constant_baseline_pp"]
+    rows: list[dict] = []
+    # controlled cue, three deadlines by rescoring
+    base = {0.05: compact(root, baseline_cell("CONTROLLED_CUE", "dev_heldout", 0.05)),
+            0.025: compact(root, baseline_cell("CONTROLLED_CUE", "dev_heldout", 0.025))}
+    n = len(base[0.05]["seeds"])
+    idx = boot_index(n, 10_000)
+    cells5 = [cc_cell("dev_heldout", 0.05, L, R) for L in HELDOUT_LEADS for R in HELDOUT_RELS]
+    cells25 = [cc_cell("dev_heldout", 0.025, L, R) for L, R in HELDOUT_CAP25]
+    for cap, cells in ((0.05, cells5), (0.025, cells25)):
+        for d in DEADLINES_MS:
+            for r in surface(root, cells, base[cap], d, idx):
+                pa = r["p_fail_A"]
+                vh = float(predict(p, r["lead_ms"], r["cue_reliability"], d, cap, pa))
+                rows.append({"kind": "controlled", **{k: r[k] for k in (
+                    "cell", "cap", "deadline_ms", "lead_ms", "cue_reliability", "p_fail_A", "p_fail_B", "V_pp",
+                    "V_ci95_low", "V_ci95_high", "sup_t_low", "sup_t_high", "class_direct", "class_pointwise",
+                    "manip_input_lead_ms_median")}, "V_hat": vh, "V_const": const})
+    # task-driven: per-event application of the locked model, using only cue provenance and A's failure
+    tdb = compact(root, baseline_cell("TASK_DRIVEN", "dev_heldout_td", 0.05))
+    tcells = [td_cell("dev_heldout_td", 0.05, d) for d in HELDOUT_TD_DELAYS]
+    tth = _th(root, "TASK_DRIVEN")
+    for r, c in zip(surface(root, tcells, tdb, 200.0, boot_index(len(tdb["seeds"]), 10_000)), tcells):
+        ev, _ = cell_audit(root, c, tth, 200.0)
+        rows.append({"kind": "task_driven", **{k: r[k] for k in (
+            "cell", "cap", "deadline_ms", "p_fail_A", "p_fail_B", "V_pp", "V_ci95_low", "V_ci95_high",
+            "class_pointwise", "manip_input_lead_ms_median")},
+            "V_hat": _td_predict(lock, ev, r["p_fail_A"]), "V_const": const})
+    _write_csv(out / "boundary_heldout_eval.csv", rows)
+
+    def metrics(sub: list[dict]) -> dict[str, Any]:
+        if not sub:
+            return {}
+        v = np.array([r["V_pp"] for r in sub]); h = np.array([r["V_hat"] for r in sub])
+        resolved = [r for r in sub if (r["V_ci95_low"] > 0 or r["V_ci95_high"] < 0)]
+        def sign_acc(rs, key):
+            return float(np.mean([np.sign(r[key]) == np.sign(r["V_pp"]) for r in rs])) if rs else None
+        return {"cells": len(sub), "rmse_model_pp": float(np.sqrt(np.mean((h - v) ** 2))),
+                "mae_model_pp": float(np.mean(np.abs(h - v))),
+                "rmse_constant_pp": float(np.sqrt(np.mean((const - v) ** 2))),
+                "mae_constant_pp": float(np.mean(np.abs(const - v))),
+                "sign_accuracy_model_all": sign_acc(sub, "V_hat"), "sign_accuracy_constant_all": sign_acc(sub, "V_const"),
+                "resolved_cells": len(resolved),
+                "sign_accuracy_model_resolved": sign_acc(resolved, "V_hat"),
+                "sign_accuracy_constant_resolved": sign_acc(resolved, "V_const"),
+                "bias_model_pp": float(np.mean(h - v))}
+    summ = {"overall_controlled": metrics([r for r in rows if r["kind"] == "controlled"]),
+            "controlled_cap5_deadline200": metrics([r for r in rows if r["kind"] == "controlled" and r["cap"] == 0.05 and r["deadline_ms"] == 200.0]),
+            "controlled_cap5_other_deadlines": metrics([r for r in rows if r["kind"] == "controlled" and r["cap"] == 0.05 and r["deadline_ms"] != 200.0]),
+            "controlled_cap2.5": metrics([r for r in rows if r["kind"] == "controlled" and r["cap"] == 0.025]),
+            "task_driven": metrics([r for r in rows if r["kind"] == "task_driven"]),
+            "lock_sha256": lock["lock_sha256"]}
+    # zero crossings of V along the lead at R = 0.9, cap 5%, D = 200 (predicted vs observed)
+    sub = sorted([r for r in rows if r["kind"] == "controlled" and r["cap"] == 0.05 and r["deadline_ms"] == 200.0
+                  and r["cue_reliability"] == 0.9], key=lambda r: r["lead_ms"])
+    def cross(vals):
+        return [float(a["lead_ms"] + (b["lead_ms"] - a["lead_ms"]) * va / (va - vb)) for (a, va), (b, vb) in
+                zip(zip(sub, vals), zip(sub[1:], vals[1:])) if va * vb < 0]
+    summ["lead_zero_crossings_R0.9_D200"] = {"observed": cross([r["V_pp"] for r in sub]),
+                                             "predicted": cross([r["V_hat"] for r in sub])}
+    S._write(out.parent / "boundary_heldout_summary.json", summ)
+    return summ
