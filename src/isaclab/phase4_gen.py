@@ -234,6 +234,8 @@ def _phase_p(onset_ms: np.ndarray, period_ms: float) -> float | None:
     if onset_ms.size < 30:
         return None
     from scipy import stats
-    ph = np.mod(onset_ms, period_ms) / period_ms
-    c, _ = np.histogram(ph, bins=10, range=(0.0, 1.0))
+    # onsets are integer milliseconds: bin the phase with integer arithmetic (no floating-point bin edges)
+    per = int(period_ms)
+    b = (np.mod(np.rint(onset_ms).astype(np.int64), per) * 10) // per
+    c = np.bincount(b, minlength=10)
     return float(stats.chisquare(c).pvalue)
