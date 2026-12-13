@@ -1,0 +1,219 @@
+{
+  "cohort": "clock_diagnostic",
+  "contrasts": {
+    "occurrence: age - age+clock (clock diagnostic)": {
+      "est": -0.007742283133231461,
+      "hi": 0.0040369599720036144,
+      "lo": -0.021135290253818967,
+      "p_two_sided": 0.2148
+    },
+    "occurrence: baseline - candidate": {
+      "est": 0.0023348981009861497,
+      "hi": 0.006180991497145834,
+      "lo": -0.0016449650846203743,
+      "p_two_sided": 0.2434
+    },
+    "occurrence: occ_traffic vs pool (diagnostic, occurrence head only)": {
+      "est": 0.0012309225933661394,
+      "hi": 0.006200476141853646,
+      "lo": -0.0036753029693988885,
+      "p_two_sided": 0.6218
+    },
+    "occurrence: pool - age (diagnostic)": {
+      "est": -0.0009405048894389928,
+      "hi": 0.000901830453586372,
+      "lo": -0.0027225476046352213,
+      "p_two_sided": 0.3056
+    },
+    "occurrence: pool - clock-only (clock diagnostic)": {
+      "est": -0.008553595816797332,
+      "hi": 0.003182489154047144,
+      "lo": -0.0219958971846402,
+      "p_two_sided": 0.1646
+    },
+    "occurrence: pool - phase-only (clock diagnostic)": {
+      "est": -0.0002665085435143988,
+      "hi": 1.4517339159915028e-06,
+      "lo": -0.0005376271899102727,
+      "p_two_sided": 0.051
+    },
+    "occurrence: shuffled - candidate": {
+      "est": 0.004979015707714344,
+      "hi": 0.010308468532682557,
+      "lo": -2.9670588547905394e-05,
+      "p_two_sided": 0.0522
+    },
+    "timing: age - age+clock (clock diagnostic)": {
+      "est": -0.004004661665321076,
+      "hi": 0.006707156835153661,
+      "lo": -0.014901917081511985,
+      "p_two_sided": 0.4688
+    },
+    "timing: age - age+phase (clock diagnostic)": {
+      "est": -0.03599083114897157,
+      "hi": -0.007897639209463585,
+      "lo": -0.06357168063950372,
+      "p_two_sided": 0.0118
+    },
+    "timing: age - candidate (diagnostic)": {
+      "est": 0.018301878324450783,
+      "hi": 0.029522753816629214,
+      "lo": 0.006897086635784662,
+      "p_two_sided": 0.0018
+    },
+    "timing: baseline - candidate": {
+      "est": 0.003967961302112997,
+      "hi": 0.013179606686952528,
+      "lo": -0.005618855663964692,
+      "p_two_sided": 0.4068
+    },
+    "timing: pool - age (diagnostic)": {
+      "est": 0.02227727159320474,
+      "hi": 0.03607824709389558,
+      "lo": 0.008430888312946918,
+      "p_two_sided": 0.0012
+    },
+    "timing: pool - candidate (diagnostic)": {
+      "est": 0.04057914991765552,
+      "hi": 0.057169987452709764,
+      "lo": 0.02322948971695933,
+      "p_two_sided": 0.0
+    },
+    "timing: pool - clock-only (clock diagnostic)": {
+      "est": -0.012615322233760757,
+      "hi": 0.0023387949980477477,
+      "lo": -0.02743523572953726,
+      "p_two_sided": 0.0884
+    },
+    "timing: pool - phase-only (clock diagnostic)": {
+      "est": -0.03744082423996639,
+      "hi": -0.012068301576303272,
+      "lo": -0.062228015618432594,
+      "p_two_sided": 0.003
+    },
+    "timing: shuffled - candidate": {
+      "est": 0.002207329422480439,
+      "hi": 0.012482578610530455,
+      "lo": -0.008244922072984304,
+      "p_two_sided": 0.6744
+    },
+    "timing: time_traffic vs pool (diagnostic, timing head only)": {
+      "est": 0.04057914991765552,
+      "hi": 0.057169987452709764,
+      "lo": 0.02322948971695933,
+      "p_two_sided": 0.0
+    },
+    "timing: traffic - traffic+clock (clock diagnostic)": {
+      "est": -0.005970833412388399,
+      "hi": 0.003021910423378571,
+      "lo": -0.014626871641847413,
+      "p_two_sided": 0.1906
+    },
+    "timing: traffic - traffic+phase (clock diagnostic)": {
+      "est": -0.03381582480088976,
+      "hi": -0.003975039733802588,
+      "lo": -0.06317061630722412,
+      "p_two_sided": 0.0246
+    }
+  },
+  "extra": {
+    "robot": {
+      "task_clock_origin_s": "random",
+      "task_lattice_shift_ms": "random"
+    }
+  },
+  "mean_loss": {
+    "age": {
+      "full11": 0.833962418980108,
+      "occurrence": 0.14221186546706846,
+      "timing_cond": 0.7888165380262502
+    },
+    "age_clock": {
+      "full11": 0.8451375494206121,
+      "occurrence": 0.14995414860029993,
+      "timing_cond": 0.7928211996915713
+    },
+    "age_phase": {
+      "full11": 0.8570221593867737,
+      "occurrence": 0.14279255997616094,
+      "timing_cond": 0.8248073691752217
+    },
+    "clock": {
+      "full11": 0.8651816408013216,
+      "occurrence": 0.1498249563944268,
+      "timing_cond": 0.8237091318532157
+    },
+    "ctx": {
+      "full11": 0.8234661292730378,
+      "occurrence": 0.1423753360852495,
+      "timing_cond": 0.7744826210039124
+    },
+    "occ_traffic": {
+      "full11": 0.8442613624231293,
+      "occurrence": 0.14004043798426336,
+      "timing_cond": 0.811093809619455
+    },
+    "phase": {
+      "full11": 0.8715199012526712,
+      "occurrence": 0.14153786912114388,
+      "timing_cond": 0.8485346338594213
+    },
+    "pool": {
+      "full11": 0.8476839151573765,
+      "occurrence": 0.14127136057762948,
+      "timing_cond": 0.811093809619455
+    },
+    "shuffled_traffic": {
+      "full11": 0.8255517794171402,
+      "occurrence": 0.1450194536919777,
+      "timing_cond": 0.7727219891242798
+    },
+    "time_traffic": {
+      "full11": 0.8205684420569864,
+      "occurrence": 0.14127136057762948,
+      "timing_cond": 0.7705146597017994
+    },
+    "traffic": {
+      "full11": 0.8172576053322236,
+      "occurrence": 0.14004043798426336,
+      "timing_cond": 0.7705146597017994
+    },
+    "traffic_clock": {
+      "full11": 0.8313486592907676,
+      "occurrence": 0.14788879358293847,
+      "timing_cond": 0.7764854931141878
+    },
+    "traffic_phase": {
+      "full11": 0.8407753112403593,
+      "occurrence": 0.14179952852394284,
+      "timing_cond": 0.8043304845026893
+    }
+  },
+  "n_cond": 307,
+  "n_decisions": 376,
+  "n_worlds": 400,
+  "phase_histogram_decisions": [
+    40,
+    44,
+    36,
+    37,
+    28,
+    38,
+    31,
+    36,
+    41,
+    45
+  ],
+  "phase_histogram_events_associated": [
+    31,
+    38,
+    25,
+    29,
+    24,
+    30,
+    25,
+    33,
+    36,
+    36
+  ]
+}

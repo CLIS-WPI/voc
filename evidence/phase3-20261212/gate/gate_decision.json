@@ -1,0 +1,212 @@
+{
+  "baseline_occurrence": "ctx",
+  "baseline_timing": "ctx",
+  "cohort": "screen",
+  "contrasts": {
+    "occurrence: age - age+clock (clock diagnostic)": {
+      "est": 0.007999800913582333,
+      "hi": 0.012787937170298072,
+      "lo": 0.003585034072609962,
+      "p_two_sided": 0.0004
+    },
+    "occurrence: baseline - candidate": {
+      "est": -0.0017957764603779118,
+      "hi": 0.0012038330983128646,
+      "lo": -0.004714085867092655,
+      "p_two_sided": 0.2288
+    },
+    "occurrence: occ_traffic vs pool (diagnostic, occurrence head only)": {
+      "est": 0.001780720509443033,
+      "hi": 0.005885244115218766,
+      "lo": -0.0020862927674458243,
+      "p_two_sided": 0.3866
+    },
+    "occurrence: pool - age (diagnostic)": {
+      "est": 0.0014493457067731763,
+      "hi": 0.0029617699820119994,
+      "lo": 7.689316434746702e-05,
+      "p_two_sided": 0.0388
+    },
+    "occurrence: pool - clock-only (clock diagnostic)": {
+      "est": 0.009336723633109438,
+      "hi": 0.014469531764120308,
+      "lo": 0.0045982712472476955,
+      "p_two_sided": 0.0
+    },
+    "occurrence: pool - phase-only (clock diagnostic)": {
+      "est": -6.34853387421347e-05,
+      "hi": 0.00013875466019243655,
+      "lo": -0.0002593572612256284,
+      "p_two_sided": 0.5252
+    },
+    "occurrence: shuffled - candidate": {
+      "est": 0.0024828140913785175,
+      "hi": 0.006691097909951729,
+      "lo": -0.0014681465955611681,
+      "p_two_sided": 0.228
+    },
+    "timing: age - age+clock (clock diagnostic)": {
+      "est": 0.14461906818864678,
+      "hi": 0.1623558981461991,
+      "lo": 0.12706386091263527,
+      "p_two_sided": 0.0
+    },
+    "timing: age - age+phase (clock diagnostic)": {
+      "est": 0.04857814131500157,
+      "hi": 0.06264732145384164,
+      "lo": 0.033623680376971304,
+      "p_two_sided": 0.0
+    },
+    "timing: age - candidate (diagnostic)": {
+      "est": -0.0014522617464906085,
+      "hi": 0.005371501674002518,
+      "lo": -0.008196444992000524,
+      "p_two_sided": 0.708
+    },
+    "timing: baseline - candidate": {
+      "est": -0.00377901501220044,
+      "hi": 0.001745949984885979,
+      "lo": -0.009416357103332227,
+      "p_two_sided": 0.1828
+    },
+    "timing: pool - age (diagnostic)": {
+      "est": 0.022591728521022005,
+      "hi": 0.03000321214885891,
+      "lo": 0.014886113907127397,
+      "p_two_sided": 0.0
+    },
+    "timing: pool - candidate (diagnostic)": {
+      "est": 0.021139466774531396,
+      "hi": 0.030956578506085308,
+      "lo": 0.011143251307792723,
+      "p_two_sided": 0.0002
+    },
+    "timing: pool - clock-only (clock diagnostic)": {
+      "est": 0.15658367332400527,
+      "hi": 0.17534168447115575,
+      "lo": 0.1386188050772487,
+      "p_two_sided": 0.0
+    },
+    "timing: pool - phase-only (clock diagnostic)": {
+      "est": 0.03606668948217613,
+      "hi": 0.04826553621958753,
+      "lo": 0.02326860814344226,
+      "p_two_sided": 0.0
+    },
+    "timing: shuffled - candidate": {
+      "est": 0.003712624465661695,
+      "hi": 0.011674780404089206,
+      "lo": -0.0038346750695118915,
+      "p_two_sided": 0.3438
+    },
+    "timing: time_traffic vs pool (diagnostic, timing head only)": {
+      "est": 0.021139466774531396,
+      "hi": 0.030956578506085308,
+      "lo": 0.011143251307792723,
+      "p_two_sided": 0.0002
+    },
+    "timing: traffic - traffic+clock (clock diagnostic)": {
+      "est": 0.13025165168914676,
+      "hi": 0.14747927593566013,
+      "lo": 0.11321135537629412,
+      "p_two_sided": 0.0
+    },
+    "timing: traffic - traffic+phase (clock diagnostic)": {
+      "est": 0.04751913345455768,
+      "hi": 0.06309797459839167,
+      "lo": 0.03121055832564833,
+      "p_two_sided": 0.0
+    }
+  },
+  "decision_status": {
+    "holm_p": {
+      "occurrence": 0.3656,
+      "timing": 0.3656
+    },
+    "occurrence_stat_pass": false,
+    "pending_clock_diagnostic_if_phase_signal": true,
+    "pending_placement_change_if_timing_stat_pass": false,
+    "phase_only_signal_on_screen": true,
+    "timing_stat_pass": false
+  },
+  "event_accounting": {
+    "cue_visible_decision_before_onset": 513,
+    "eligible_events": 771,
+    "external_motion_no_cue": 134,
+    "late_decision_after_onset": 1,
+    "no_associated_packets": 134,
+    "no_usable_decision_despite_packets": 123
+  },
+  "lock_sha256": "842e47766e08b09fb888d7e228edfbca7aa194c60f05ec0436005d3d742c752d",
+  "mean_loss": {
+    "age": {
+      "full11": 0.8267244717060704,
+      "occurrence": 0.15963604313379692,
+      "timing_cond": 0.7809155879611606
+    },
+    "age_clock": {
+      "full11": 0.7219704309649472,
+      "occurrence": 0.15163624222021463,
+      "timing_cond": 0.6362965197725138
+    },
+    "age_phase": {
+      "full11": 0.7987181276167069,
+      "occurrence": 0.16020054240964854,
+      "timing_cond": 0.732337446646159
+    },
+    "clock": {
+      "full11": 0.7216990971943827,
+      "occurrence": 0.15174866520746066,
+      "timing_cond": 0.6469236431581773
+    },
+    "ctx": {
+      "full11": 0.8199289443464104,
+      "occurrence": 0.15750889187074915,
+      "timing_cond": 0.7785888346954507
+    },
+    "occ_traffic": {
+      "full11": 0.8371485304307918,
+      "occurrence": 0.15930466833112705,
+      "timing_cond": 0.8035073164821825
+    },
+    "phase": {
+      "full11": 0.8199605180266554,
+      "occurrence": 0.16114887417931223,
+      "timing_cond": 0.7674406270000065
+    },
+    "pool": {
+      "full11": 0.8411132110926094,
+      "occurrence": 0.16108538884057008,
+      "timing_cond": 0.8035073164821825
+    },
+    "shuffled_traffic": {
+      "full11": 0.828378784792992,
+      "occurrence": 0.16178748242250557,
+      "timing_cond": 0.7860804741733128
+    },
+    "time_traffic": {
+      "full11": 0.8273520818324201,
+      "occurrence": 0.16108538884057008,
+      "timing_cond": 0.7823678497076512
+    },
+    "traffic": {
+      "full11": 0.8233250385434209,
+      "occurrence": 0.15930466833112705,
+      "timing_cond": 0.7823678497076512
+    },
+    "traffic_clock": {
+      "full11": 0.7308152684513919,
+      "occurrence": 0.15369876716031644,
+      "timing_cond": 0.6521161980185045
+    },
+    "traffic_phase": {
+      "full11": 0.7916402078911565,
+      "occurrence": 0.15832456295239988,
+      "timing_cond": 0.7348487162530933
+    }
+  },
+  "n_cond": 903,
+  "n_decisions": 1175,
+  "n_worlds": 900,
+  "protocol": "phase3-v1"
+}
