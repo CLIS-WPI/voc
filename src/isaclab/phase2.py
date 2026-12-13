@@ -368,13 +368,22 @@ def gate_a_validate(root: Path, workers: int = 48) -> dict[str, Any]:
                          "fa_rate_A": index[(cond, det, "A")]["pooled_rate_per_min"], "fa_ub_A": index[(cond, det, "A")]["pooled_ub95_used_per_min"],
                          "fa_rate_B": index[(cond, det, "B")]["pooled_rate_per_min"], "fa_ub_B": index[(cond, det, "B")]["pooled_ub95_used_per_min"]})
     S._csv(out / "gate_a_qualification.csv", qual)
-    nominal_ok = any(q["condition"] == "nominal" and q["detector"] == "comp" and q["qualified"] == "pass" for q in qual)
-    stress = [q for q in qual if q["detector"] == "comp" and q["condition"] != "nominal"]
-    decision = {"nominal_comp_qualified": nominal_ok,
-                "stress_pass": [q["condition"] for q in stress if q["qualified"] == "pass"],
-                "stress_fail": [q["condition"] for q in stress if q["qualified"] == "fail"],
-                "stress_uncertain": [q["condition"] for q in stress if q["qualified"] == "uncertain"],
-                "rule": "nominal fails -> stop expanded runs; stress-only failures -> proceed inside the qualified regime, HOLD for broader claims"}
+    # The study's operating point is the production detector at the nominal condition; the
+    # compensated detector is a remedy that is adopted only if it qualifies as well.
+    def q_of(det):
+        return {q["condition"]: q["qualified"] for q in qual if q["detector"] == det}
+    qo, qc = q_of("orig"), q_of("comp")
+    decision = {
+        "nominal_production_detector_qualified": qo.get("nominal") == "pass",
+        "nominal_compensated_detector_qualified": qc.get("nominal") == "pass",
+        "production_detector": {k: [c for c, v in qo.items() if v == k] for k in ("pass", "uncertain", "fail")},
+        "compensated_detector": {k: [c for c, v in qc.items() if v == k] for k in ("pass", "uncertain", "fail")},
+        "rule": "production detector fails nominal -> stop expanded runs; stress-only failures -> proceed "
+                "inside the qualified regime (conditions where the adopted detector passes), HOLD for broader claims",
+    }
+    decision["proceed"] = bool(decision["nominal_production_detector_qualified"])
+    decision["adopted_detector_for_phase3"] = "orig" if decision["proceed"] else None
+    decision["compensation_adopted"] = bool(decision["nominal_compensated_detector_qualified"])
     S._write(out / "gate_a_decision.json", decision)
     return {"decision": decision, "qualification": qual}
 
