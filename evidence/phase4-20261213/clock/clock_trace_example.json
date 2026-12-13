@@ -1,0 +1,59 @@
+{
+  "alarms_ns": [
+    11344500000
+  ],
+  "arm": "AGE316",
+  "chain": {
+    "alarm": true,
+    "complete_minus_decision_ms": 218.5,
+    "complete_ns": 11344500000,
+    "decision_ns": 11126000000,
+    "delivered_ns": 11120000000,
+    "enqueued_ns": 11020000000,
+    "extra_age_ms_used": 100.0,
+    "first_sample_minus_decision_ms": 151.0,
+    "first_sample_ns": 11277000000,
+    "forecast_age_ms": 106.0,
+    "forecast_id": "60003:useful:10000000:1102",
+    "gid": 45,
+    "granted_n": 6,
+    "h_base_ms": 316.0,
+    "last_sample_minus_decision_ms": 217.0,
+    "last_sample_minus_enqueue_ms": 323.0,
+    "last_sample_ns": 11343000000,
+    "measurement_age_s": 0.002586916,
+    "remaining_ms": 216.0,
+    "reserved_first_slot_ns": 11277000000,
+    "reserved_last_slot_ns": 11343000000,
+    "residence_ms": 100.0,
+    "sched_wait_ms": 6.0,
+    "score_reason": "ok",
+    "seed": 60003
+  },
+  "last_cue_packet_before_forecast": {
+    "available_ns": 11041758327,
+    "capture_point": "application_proxy",
+    "device_key": "dev-robot-0",
+    "direction": "ul",
+    "feature_ready_ns": 11041758327,
+    "issue_ns": 11019880119,
+    "length_bytes": 1069,
+    "observed_ns": 11019880119,
+    "payload_stripped": true,
+    "protocol": "udp"
+  },
+  "queue": {
+    "delay_ms": 100.0,
+    "law": "constant"
+  },
+  "seed": 60003,
+  "slot_ns": 500000,
+  "slots": {
+    "aperture_slots": 132,
+    "ctrl_delay_slots": 1,
+    "lead_slots": 1,
+    "proc_delay_slots": 3,
+    "tick_slots": 4
+  },
+  "threshold": 3.5251378143571994
+}

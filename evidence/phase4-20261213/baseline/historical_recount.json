@@ -1,0 +1,40 @@
+{
+  "all_checks_pass": true,
+  "base_commit": "771d8f83c4fee9f8e1bf7acdd198164fbc29c559",
+  "checks": {
+    "final_primary_H316_vs_A": true,
+    "secondary_nominal_H316_vs_A": true,
+    "secondary_queue100_H316_vs_A": true
+  },
+  "final_primary_H316_vs_A": {
+    "V_pp": 8.225806451612904,
+    "candidate_timely": 328,
+    "comparator_timely": 277,
+    "events": 620,
+    "losses": 78,
+    "wins": 129
+  },
+  "note": "The +8.23 pp primary (700 final worlds) and the +4.73 / -16.17 pp secondary cells (the same 600 secondary worlds, nominal and a +100 ms forecast queue delay) come from different cohorts; the primary and the -16.17 pp cell must not be read as a paired delay effect. The delay effect is the difference of the two secondary cells.",
+  "protocol": "phase4-v1",
+  "secondary_nominal_H316_vs_A": {
+    "V_pp": 4.733727810650888,
+    "candidate_timely": 262,
+    "comparator_timely": 238,
+    "events": 507,
+    "losses": 71,
+    "wins": 95
+  },
+  "secondary_queue100_H316_vs_A": {
+    "V_pp": -16.173570019723865,
+    "candidate_timely": 156,
+    "comparator_timely": 238,
+    "events": 507,
+    "losses": 124,
+    "wins": 42
+  },
+  "secondary_same_event_overlap": {
+    "nominal_events": 507,
+    "queue100_events": 507,
+    "shared": 507
+  }
+}

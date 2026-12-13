@@ -1,0 +1,333 @@
+{
+  "base_commit": "771d8f83c4fee9f8e1bf7acdd198164fbc29c559",
+  "disk_scan": {
+    "dirs": [
+      "integration-20261212",
+      "phase2-20261212",
+      "phase3-20261212",
+      "prior-session-run-20261212"
+    ],
+    "distinct_seeds_on_disk": 6431,
+    "freeze_files_with_cohorts": [
+      {
+        "cohorts": {
+          "drift_calibration": [
+            40100,
+            40499
+          ],
+          "drift_dev": [
+            40000,
+            40039
+          ],
+          "drift_validation": [
+            40500,
+            40899
+          ],
+          "stationary_calibration": [
+            40900,
+            41019
+          ],
+          "stationary_validation": [
+            41020,
+            41139
+          ]
+        },
+        "file": "evidence/phase2-20261212/gate_a/gate_a_freeze.json"
+      },
+      {
+        "cohorts": {
+          "drift_calibration": [
+            40100,
+            40499
+          ],
+          "drift_dev": [
+            40000,
+            40039
+          ],
+          "drift_validation": [
+            40500,
+            40899
+          ],
+          "stationary_calibration": [
+            40900,
+            41019
+          ],
+          "stationary_validation": [
+            41020,
+            41139
+          ]
+        },
+        "file": "evidence/phase2-20261212/gate_a/gate_a_freeze_superseded_target1p0.json"
+      },
+      {
+        "cohorts": {
+          "dev_heldout": [
+            42000,
+            42399
+          ],
+          "dev_heldout_td": [
+            42700,
+            42899
+          ],
+          "dev_pilot": [
+            41400,
+            41599
+          ],
+          "dev_primary": [
+            41200,
+            41399
+          ],
+          "dev_task_driven": [
+            42500,
+            42699
+          ],
+          "drift_calibration": [
+            40100,
+            40499
+          ],
+          "drift_dev": [
+            40000,
+            40039
+          ],
+          "drift_validation": [
+            40500,
+            40899
+          ],
+          "forecast_train": [
+            45000,
+            45019
+          ],
+          "forecast_validation": [
+            45020,
+            45029
+          ],
+          "smoke": [
+            46000,
+            46003
+          ],
+          "stationary_cal_primary": [
+            41140,
+            41199
+          ],
+          "stationary_calibration": [
+            40900,
+            41019
+          ],
+          "stationary_validation": [
+            41020,
+            41139
+          ],
+          "td_calibration": [
+            44400,
+            44799
+          ],
+          "td_stationary_calibration": [
+            44800,
+            44919
+          ],
+          "threshold_calibration": [
+            44000,
+            44399
+          ]
+        },
+        "file": "evidence/phase2-20261212/primary_freeze.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            57000,
+            57399
+          ],
+          "calibration_stationary": [
+            57400,
+            57519
+          ]
+        },
+        "file": "evidence/phase3-20261212/eval/calibration_freeze.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            23000,
+            23059
+          ],
+          "evaluation": [
+            24200,
+            24399
+          ],
+          "validation": [
+            23100,
+            23239
+          ]
+        },
+        "file": "evidence/integration-20261212/controlled_cue_25pm/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            23000,
+            23059
+          ],
+          "evaluation": [
+            24200,
+            24399
+          ],
+          "validation": [
+            23100,
+            23239
+          ]
+        },
+        "file": "evidence/integration-20261212/controlled_cue_50pm/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            21900,
+            21929
+          ],
+          "evaluation": [
+            21940,
+            21959
+          ],
+          "validation": [
+            21930,
+            21939
+          ]
+        },
+        "file": "evidence/integration-20261212/pilot/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            23000,
+            23059
+          ],
+          "evaluation": [
+            24000,
+            24199
+          ],
+          "validation": [
+            23100,
+            23239
+          ]
+        },
+        "file": "evidence/integration-20261212/superseded_run1_fixed_phase/controlled_cue_50pm/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            21900,
+            21929
+          ],
+          "evaluation": [
+            21940,
+            21959
+          ],
+          "validation": [
+            21930,
+            21939
+          ]
+        },
+        "file": "evidence/integration-20261212/superseded_run1_fixed_phase/pilot/manifest_before_generation.json"
+      },
+      {
+        "cohorts": {
+          "calibration": [
+            23000,
+            23059
+          ],
+          "evaluation": [
+            24200,
+            24399
+          ],
+          "validation": [
+            23100,
+            23239
+          ]
+        },
+        "file": "evidence/integration-20261212/task_driven_50pm/manifest_before_generation.json"
+      }
+    ],
+    "max": 59599,
+    "min": 21000,
+    "seed_files": 63275
+  },
+  "excluded_prior_registry": {
+    "seeds": 15287
+  },
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "manifest_sha256": "4048f3e6c64f1633a863dae7bb0e61f553a6d412012bdac713d0951b65c83f0e",
+  "protocol": "phase4-v1",
+  "reserved_closed": [
+    [
+      30000,
+      31599
+    ],
+    [
+      10000,
+      11499
+    ]
+  ],
+  "roles": {
+    "final": {
+      "range": [
+        62000,
+        62699
+      ],
+      "sha256_of_seed_list": "0ad3ac49fc39eb573b4377428fc7471461a4a8eb912b8b9e7383fff8dae0e7b5",
+      "worlds": 700
+    },
+    "final_reserve": {
+      "range": [
+        62700,
+        62999
+      ],
+      "sha256_of_seed_list": "06c1bdb97ef5a2da765bbb84f807b36e587cfadaf41cbd3f9bee7bc235d8771f",
+      "worlds": 300
+    },
+    "gen_pilot": {
+      "range": [
+        60100,
+        60499
+      ],
+      "sha256_of_seed_list": "3a66f21de2341d85fb60eeac1635bab51c53b419e0c04c0537f5289ff68fb150",
+      "worlds": 400
+    },
+    "pilot": {
+      "range": [
+        60500,
+        60699
+      ],
+      "sha256_of_seed_list": "4884bee932b3843d2a087a9887cb38695b5b6fbefe102a7086a12b25883e9c66",
+      "worlds": 200
+    },
+    "secondary": {
+      "range": [
+        64000,
+        64399
+      ],
+      "sha256_of_seed_list": "0054f8b7a4b5949dec715385dcc2a749f83b539392db1504e32a28278dcccf41",
+      "worlds": 400
+    },
+    "smoke": {
+      "range": [
+        60000,
+        60003
+      ],
+      "sha256_of_seed_list": "346fe23c76f42a39ac1c325e00b9f545cdc1a7f9ca07aea27f4b5f59774bd86c",
+      "worlds": 4
+    },
+    "tune": {
+      "range": [
+        61000,
+        61599
+      ],
+      "sha256_of_seed_list": "046b1592d913cecd35ef4022985aebf28bf034a3d170c157f31889152d021d3c",
+      "worlds": 600
+    }
+  },
+  "source_sha": "5863102322b72a6aa3d06fcd2c50b9c20d51b475",
+  "split_unit": "entire world (the world seed is the parent scenario); no packet-, event- or look-level split",
+  "study_never_run": "study-68b55a0ec461da283d6b",
+  "tree_hash": "bb2f101716904d7a39059ac9e5c77c682e4f6f6627fb11bc8ff977964c0b92c1"
+}

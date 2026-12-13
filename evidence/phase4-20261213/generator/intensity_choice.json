@@ -1,0 +1,193 @@
+{
+  "chosen_eligible_per_world": 0.8,
+  "chosen_empty_world_fraction": 0.4075,
+  "chosen_task_rate_hz": 0.03,
+  "design_target_note": "0.30 s^-1 is the rate written in the legacy code but never realised (0.006 s^-1 attempted). Adopting it would multiply the workload several fold and change cue spacing and cooldown contention; it is reported as a generator-only reference row (cont_0.3) and not used as the primary.",
+  "documented_design_target_hz": 0.3,
+  "grid": [
+    0.01,
+    0.015,
+    0.02,
+    0.025,
+    0.03,
+    0.035,
+    0.04,
+    0.05,
+    0.06,
+    0.08,
+    0.1,
+    0.15,
+    0.3
+  ],
+  "legacy_eligible_per_world": 0.825,
+  "protocol": "phase4-v1",
+  "rule": "choose the continuous-time intensity (per eligible second) from the declared grid that minimises |eligible events per world - legacy eligible events per world| on the generator-only pilot; ties to the smaller intensity; no detector or policy outcome is used",
+  "scan": [
+    {
+      "commands_per_world": 0.8375,
+      "eligible_per_world": 0.825,
+      "empty_world_fraction": 0.1825,
+      "events_per_world": 0.825,
+      "external_per_world": 0.17,
+      "min_gap_ms_min": 4175.0,
+      "mode": "legacy",
+      "onset_3.0_3.5s_fraction": 0.796969696969697,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 0.1575,
+      "eligible_per_world": 0.1675,
+      "empty_world_fraction": 0.84,
+      "events_per_world": 0.1675,
+      "external_per_world": 0.0425,
+      "min_gap_ms_min": 4175.0,
+      "mode": "no_forced_start",
+      "onset_3.0_3.5s_fraction": 0.0,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 0.2825,
+      "eligible_per_world": 0.27,
+      "empty_world_fraction": 0.7475,
+      "events_per_world": 0.27,
+      "external_per_world": 0.0425,
+      "min_gap_ms_min": 3196.0,
+      "mode": "cont_0.01",
+      "onset_3.0_3.5s_fraction": 0.0,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 0.4075,
+      "eligible_per_world": 0.42,
+      "empty_world_fraction": 0.6375,
+      "events_per_world": 0.42,
+      "external_per_world": 0.09,
+      "min_gap_ms_min": 3124.0,
+      "mode": "cont_0.015",
+      "onset_3.0_3.5s_fraction": 0.011904761904761904,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 0.555,
+      "eligible_per_world": 0.575,
+      "empty_world_fraction": 0.5375,
+      "events_per_world": 0.575,
+      "external_per_world": 0.12,
+      "min_gap_ms_min": 2940.0,
+      "mode": "cont_0.02",
+      "onset_3.0_3.5s_fraction": 0.008695652173913044,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 0.6825,
+      "eligible_per_world": 0.695,
+      "empty_world_fraction": 0.4675,
+      "events_per_world": 0.695,
+      "external_per_world": 0.14,
+      "min_gap_ms_min": 2669.0,
+      "mode": "cont_0.025",
+      "onset_3.0_3.5s_fraction": 0.007194244604316547,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 0.81,
+      "eligible_per_world": 0.8,
+      "empty_world_fraction": 0.4075,
+      "events_per_world": 0.8,
+      "external_per_world": 0.15,
+      "min_gap_ms_min": 2474.0,
+      "mode": "cont_0.03",
+      "onset_3.0_3.5s_fraction": 0.0125,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 0.93,
+      "eligible_per_world": 0.93,
+      "empty_world_fraction": 0.3375,
+      "events_per_world": 0.93,
+      "external_per_world": 0.1825,
+      "min_gap_ms_min": 1679.0,
+      "mode": "cont_0.035",
+      "onset_3.0_3.5s_fraction": 0.01881720430107527,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 1.045,
+      "eligible_per_world": 1.05,
+      "empty_world_fraction": 0.285,
+      "events_per_world": 1.05,
+      "external_per_world": 0.1975,
+      "min_gap_ms_min": 1671.0,
+      "mode": "cont_0.04",
+      "onset_3.0_3.5s_fraction": 0.02142857142857143,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 1.24,
+      "eligible_per_world": 1.2875,
+      "empty_world_fraction": 0.225,
+      "events_per_world": 1.2875,
+      "external_per_world": 0.265,
+      "min_gap_ms_min": 1497.0,
+      "mode": "cont_0.05",
+      "onset_3.0_3.5s_fraction": 0.021359223300970873,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 1.495,
+      "eligible_per_world": 1.5225,
+      "empty_world_fraction": 0.1625,
+      "events_per_world": 1.5225,
+      "external_per_world": 0.2925,
+      "min_gap_ms_min": 1479.0,
+      "mode": "cont_0.06",
+      "onset_3.0_3.5s_fraction": 0.019704433497536946,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 1.9675,
+      "eligible_per_world": 1.9725,
+      "empty_world_fraction": 0.1025,
+      "events_per_world": 1.9725,
+      "external_per_world": 0.34,
+      "min_gap_ms_min": 1446.0,
+      "mode": "cont_0.08",
+      "onset_3.0_3.5s_fraction": 0.021546261089987327,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 2.2975,
+      "eligible_per_world": 2.285,
+      "empty_world_fraction": 0.07,
+      "events_per_world": 2.285,
+      "external_per_world": 0.4275,
+      "min_gap_ms_min": 1421.0,
+      "mode": "cont_0.1",
+      "onset_3.0_3.5s_fraction": 0.02188183807439825,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 3.08,
+      "eligible_per_world": 3.04,
+      "empty_world_fraction": 0.025,
+      "events_per_world": 3.04,
+      "external_per_world": 0.555,
+      "min_gap_ms_min": 1368.0,
+      "mode": "cont_0.15",
+      "onset_3.0_3.5s_fraction": 0.023848684210526317,
+      "worlds": 400
+    },
+    {
+      "commands_per_world": 4.77,
+      "eligible_per_world": 4.71,
+      "empty_world_fraction": 0.0,
+      "events_per_world": 4.71,
+      "external_per_world": 0.79,
+      "min_gap_ms_min": 1350.0,
+      "mode": "cont_0.3",
+      "onset_3.0_3.5s_fraction": 0.019639065817409766,
+      "worlds": 400
+    }
+  ],
+  "worlds": 400
+}

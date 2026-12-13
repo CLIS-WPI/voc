@@ -1,0 +1,296 @@
+{
+  "constant_delay_stats": {
+    "const100": {
+      "A": {
+        "cost_pct": 0.9578562500000001,
+        "events": 175,
+        "late": 72,
+        "missed": 5,
+        "p_fail": 0.43999999999999995,
+        "timely": 98
+      },
+      "AGE316": {
+        "cost_pct": 0.9575375000000003,
+        "events": 175,
+        "late": 80,
+        "missed": 3,
+        "p_fail": 0.4742857142857143,
+        "timely": 92
+      },
+      "H116": {
+        "cost_pct": 0.9586687500000002,
+        "events": 175,
+        "late": 84,
+        "missed": 1,
+        "p_fail": 0.48571428571428577,
+        "timely": 90
+      },
+      "H166": {
+        "cost_pct": 0.9576625,
+        "events": 175,
+        "late": 68,
+        "missed": 4,
+        "p_fail": 0.4114285714285715,
+        "timely": 103
+      },
+      "H216": {
+        "cost_pct": 0.9575375000000003,
+        "events": 175,
+        "late": 80,
+        "missed": 3,
+        "p_fail": 0.4742857142857143,
+        "timely": 92
+      },
+      "H266": {
+        "cost_pct": 0.9558625000000001,
+        "events": 175,
+        "late": 84,
+        "missed": 1,
+        "p_fail": 0.48571428571428577,
+        "timely": 90
+      },
+      "H316": {
+        "cost_pct": 0.9570125,
+        "events": 175,
+        "late": 96,
+        "missed": 1,
+        "p_fail": 0.5542857142857143,
+        "timely": 78
+      }
+    },
+    "const50": {
+      "A": {
+        "cost_pct": 0.9578562500000001,
+        "events": 175,
+        "late": 72,
+        "missed": 5,
+        "p_fail": 0.43999999999999995,
+        "timely": 98
+      },
+      "AGE316": {
+        "cost_pct": 0.9558062499999999,
+        "events": 175,
+        "late": 78,
+        "missed": 5,
+        "p_fail": 0.4742857142857143,
+        "timely": 92
+      },
+      "H116": {
+        "cost_pct": 0.958875,
+        "events": 175,
+        "late": 86,
+        "missed": 6,
+        "p_fail": 0.5257142857142857,
+        "timely": 83
+      },
+      "H166": {
+        "cost_pct": 0.9569750000000001,
+        "events": 175,
+        "late": 75,
+        "missed": 2,
+        "p_fail": 0.43999999999999995,
+        "timely": 98
+      },
+      "H216": {
+        "cost_pct": 0.9570687499999999,
+        "events": 175,
+        "late": 79,
+        "missed": 4,
+        "p_fail": 0.4742857142857143,
+        "timely": 92
+      },
+      "H266": {
+        "cost_pct": 0.9558062499999999,
+        "events": 175,
+        "late": 78,
+        "missed": 5,
+        "p_fail": 0.4742857142857143,
+        "timely": 92
+      },
+      "H316": {
+        "cost_pct": 0.9567937499999999,
+        "events": 175,
+        "late": 87,
+        "missed": 2,
+        "p_fail": 0.5085714285714286,
+        "timely": 86
+      }
+    },
+    "zero": {
+      "A": {
+        "cost_pct": 0.9578562500000001,
+        "events": 175,
+        "late": 72,
+        "missed": 5,
+        "p_fail": 0.43999999999999995,
+        "timely": 98
+      },
+      "AGE316": {
+        "cost_pct": 0.9556187500000001,
+        "events": 175,
+        "late": 82,
+        "missed": 4,
+        "p_fail": 0.49142857142857144,
+        "timely": 89
+      },
+      "H116": {
+        "cost_pct": 0.95876875,
+        "events": 175,
+        "late": 84,
+        "missed": 1,
+        "p_fail": 0.48571428571428577,
+        "timely": 90
+      },
+      "H166": {
+        "cost_pct": 0.9589062500000001,
+        "events": 175,
+        "late": 88,
+        "missed": 4,
+        "p_fail": 0.5257142857142857,
+        "timely": 83
+      },
+      "H216": {
+        "cost_pct": 0.9573375000000001,
+        "events": 175,
+        "late": 80,
+        "missed": 3,
+        "p_fail": 0.4742857142857143,
+        "timely": 92
+      },
+      "H266": {
+        "cost_pct": 0.9563687499999999,
+        "events": 175,
+        "late": 87,
+        "missed": 4,
+        "p_fail": 0.52,
+        "timely": 84
+      },
+      "H316": {
+        "cost_pct": 0.9556187500000001,
+        "events": 175,
+        "late": 82,
+        "missed": 4,
+        "p_fail": 0.49142857142857144,
+        "timely": 89
+      }
+    }
+  },
+  "equivalence": {
+    "const100": {
+      "age_vs": "H216",
+      "all_identical": true,
+      "identical_alarms": 200,
+      "identical_ledgers": 200,
+      "identical_looks": 200,
+      "identical_trigger_placements": 200,
+      "worlds": 200
+    },
+    "const50": {
+      "age_vs": "H266",
+      "all_identical": true,
+      "identical_alarms": 200,
+      "identical_ledgers": 200,
+      "identical_looks": 200,
+      "identical_trigger_placements": 200,
+      "worlds": 200
+    },
+    "zero": {
+      "age_vs": "H316",
+      "all_identical": true,
+      "identical_alarms": 200,
+      "identical_ledgers": 200,
+      "identical_looks": 200,
+      "identical_trigger_placements": 200,
+      "worlds": 200
+    }
+  },
+  "equivalence_all_pass": true,
+  "generator_effect": {
+    "continuous": {
+      "H316_vs_A_V_pp": {
+        "V_pp": -5.142857142857143,
+        "ci95_high": 2.874398556535681,
+        "ci95_low": -13.159407138535995,
+        "events": 175,
+        "losses": 33,
+        "wins": 24
+      },
+      "stats": {
+        "A": {
+          "cost_pct": 0.9578562500000001,
+          "events": 175,
+          "late": 72,
+          "missed": 5,
+          "p_fail": 0.43999999999999995,
+          "timely": 98
+        },
+        "H316": {
+          "cost_pct": 0.9556187500000001,
+          "events": 175,
+          "late": 82,
+          "missed": 4,
+          "p_fail": 0.49142857142857144,
+          "timely": 89
+        }
+      }
+    },
+    "legacy": {
+      "H316_vs_A_V_pp": {
+        "V_pp": 3.048780487804878,
+        "ci95_high": 12.195121951219512,
+        "ci95_low": -6.666666666666667,
+        "events": 164,
+        "losses": 29,
+        "wins": 34
+      },
+      "stats": {
+        "A": {
+          "cost_pct": 0.9578562500000001,
+          "events": 164,
+          "late": 77,
+          "missed": 6,
+          "p_fail": 0.5060975609756098,
+          "timely": 81
+        },
+        "H316": {
+          "cost_pct": 0.95653125,
+          "events": 164,
+          "late": 68,
+          "missed": 10,
+          "p_fail": 0.47560975609756095,
+          "timely": 86
+        }
+      }
+    },
+    "no_forced_start": {
+      "H316_vs_A_V_pp": {
+        "V_pp": 15.0,
+        "ci95_high": 28.571428571428573,
+        "ci95_low": 2.380952380952381,
+        "events": 40,
+        "losses": 2,
+        "wins": 8
+      },
+      "stats": {
+        "A": {
+          "cost_pct": 0.9578562500000001,
+          "events": 40,
+          "late": 21,
+          "missed": 4,
+          "p_fail": 0.625,
+          "timely": 15
+        },
+        "H316": {
+          "cost_pct": 0.9576562500000002,
+          "events": 40,
+          "late": 16,
+          "missed": 3,
+          "p_fail": 0.475,
+          "timely": 21
+        }
+      }
+    }
+  },
+  "protocol": "phase4-v1",
+  "worlds": 200
+}
