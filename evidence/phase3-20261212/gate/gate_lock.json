@@ -1,0 +1,231 @@
+{
+  "C": {
+    "age": [
+      0.1,
+      0.01
+    ],
+    "age_clock": [
+      3.0,
+      0.3
+    ],
+    "age_phase": [
+      0.01,
+      0.3
+    ],
+    "clock": [
+      3.0,
+      1.0
+    ],
+    "ctx": [
+      3.0,
+      0.03
+    ],
+    "occ_traffic": [
+      1.0,
+      1.0
+    ],
+    "phase": [
+      0.003,
+      3.0
+    ],
+    "pool": [
+      1.0,
+      1.0
+    ],
+    "time_traffic": [
+      1.0,
+      0.01
+    ],
+    "traffic": [
+      1.0,
+      0.01
+    ],
+    "traffic_clock": [
+      1.0,
+      0.1
+    ],
+    "traffic_phase": [
+      0.01,
+      0.3
+    ]
+  },
+  "age_features": [
+    "cue_age_s",
+    "last_age_s",
+    "p_fc"
+  ],
+  "baseline_occurrence": "ctx",
+  "baseline_timing": "ctx",
+  "bootstrap": {
+    "B": 10000,
+    "seed": 20261213
+  },
+  "candidate": "traffic",
+  "classes": [
+    "started",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6",
+    "b7",
+    "b8",
+    "b9",
+    "none"
+  ],
+  "detail_features": [
+    "count_25",
+    "bytes_25",
+    "ul_ratio_25",
+    "bytes_std_25",
+    "iat_mean_25",
+    "iat_std_25",
+    "burst_25",
+    "empty_25",
+    "count_100",
+    "bytes_100",
+    "ul_ratio_100",
+    "bytes_std_100",
+    "iat_mean_100",
+    "iat_std_100",
+    "burst_100",
+    "empty_100",
+    "count_500",
+    "bytes_500",
+    "ul_ratio_500",
+    "bytes_std_500",
+    "iat_mean_500",
+    "iat_std_500",
+    "burst_500",
+    "empty_500",
+    "chain_n",
+    "chain_bytes",
+    "chain_ul"
+  ],
+  "features": [
+    "count_25",
+    "bytes_25",
+    "ul_ratio_25",
+    "bytes_std_25",
+    "iat_mean_25",
+    "iat_std_25",
+    "burst_25",
+    "empty_25",
+    "count_100",
+    "bytes_100",
+    "ul_ratio_100",
+    "bytes_std_100",
+    "iat_mean_100",
+    "iat_std_100",
+    "burst_100",
+    "empty_100",
+    "count_500",
+    "bytes_500",
+    "ul_ratio_500",
+    "bytes_std_500",
+    "iat_mean_500",
+    "iat_std_500",
+    "burst_500",
+    "empty_500",
+    "last_age_s",
+    "p_fc",
+    "cue_age_s",
+    "chain_n",
+    "chain_bytes",
+    "chain_ul"
+  ],
+  "lock_sha256": "842e47766e08b09fb888d7e228edfbca7aa194c60f05ec0436005d3d742c752d",
+  "n_train_cond": 2051,
+  "n_train_decisions": 2679,
+  "n_train_worlds": 2000,
+  "n_tune_cond": 624,
+  "n_tune_decisions": 803,
+  "n_tune_worlds": 600,
+  "protocol": "phase3-v1",
+  "rule": {
+    "interval": "paired world bootstrap, 10000 replicates, ratio recomputed, percentile 95%",
+    "multiplicity": "Holm over {timing, occurrence}, two-sided bootstrap p, family alpha 0.05",
+    "occurrence_claim": "baseline - candidate binary Brier over all decisions",
+    "occurrence_pass": "Holm-adjusted p < 0.05 AND estimate > 0 AND beats the world-shuffled control (lower bound > 0) AND no phase-only artefact",
+    "phase_artefact": "phase-only or clock-only model beats the pooled law on screening (lower bound > 0, timing or occurrence) AND the candidate gain over the baseline has lower bound <= 0 on the randomised clock-origin cohort",
+    "placement_change": "evaluated only if the statistical parts pass: argmax over locked horizons of sum_k p(k|x) q(a,k) differs from the locked fixed horizon on >= 10% of tuning decisions with mean predicted hit-probability gain >= 1 pp",
+    "timing_claim": "baseline - candidate multiclass Brier over the 10 timing classes, associated decisions (late included)",
+    "timing_pass": "interval lower bound > 0 AND Holm-adjusted p < 0.05 AND candidate beats the world-shuffled control (lower bound > 0) AND no phase-only artefact AND the predicted placement choices change on tuning data",
+    "unit": "first valid online decision of each cue run (maximal run of usable forecast vintages)"
+  },
+  "scores_tune": {
+    "age": {
+      "C_occ": 0.1,
+      "C_time": 0.01,
+      "occ_tune": 0.15438942656026738,
+      "timing_tune": 0.7838740154167755
+    },
+    "age_clock": {
+      "C_occ": 3.0,
+      "C_time": 0.3,
+      "occ_tune": 0.145383177132392,
+      "timing_tune": 0.6564217172813204
+    },
+    "age_phase": {
+      "C_occ": 0.01,
+      "C_time": 0.3,
+      "occ_tune": 0.15450631483174,
+      "timing_tune": 0.7319869841071951
+    },
+    "clock": {
+      "C_occ": 3.0,
+      "C_time": 1.0,
+      "occ_tune": 0.1455524302311193,
+      "timing_tune": 0.6519764908003421
+    },
+    "ctx": {
+      "C_occ": 3.0,
+      "C_time": 0.03,
+      "occ_tune": 0.1527130313170877,
+      "timing_tune": 0.7805394974113097
+    },
+    "occ_traffic": {
+      "C_occ": 1.0,
+      "C_time": 1.0,
+      "occ_tune": 0.1537628164030388,
+      "timing_tune": 0.8099348607880864
+    },
+    "phase": {
+      "C_occ": 0.003,
+      "C_time": 3.0,
+      "occ_tune": 0.15531144307118122,
+      "timing_tune": 0.7657079886458176
+    },
+    "pool": {
+      "C_occ": 1.0,
+      "C_time": 1.0,
+      "occ_tune": 0.15532881032249302,
+      "timing_tune": 0.8099348607880864
+    },
+    "time_traffic": {
+      "C_occ": 1.0,
+      "C_time": 0.01,
+      "occ_tune": 0.15532881032249302,
+      "timing_tune": 0.7823411856539307
+    },
+    "traffic": {
+      "C_occ": 1.0,
+      "C_time": 0.01,
+      "occ_tune": 0.1537628164030388,
+      "timing_tune": 0.7823411856539307
+    },
+    "traffic_clock": {
+      "C_occ": 1.0,
+      "C_time": 0.1,
+      "occ_tune": 0.14804514197166765,
+      "timing_tune": 0.6626602840750098
+    },
+    "traffic_phase": {
+      "C_occ": 0.01,
+      "C_time": 0.3,
+      "occ_tune": 0.15408671881107927,
+      "timing_tune": 0.7344470108587953
+    }
+  }
+}
