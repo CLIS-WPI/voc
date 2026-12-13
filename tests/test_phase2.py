@@ -442,3 +442,43 @@ def test_offset_profile_makes_the_null_statistic_insensitive_to_a_common_offset(
 def test_offset_grid_is_symmetric_and_contains_zero():
     g = np.asarray(OFFSET_GRID_HZ)
     assert g.size == 17 and 0.0 in g and np.allclose(g, -g[::-1])
+
+
+def test_scheduling_and_looks_do_not_depend_on_the_alarm_threshold():
+    """Alarms never feed back, so one stored run can be rescored at any threshold."""
+    s = _seed_with_events()
+    extra = {"study": {"duration_s": 14.0}, "traffic": {"stream_version": 2, "lead_ms": 100.0}}
+    w = generate_world(s, S.arm_config(ROOT, S.Arm("A", "glrt_uniform", False), "CONTROLLED_CUE",
+                                       None, 0.05, extra), "useful")
+    B = S.Arm("B", "glrt_uniform", True, placement="horizon", cooldown_ms=0.0)
+    from isaclab.engine import run_episode
+    outs = []
+    for thr in (1.5, 3.0, 9.0):
+        cfg = S.arm_config(ROOT, B, "CONTROLLED_CUE", thr, 0.05, extra)
+        r = run_episode(w, cfg, B.policy, model=CountModel(), comms_enabled=True, seed=w.seed,
+                        budget_fraction=0.05)
+        outs.append(([(u["time_ns"], u["z"]) for u in r.detector_updates],
+                     [(p["time_ns"], p.get("start_slot"), p.get("end_slot")) for p in r.diagnostics["placement_log"]]))
+    assert outs[0] == outs[1] == outs[2]
+    assert outs[0][0]
+
+
+def test_cue_horizon_override_defaults_to_the_traffic_horizon_and_shifts_the_placement():
+    s = _seed_with_events()
+    extra = {"study": {"duration_s": 14.0}, "traffic": {"stream_version": 2, "lead_ms": 100.0}}
+    w = generate_world(s, S.arm_config(ROOT, S.Arm("A", "glrt_uniform", False), "CONTROLLED_CUE",
+                                       None, 0.05, extra), "useful")
+    from dataclasses import replace
+    from isaclab.engine import run_episode
+
+    def starts(arm):
+        cfg = S.arm_config(ROOT, arm, "CONTROLLED_CUE", 3.0, 0.05, extra)
+        r = run_episode(w, cfg, arm.policy, model=HotModel(), comms_enabled=True, seed=w.seed,
+                        budget_fraction=0.05)
+        return [p["start_slot"] for p in r.diagnostics["placement_log"] if p["trigger"] and p.get("start_slot") is not None]
+
+    B = S.Arm("B", "glrt_uniform", True, placement="horizon", cooldown_ms=0.0)
+    base = starts(B)
+    assert base and starts(replace(B, horizon_ms=200.0)) == base          # traffic horizon is 200 ms
+    shifted = starts(replace(B, horizon_ms=100.0))
+    assert shifted and shifted[0] == base[0] - int(round(0.1 / float(w.slot_duration_ns * 1e-9)))

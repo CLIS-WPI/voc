@@ -1,0 +1,7 @@
+{
+  "cap_violations": [],
+  "cells": 12,
+  "max_realized_cost_pct": 3.4000000000000004,
+  "physical_hash_identical_across_cells": true,
+  "physical_hash_missing": false
+}

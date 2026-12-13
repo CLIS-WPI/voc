@@ -157,7 +157,8 @@ def rescore(row: dict, arm: str, threshold: float, deadline_ms: float = 200.0, w
     sc = score_episode(_proxy_world(row), S._alarm_times(row["arms"][arm]["looks"], float(threshold)),
                        deadline_ms, warmup_s, matched_exposure=True)
     return {"seed": row["seed"], "eligible": sc.n_eligible, "timely": sc.timely, "false_alarms": sc.false_alarms,
-            "idle_s": sc.idle_s, "late": sc.late, "missed": sc.missed}
+            "idle_s": sc.idle_s, "late": sc.late, "missed": sc.missed,
+            "timely_idx": [c["event"] for c in sc.classifications if c["class"] == "timely"]}
 
 
 def fa_stats(per_world: list[dict], b: int = 4000, seed: int = 1) -> dict[str, Any]:

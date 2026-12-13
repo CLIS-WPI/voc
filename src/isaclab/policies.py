@@ -730,7 +730,9 @@ class GlrtGeometryPolicy(BasePolicy):
         shifted = False
         if trigger and str(det.get("cue_placement", "horizon")) == "horizon":
             slot_s = float(self.cfg["time"]["slot_duration_s"])
-            horizon = int(round(float(self.cfg["traffic"]["forecast_horizon_ms"]) * 1e-3 / slot_s))
+            h_ms = det.get("cue_horizon_ms")
+            h_ms = float(self.cfg["traffic"]["forecast_horizon_ms"]) if h_ms is None else float(h_ms)
+            horizon = int(round(h_ms * 1e-3 / slot_s))
             start += max(0, horizon - aperture)
             shifted = True
         return self._place(t_ns, slot, ctx, start, trigger, shifted, p, age)

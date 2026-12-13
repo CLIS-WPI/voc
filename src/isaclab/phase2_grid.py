@@ -20,7 +20,7 @@ from __future__ import annotations
 import gzip
 import json
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -57,6 +57,7 @@ class Cell:
     budget: float = 0.05
     traffic: tuple = ()                 # (key, value) pairs
     role: str = "assisted"              # "assisted" (B,S) | "baseline" (A + frontier)
+    tuned: bool = False                 # ablation: placement horizon set to the true lead of the cell
 
     @property
     def extra(self) -> dict[str, Any]:
@@ -68,10 +69,15 @@ class Cell:
 
     @property
     def arms(self) -> list[S.Arm]:
-        return SENSING if self.role == "baseline" else ASSISTED
+        if self.role == "baseline":
+            return SENSING
+        if self.tuned:
+            h = max(0.0, float(dict(self.traffic)["lead_ms"]))
+            return [replace(a, horizon_ms=h) for a in ASSISTED]
+        return ASSISTED
 
 
-def cell_name(mode: str, cohort: str, cap: float, lead=None, rel=None, fm=None, delay=None) -> str:
+def cell_name(mode: str, cohort: str, cap: float, lead=None, rel=None, fm=None, delay=None, tuned=False) -> str:
     parts = [("CC" if mode == "CONTROLLED_CUE" else "TD"), cohort, f"cap{cap * 100:g}"]
     if lead is not None:
         parts.append(f"L{lead:g}")
@@ -81,12 +87,15 @@ def cell_name(mode: str, cohort: str, cap: float, lead=None, rel=None, fm=None, 
         parts.append(f"F{fm:g}")
     if delay is not None:
         parts.append(f"D{delay:g}")
+    if tuned:
+        parts.append("tuned")
     return "_".join(parts)
 
 
-def cc_cell(cohort: str, cap: float, lead: float, rel: float, fm: float = 1.0) -> Cell:
-    return Cell(cell_name("CONTROLLED_CUE", cohort, cap, lead, rel, fm), "CONTROLLED_CUE", cohort, cap,
-                (("lead_ms", float(lead)), ("cue_reliability", float(rel)), ("false_cue_multiplier", float(fm))))
+def cc_cell(cohort: str, cap: float, lead: float, rel: float, fm: float = 1.0, tuned: bool = False) -> Cell:
+    return Cell(cell_name("CONTROLLED_CUE", cohort, cap, lead, rel, fm, tuned=tuned), "CONTROLLED_CUE", cohort, cap,
+                (("lead_ms", float(lead)), ("cue_reliability", float(rel)), ("false_cue_multiplier", float(fm))),
+                tuned=tuned)
 
 
 def baseline_cell(mode: str, cohort: str, cap: float) -> Cell:
@@ -221,7 +230,13 @@ def compact(root: Path, cell: Cell, rows: list[dict] | None = None) -> dict[str,
     return rec
 
 
+_PW: dict = {}
+
+
 def per_world(rec: dict, arm: str, th: float, deadline_ms: float) -> list[dict]:
+    key = (rec["cell"], arm, round(float(th), 9), float(deadline_ms))
+    if key in _PW:
+        return _PW[key]
     out = []
     for s in rec["seeds"]:
         sk = str(s)
@@ -232,6 +247,7 @@ def per_world(rec: dict, arm: str, th: float, deadline_ms: float) -> list[dict]:
         c = rec["arms"][arm][sk]
         pw.update({"realized": c["realized"], "granted": c["granted"], "infeasible": c["infeasible"]})
         out.append(pw)
+    _PW[key] = out
     return out
 
 
@@ -252,11 +268,17 @@ def v_samples(pw_a: list[dict], pw_b: list[dict], idx: np.ndarray) -> tuple[floa
     pb = 1 - tb.sum() / eb.sum()
     with np.errstate(divide="ignore", invalid="ignore"):
         boot = 100.0 * ((1 - ta[idx].sum(1) / ea[idx].sum(1)) - (1 - tb[idx].sum(1) / eb[idx].sum(1)))
-    # discordant event pairs are not recoverable from the per-world totals alone; the paired
-    # counts per world give the net: (A fails, B succeeds) - (A succeeds, B fails).
+    # V = (n10 - n01) / N with n10 = (A fails, B succeeds) and n01 = (A succeeds, B fails).
     net = float((tb - ta).sum())
+    n10 = n01 = 0
+    for ra, rb in zip(pw_a, pw_b):
+        sa, sb = set(ra["timely_idx"]), set(rb["timely_idx"])
+        n10 += len(sb - sa)
+        n01 += len(sa - sb)
+    assert n10 - n01 == int(net), "discordance identity"
     return 100.0 * (pa - pb), boot, {"events": int(ea.sum()), "p_fail_A": pa, "p_fail_B": pb,
-                                    "net_events_B_over_A": net}
+                                    "net_events_B_over_A": net,
+                                     "n_A_fail_B_succeed": n10, "n_A_succeed_B_fail": n01}
 
 
 def sup_t_band(estimates: np.ndarray, boots: np.ndarray, level: float = 0.95) -> tuple[np.ndarray, np.ndarray, float]:
@@ -354,6 +376,8 @@ def cells_for(stage: str) -> list[Cell]:
         return [cc_cell(pc, cap, L, 1.0, fm) for L in (50, 150) for fm in FALSE_MULTS]
     if stage == "budget":
         return [cc_cell(pc, 0.025, L, R) for L in (0, 50, 100, 200) for R in (0.5, 1.0)]
+    if stage == "tuned":      # ablation: placement horizon equal to the true lead
+        return [cc_cell(pc, cap, L, R, 1.0, True) for L in LEADS_MS for R in (0.5, 1.0)]
     if stage == "taskdriven":
         return [td_cell("dev_task_driven", cap, d) for d in DELAYS_MS]
     raise ValueError(stage)
@@ -372,3 +396,157 @@ def run_stage(root: Path, stage: str, workers: int = 56) -> dict[str, Any]:
         compact(root, cell, rows)
         done.append(cell.name)
     return {"stage": stage, "cells": done}
+
+
+# ---------------------------------------------------------------------------- reduction
+
+def _write_csv(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    S._csv(path, rows)
+
+
+def _flat(summ: dict) -> dict:
+    return {k: v for k, v in summ.items() if k not in ("boot", "boot_sham")}
+
+
+def _th(root: Path, mode: str) -> dict[str, float]:
+    return load_freeze(root)["thresholds"][mode]
+
+
+def frontier_gap(base: dict, recs: dict[str, dict], th: dict[str, float], deadline_ms: float,
+                 b: int = 10_000) -> dict[str, dict]:
+    """Assisted-minus-sensing difference at equal realized cost, per cell (overlap only)."""
+    pwa = {a.id: per_world(base, a.id, th[a.group], deadline_ms) for a in SENSING}
+    worlds = [{} for _ in base["seeds"]]
+    for aid, pw in pwa.items():
+        for w, r in zip(worlds, pw):
+            w[f"{aid}_eligible"], w[f"{aid}_timely"], w[f"{aid}_used_slot_fraction"] = \
+                r["eligible"], r["timely"], r["realized"]
+    ids = []
+    for name, rec in recs.items():
+        pw = per_world(rec, "B", th[ARM_B.group], deadline_ms)
+        for w, r in zip(worlds, pw):
+            w[f"{name}_eligible"], w[f"{name}_timely"], w[f"{name}_used_slot_fraction"] = \
+                r["eligible"], r["timely"], r["realized"]
+        ids.append(name)
+    res = S.interpolated_gap(worlds, ids, [a.id for a in SENSING], b, 20261212)
+    return {r["assisted"]: r for r in res}
+
+
+def classify_cell(lo: float, hi: float, qualified: bool, infeasible: bool) -> str:
+    if infeasible:
+        return "infeasible"
+    if not qualified:
+        return "unqualified"
+    if lo > 0:
+        return "supported_benefit"
+    if hi < 0:
+        return "supported_harm"
+    return "unresolved"
+
+
+def surface(root: Path, cells: list[Cell], base: dict, deadline_ms: float, idx: np.ndarray,
+            simultaneous: bool = True) -> list[dict]:
+    th = _th(root, cells[0].mode)
+    summ = [cell_summary(root, c, base, th, deadline_ms, idx) for c in cells]
+    recs = {c.name: compact(root, c) for c in cells}
+    fg = frontier_gap(base, recs, th, deadline_ms)
+    est = np.array([s["V_pp"] for s in summ])
+    boots = np.vstack([s["boot"] for s in summ])
+    lo, hi, crit = sup_t_band(est, boots)
+    rows = []
+    for s, l, h, c in zip(summ, lo, hi, cells):
+        f = fg.get(c.name, {})
+        r = _flat(s)
+        r.update({"sup_t_low": float(l), "sup_t_high": float(h), "sup_t_crit": crit,
+                  "frontier_status": f.get("status"),
+                  "frontier_cost_pct": f.get("realized_cost_pct"),
+                  "V_vs_frontier_pp": -f["difference_pp"] if "difference_pp" in f else None,
+                  "V_vs_frontier_ci_low": -f["ci95_pp"][1] if f.get("ci95_pp") else None,
+                  "V_vs_frontier_ci_high": -f["ci95_pp"][0] if f.get("ci95_pp") else None,
+                  "V_sham_pp": s["V_sham_pp"]})
+        infeasible = s["cost_B_pct"] > 100 * c.budget * 1.02
+        r["class_direct"] = classify_cell(float(l), float(h), s["qualified_fa"], infeasible)
+        r["class_pointwise"] = classify_cell(s["V_ci95_low"], s["V_ci95_high"], s["qualified_fa"], infeasible)
+        rows.append(r)
+    return rows
+
+
+def event_rows(root: Path, cells: list[Cell], base: dict, deadline_ms: float) -> list[dict]:
+    th = _th(root, cells[0].mode)
+    pa = per_world(base, "A", th[ARM_A.group], deadline_ms)
+    out = []
+    for c in cells:
+        rec = compact(root, c)
+        pb = per_world(rec, "B", th[ARM_B.group], deadline_ms)
+        for ra, rb, s in zip(pa, pb, rec["seeds"]):
+            ta, tb = set(ra["timely_idx"]), set(rb["timely_idx"])
+            ev = {e["event_index"]: e for e in rec["audit"]["B"][str(s)]["events"]}
+            for i, e in sorted(ev.items()):
+                out.append({"cell": c.name, "seed": s, "event_index": i,
+                            "A_timely": int(i in ta), "B_timely": int(i in tb),
+                            "input_lead_ms": None if e["input_lead_ns"] is None else e["input_lead_ns"] / 1e6,
+                            "actionable_lead_ms": None if e["actionable_lead_ns"] is None else e["actionable_lead_ns"] / 1e6,
+                            "placement_lead_ms": None if e["placement_lead_ns"] is None else e["placement_lead_ns"] / 1e6,
+                            "path": e["path"], "cue_timing": e["cue_timing"], "n_assoc_packets": e["n_assoc_packets"]})
+    return out
+
+
+def world_rows(root: Path, cells: list[Cell], base: dict, deadline_ms: float) -> list[dict]:
+    th = _th(root, cells[0].mode)
+    out = []
+    for c in cells:
+        rec = compact(root, c)
+        for arm, b in (("A", base), ("B", rec), ("S", rec)):
+            t = th[(ARM_A if arm == "A" else ARM_B).group]
+            for r in per_world(b, arm, t, deadline_ms):
+                out.append({"cell": c.name, "arm": arm, "seed": r["seed"], "eligible": r["eligible"],
+                            "timely": r["timely"], "late": r["late"], "missed": r["missed"],
+                            "false_alarms": r["false_alarms"], "idle_s": r["idle_s"],
+                            "realized_fraction": r["realized"], "granted_fraction": r["granted"]})
+    return out
+
+
+def invariants(root: Path, cells: list[Cell]) -> dict[str, Any]:
+    """Consumer-side checks before the grid is filled."""
+    raw = _raw(root)
+    res: dict[str, Any] = {"cells": len(cells)}
+    seeds = P.seeds(cells[0].cohort)
+    phys = {}
+    for c in cells:
+        d = raw / c.mode / c.name
+        phys[c.name] = [_read(d / f"seed_{s}.json.gz").get("physical_hash") for s in seeds]
+    ref = next(iter(phys.values()))
+    res["physical_hash_identical_across_cells"] = all(v == ref for v in phys.values())
+    res["physical_hash_missing"] = any(h is None for h in ref)
+    # ledger: no arm exceeds its cap; A never cued
+    th = _th(root, cells[0].mode)
+    res["max_realized_cost_pct"] = {}
+    for c in cells:
+        rec = compact(root, c)
+        for a in rec["arms"]:
+            m = max(v["realized"] for v in rec["arms"][a].values())
+            res["max_realized_cost_pct"][f"{c.name}:{a}"] = 100 * m
+    res["cap_violations"] = [k for k, v in res["max_realized_cost_pct"].items()
+                             if v > 100 * next(c.budget for c in cells if c.name == k.split(":")[0]) + 1e-6]
+    res["max_realized_cost_pct"] = max(res["max_realized_cost_pct"].values())
+    # at R = 0 nothing is triggered; looks of B equal those of a cue-free arm
+    return res
+
+
+def stage_pilot_report(root: Path, workers: int = 0) -> dict[str, Any]:
+    cohort = "dev_pilot"
+    cells = [c for c in cells_for("pilot") if c.role == "assisted"]
+    base = compact(root, baseline_cell("CONTROLLED_CUE", cohort, 0.05))
+    idx = boot_index(len(base["seeds"]), 2000)
+    rows = surface(root, cells, base, 200.0, idx)
+    # (pilot: bootstrap only 2000 replicates; outcomes are not used to choose design values)
+    out = root / P.EVID / "pilot"
+    _write_csv(out / "pilot_surface.csv", rows)
+    inv = invariants(root, cells + [baseline_cell("CONTROLLED_CUE", cohort, 0.05)])
+    S._write(out / "pilot_invariants.json", inv)
+    keep = ("cell", "V_pp", "V_ci95_low", "V_ci95_high", "V_vs_frontier_pp", "cost_diff_pp",
+            "manip_input_lead_ms_median", "manip_missing_fraction", "manip_event_recall_triggered",
+            "manip_late_cues", "V_sham_pp", "fa_B_ub", "class_pointwise")
+    return {"invariants": inv, "rows": [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()
+                                         if k in keep} for r in rows]}

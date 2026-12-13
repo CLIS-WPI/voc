@@ -124,6 +124,7 @@ class Arm:
     placement: str = "horizon"
     cooldown_ms: float = 250.0
     role: str = "core"
+    horizon_ms: float | None = None      # cue-placement horizon override (None: traffic forecast horizon)
 
     @property
     def geometry(self) -> str:
@@ -194,6 +195,8 @@ def arm_config(root: Path, arm: Arm, mode: str, threshold: float | None, budget:
         "scheduler": {"max_gap_ms": float(arm.gap_ms), "strict_order": True,
                       "budget_fraction": float(budget)},
     }
+    if arm.horizon_ms is not None:
+        over["detector"]["cue_horizon_ms"] = float(arm.horizon_ms)
     for key, val in (extra or {}).items():
         over.setdefault(key, {}).update(val)
     return load_config(Path(root) / CONFIG_REL, overrides=over)
