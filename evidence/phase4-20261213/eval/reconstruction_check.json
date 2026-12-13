@@ -1,0 +1,57 @@
+{
+  "age_vs_sensing_only": {
+    "V_pp": 6.608695652173913,
+    "candidate": "AGE266",
+    "ci95": [
+      0.6884091130510771,
+      12.711864406779661
+    ],
+    "comparator": "N5_G140",
+    "losses": 125,
+    "p_two_sided": 0.0286,
+    "wins": 163
+  },
+  "age_vs_tuned_fixed": {
+    "V_pp": 0.34782608695652173,
+    "candidate": "AGE266",
+    "ci95": [
+      -3.8898372946987085,
+      4.849578027277521
+    ],
+    "comparator": "H116",
+    "losses": 77,
+    "p_two_sided": 0.9082,
+    "wins": 79
+  },
+  "all_match": true,
+  "check": {
+    "age_vs_sensing_only": {
+      "match": true,
+      "pipeline_V_pp": 6.608695652173913,
+      "pipeline_wins_losses": [
+        163,
+        125
+      ],
+      "reconstructed_V_pp": 6.608695652173913,
+      "reconstructed_wins_losses": [
+        163,
+        125
+      ]
+    },
+    "age_vs_tuned_fixed": {
+      "match": true,
+      "pipeline_V_pp": 0.34782608695652173,
+      "pipeline_wins_losses": [
+        79,
+        77
+      ],
+      "reconstructed_V_pp": 0.34782608695652173,
+      "reconstructed_wins_losses": [
+        79,
+        77
+      ]
+    }
+  },
+  "n_events": 575,
+  "n_worlds": 700
+}
