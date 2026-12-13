@@ -1,0 +1,6 @@
+tag,arm,eligible_events,timing_missing,timing_late,timing_early_or_on_time,path_missing,path_below_threshold,path_ignored_cooldown,path_displaced,path_denied,path_unscored,path_completed,path_cue_disabled,path_no_trigger_unresolved,timely,failed,path_missing_timely,path_below_threshold_timely,path_ignored_cooldown_timely,path_displaced_timely,path_denied_timely,path_unscored_timely,path_completed_timely,triggered_events,late_and_triggered
+controlled_cue_50pm,A,170,0,0,170,0,0,0,0,0,0,0,170,0,80,90,0,0,0,0,0,0,0,0,0
+controlled_cue_50pm,B,170,0,0,170,0,0,0,0,0,12,119,0,39,103,67,0,0,0,0,0,0,86,131,0
+controlled_cue_50pm,C,170,0,0,170,0,0,0,0,0,0,0,170,0,80,90,0,0,0,0,0,0,0,0,0
+controlled_cue_50pm,D,170,0,0,170,0,0,0,0,0,14,117,0,39,106,64,0,0,0,0,0,0,92,131,0
+controlled_cue_50pm,S,170,0,0,170,0,0,0,0,0,0,3,0,167,78,92,0,0,0,0,0,0,2,3,0

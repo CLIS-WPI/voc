@@ -73,6 +73,12 @@ class RadioConfig:
     rx: np.ndarray
     target_start: np.ndarray
     drift_hz: float = 0.0
+    # "legacy": `drift_hz` rotates the clutter only, and an exact 0 falls back to a random
+    #           N(0, 0.02 Hz) default (every result before Phase 2 used this);
+    # "clutter_rotation": the same clutter-only rotation, but the configured value is used
+    #           exactly, so 0 is 0;
+    # "common_lo": a receiver oscillator offset that multiplies clutter AND echo, exactly.
+    drift_model: str = "legacy"
 
     @classmethod
     def from_cfg(cls, cfg: Mapping[str, Any]) -> "RadioConfig":
@@ -86,6 +92,7 @@ class RadioConfig:
             rx=np.asarray(r["rx_position_m"], dtype=float),
             target_start=np.asarray(r["target_start_m"], dtype=float),
             drift_hz=float(r.get("drift_hz", 0.0)),
+            drift_model=str(r.get("drift_model", "legacy")),
         )
 
 
@@ -100,7 +107,13 @@ class RadioLink:
         g = rng(seed, "channel")
         self.clutter_phase = g.uniform(0, 2 * np.pi, size=cfg.subcarriers)
         self.clutter_amp = cfg.clutter_amplitude * (1.0 + 0.05 * g.normal(size=cfg.subcarriers))
-        self.drift_hz = cfg.drift_hz or float(g.normal(0, 0.02))
+        legacy_default = float(g.normal(0, 0.02))   # always drawn, so the stream never shifts
+        if cfg.drift_model == "legacy":
+            self.drift_hz = cfg.drift_hz or legacy_default
+        elif cfg.drift_model in ("clutter_rotation", "common_lo"):
+            self.drift_hz = float(cfg.drift_hz)
+        else:
+            raise ValueError(f"unknown radio.drift_model {cfg.drift_model!r}")
         self.sigma = cfg.noise_floor
         self.echo_amp = self.sigma * 10 ** (cfg.snr_db / 20.0)
         f = np.arange(cfg.subcarriers) * (cfg.bandwidth_hz / cfg.subcarriers) - cfg.bandwidth_hz / 2
@@ -119,6 +132,8 @@ class RadioLink:
         echo = self.echo_amp * np.exp(1j * (phase - 2 * np.pi * self.freqs * excess / SPEED_OF_LIGHT))
         drift = np.exp(1j * 2 * np.pi * self.drift_hz * t_s)
         clutter = self.clutter_amp * np.exp(1j * self.clutter_phase) * drift
+        if self.cfg.drift_model == "common_lo":
+            echo = echo * drift          # one oscillator rotates every received path
         g = rng(self.seed, "radio_noise", int(t_ns // 1))
         noise = self.sigma * (g.normal(size=self.cfg.subcarriers) +
                               1j * g.normal(size=self.cfg.subcarriers)) / np.sqrt(2)

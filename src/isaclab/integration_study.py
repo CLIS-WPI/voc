@@ -33,7 +33,7 @@ from typing import Any, Iterable
 import numpy as np
 
 from .config import load_config
-from .engine import run_episode
+from .engine import forecast_series, run_episode
 from .events import generate_world
 from .experiment import fit_assets
 from .metrics import poisson_upper_rate, score_episode
@@ -234,12 +234,16 @@ def _execute(task: dict[str, Any]) -> dict[str, Any]:
     probe = arm_config(root, arms[0], mode, None, budget, extra)
     world = generate_world(int(task["seed"]), probe, "useful")
     packed: dict[str, Any] = {}
+    # The forecast depends only on the world's packets and the model, so it is computed once
+    # per world and shared by every arm (identical to computing it per arm, five times faster).
+    forecast = (forecast_series(world, st["model"], probe)
+                if st["model"] is not None else None)
     for arm in arms:
         th = task["thresholds"].get(arm.id, task["thresholds"].get(arm.group))
         cfg = arm_config(root, arm, mode, th, budget, extra)
         res = run_episode(world, cfg, arm.policy, densities=None, model=st["model"],
                           comms_enabled=arm.comms, seed=int(task["seed"]),
-                          budget_fraction=budget)
+                          budget_fraction=budget, forecast=forecast)
         sc = score_episode(world, res.alarms_ns, cfg["scheduler"]["deadline_ms"],
                            cfg["study"]["warmup_s"], matched_exposure=True)
         d = res.diagnostics
@@ -252,13 +256,18 @@ def _execute(task: dict[str, Any]) -> dict[str, Any]:
                       for r in res.detector_updates],
             "scheduler": res.scheduler,
             "placements": d.get("placement_log", []),
+            "cue_log": d.get("cue_log", []),
             "look_ledger": d.get("look_ledger", []),
             "counters": {k: d.get(k) for k in (
                 "n_look_requests", "n_detector_attempted", "n_detector_invalid",
                 "n_detector_scored", "n_detector_threshold_tested",
                 "n_refractory_suppressed", "n_infeasible_proposals", "n_unfinished_looks")},
         }
+    from . import lead_audit as LA
+    warm_ns = int(probe["study"]["warmup_s"] * 1e9)
     return {"seed": int(task["seed"]), "events": _event_rows(world, probe),
+            "cue_rows": LA.world_cue_rows(world, warm_ns),
+            "false_bursts": LA.false_burst_ready(world), "bursts": LA.world_bursts(world),
             "duration_ns": int(world.duration_ns),
             "warmup_ns": int(probe["study"]["warmup_s"] * 1e9),
             "deadline_ns": int(probe["scheduler"]["deadline_ms"] * 1e6),

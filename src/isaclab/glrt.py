@@ -88,6 +88,11 @@ def _as_matrix(samples: list[np.ndarray] | np.ndarray,
     return y, times, m, None
 
 
+# Common-offset grid for `compensation="offset_profile"`: +-1 Hz in 0.125 Hz steps. The step
+# bounds the residual phase error of a mismatched offset at about 0.026 rad over a 66 ms look.
+OFFSET_GRID_HZ = np.round(np.arange(-1.0, 1.0 + 1e-9, 0.125), 6)
+
+
 def score_glrt(samples: list[np.ndarray] | np.ndarray,
                times_s: np.ndarray,
                mask: np.ndarray | None = None,
@@ -97,8 +102,18 @@ def score_glrt(samples: list[np.ndarray] | np.ndarray,
                cap: int = 16,
                frequency_hz: float | None = None,
                sigma2: float = 1.0,
-               bank_span_s: float | None = None) -> LookScore:
+               bank_span_s: float | None = None,
+               compensation: str = "none",
+               offset_grid_hz: np.ndarray | None = None) -> LookScore:
     """Score one look. `frequency_hz` selects the known-Doppler diagnostic.
+
+    `compensation="offset_profile"` adds one nuisance parameter, a common oscillator offset
+    `delta`, as a joint GLRT: for every `delta` on a fixed grid the look is derotated by
+    exp(-j 2 pi delta t); the null residual is the smallest constant-clutter residual over
+    the grid, the alternative residual is the smallest one-tone residual over (grid, Doppler
+    bank), and the F-type ratio is formed from the two. Nothing but the samples of this look
+    is read (no true offset, no future data, no extra observation). The default `"none"` is
+    the original statistic, bit for bit.
 
     `sigma2` is accepted so callers can pass the radio noise floor. The F ratio
     does not use it. The coherent power diagnostic does.
@@ -118,9 +133,6 @@ def score_glrt(samples: list[np.ndarray] | np.ndarray,
     if np.unique(np.round(t, 12)).size != t.size:
         return LookScore(None, "duplicate_timestamps", n, 0, 0)
     obs = y[idx]
-    # Constant clutter, per subcarrier, on the observed samples only.
-    centered = obs - obs.mean(axis=0, keepdims=True)
-    e0 = float(np.sum(np.abs(centered) ** 2))
     duration = float(t.max() - t.min()) if bank_span_s is None else float(bank_span_s)
     if frequency_hz is None:
         freqs = doppler_bank(duration, fmax_hz=fmax_hz, cap=cap)
@@ -135,21 +147,49 @@ def score_glrt(samples: list[np.ndarray] | np.ndarray,
         return LookScore(None, "insufficient_residual_dof", n, int(freqs.size), 0)
     dfn = k * rank
     dfd = k * resid
-    for f in freqs:
-        phase = np.exp(1j * (2.0 * np.pi * float(f) * t))
-        # Project the steering vector off the constant, then normalize.
-        u = phase - phase.mean()
-        nrm = float(np.linalg.norm(u))
-        if nrm <= 1e-6:
-            continue
-        u = u / nrm
-        proj = u.conj() @ centered
-        q = float(np.sum(np.abs(proj) ** 2))
-        usable += 1
-        # F = (Q/dfn) / ((E0-Q)/dfd). Scaling dfn and dfd by 2 leaves F unchanged.
-        stat = (q / dfn) / (max(e0 - q, 1e-18) / dfd)
-        if best is None or stat > best:
-            best = stat
+    if compensation == "none":
+        deltas = [None]
+    elif compensation == "offset_profile":
+        deltas = list(OFFSET_GRID_HZ if offset_grid_hz is None else np.asarray(offset_grid_hz, float))
+    else:
+        raise ValueError(f"unknown compensation {compensation!r}")
+    per_delta = []                 # (null residual energy, best explained energy over the bank)
+    for delta in deltas:
+        o = obs if delta is None else obs * np.exp(-2j * np.pi * float(delta) * t)[:, None]
+        # Constant clutter, per subcarrier, on the observed samples only.
+        centered = o - o.mean(axis=0, keepdims=True)
+        e0 = float(np.sum(np.abs(centered) ** 2))
+        q_best = None
+        for f in freqs:
+            phase = np.exp(1j * (2.0 * np.pi * float(f) * t))
+            # Project the steering vector off the constant, then normalize.
+            u = phase - phase.mean()
+            nrm = float(np.linalg.norm(u))
+            if nrm <= 1e-6:
+                continue
+            u = u / nrm
+            proj = u.conj() @ centered
+            q = float(np.sum(np.abs(proj) ** 2))
+            usable += 1
+            if q_best is None or q > q_best:
+                q_best = q
+        if q_best is not None:
+            per_delta.append((e0, q_best))
+    if per_delta:
+        if len(per_delta) == 1:
+            # F = (Q/dfn) / ((E0-Q)/dfd). Scaling dfn and dfd by 2 leaves F unchanged. The F
+            # ratio is monotone in Q, so the best bin is the bin with the largest Q.
+            e0, q = per_delta[0]
+            best = (q / dfn) / (max(e0 - q, 1e-18) / dfd)
+        else:
+            # Joint GLRT over (offset, Doppler): the null explains the look with constant
+            # clutter under its best offset, the alternative adds one tone under its best
+            # offset. Taking the offset that makes the clutter constant (minimum residual)
+            # is what a likelihood does; maximising the F ratio over offsets would instead
+            # reward a mismatched offset, which turns constant clutter into apparent motion.
+            e0_null = min(e for e, _ in per_delta)
+            r_alt = min(e - q for e, q in per_delta)
+            best = (max(e0_null - r_alt, 0.0) / dfn) / (max(r_alt, 1e-18) / dfd)
     if usable == 0 or best is None:
         return LookScore(None, "rank_deficient", n, int(freqs.size), 0)
     if not math.isfinite(best):

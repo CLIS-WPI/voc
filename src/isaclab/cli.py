@@ -109,6 +109,8 @@ def main(argv: list[str] | None = None) -> int:
     al.add_argument("--raw", required=True, help="a stage2_validation directory of per-world gz files")
     al.add_argument("--out", required=True)
     sub.add_parser("phy-check")
+    pp = sub.add_parser("p2-prior")
+    pp.add_argument("--out", default="evidence/phase2-20261212/prior_recompute")
 
     a = p.parse_args(argv)
     root = Path(a.root).resolve()
@@ -259,6 +261,14 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "phy-check":
         from .phy_check import run_phy_check
         run_phy_check(root)
+    elif a.cmd == "p2-prior":
+        from .phase2_audit import run as p2_prior
+        res = p2_prior(root, a.out)
+        _print({t: {"contrasts": v["contrasts"], "stored_cue_effect": v["stored_cue_effect"]}
+                for t, v in res["table_checks"].items()})
+        _print({t: {"hash_matches": v["exogenous_hash_matches"], "worlds": v["worlds"],
+                    "historical_join": v["historical_join"]}
+                for t, v in res["simulation_replay"].items()})
     return 0
 
 

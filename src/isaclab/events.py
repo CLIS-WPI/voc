@@ -34,6 +34,10 @@ class World:
     rng_seeds: dict[str, int]
     simulation_mode: str = "CONTROLLED_CUE"
     evidence_class: str = "SYNTHETIC"
+    # Offline provenance for evaluation. Never passed to a policy and not part of
+    # `exogenous_hash`, so adding it leaves every historical hash unchanged.
+    packet_meta: list = field(default_factory=list)
+    event_meta: list = field(default_factory=list)
 
     def exogenous_hash(self) -> str:
         return sha256_json({
@@ -43,6 +47,19 @@ class World:
             "events": self.events, "commands": self.commands, "packets": self.packets,
             "busy": self.opportunities.tolist(), "cue_mode": self.cue_mode,
             "geometry": self.geometry,
+        })
+
+    def physical_hash(self) -> str:
+        """Everything except the packet stream: motion, events, commands, busy opportunities
+        and the keyed radio/channel seeds. Two interventions on the communication side must
+        leave this unchanged."""
+        return sha256_json({
+            "seed": self.seed, "duration_ns": self.duration_ns, "dt_ns": self.dt_ns,
+            "speed": np.round(self.speed_mps, 9).tolist(),
+            "position": np.round(self.position_m, 9).tolist(),
+            "events": self.events, "commands": self.commands,
+            "busy": self.opportunities.tolist(), "geometry": self.geometry,
+            "rng_seeds": self.rng_seeds,
         })
 
     def position_at_ns(self, t_ns: int) -> np.ndarray:
@@ -119,6 +136,101 @@ def _smooth_ramp(n_rise: int, n_flat: int, n_fall: int, peak: float) -> np.ndarr
     flat = np.full(max(0, n_flat), peak)
     fall = 0.5 * peak * (1 + np.cos(np.linspace(0, np.pi, max(2, n_fall))))
     return np.concatenate([rise, flat, fall])
+
+
+def _packets_v2(seed, tr, truth, nbin, bin_ns, idle_rate, active_rate, loss, jitter_ns, n_dev,
+                bg_rate, duration_ns, packets, pmeta) -> None:
+    """Intervention-ready traffic (`traffic.stream_version: 2`, CONTROLLED_CUE only).
+
+    Every process has its own keyed random stream, so changing one factor cannot change
+    another:
+
+    * idle traffic: a Poisson process at the idle rate, independent of every cue setting;
+    * event cue burst: a keyed, time-shifted copy of one burst shape per event. The lead
+      (`traffic.lead_ms`) moves the burst without changing its duration, packet count or
+      content; its nominal duration is the event duration plus the nominal lead and jitter
+      (`traffic.nominal_lead_ms`, default 150), which equals the legacy window at the
+      nominal lead. Delivery is `u < traffic.cue_reliability` with one shared uniform per
+      burst, so thinning is nested across reliabilities;
+    * false bursts: a uniform per 10 ms bin compared with `false_cue_rate_hz *
+      traffic.false_cue_multiplier`, so the set is nested across multipliers and does not
+      depend on lead or reliability;
+    * background devices: their own stream.
+    """
+    from .config import rng as _rng
+    bin_s = bin_ns / NS_PER_S
+    delay_ns = int(tr["delay_ms"] * NS_PER_MS)
+    lead_ns = int(float(tr["lead_ms"]) * NS_PER_MS)
+    nominal_lead_ns = int(float(tr.get("nominal_lead_ms", 150.0)) * NS_PER_MS)
+    reliability = float(tr.get("cue_reliability", 1.0))
+    fc_mult = float(tr.get("false_cue_multiplier", 1.0))
+    fc_rate = float(tr["false_cue_rate_hz"])
+
+    def add(obs, avail, direction, length, proto, device, meta):
+        if not (0 <= obs < duration_ns):
+            return
+        packets.append({"issue_ns": int(obs), "observed_ns": int(obs),
+                        "available_ns": int(max(obs, avail)),
+                        "feature_ready_ns": int(max(obs, avail)),
+                        "direction": direction, "length_bytes": int(length), "protocol": proto,
+                        "capture_point": "application_proxy", "device_key": device,
+                        "payload_stripped": True})
+        pmeta.append(meta)
+
+    g = _rng(seed, "traffic_idle")
+    for b in range(nbin):
+        for _ in range(int(g.poisson(idle_rate * bin_s))):
+            obs = int(b * bin_ns + g.integers(0, bin_ns))
+            avail = obs + delay_ns + int(g.exponential(jitter_ns / 2))
+            if g.random() < loss:
+                continue
+            add(obs, avail, "ul" if g.random() < 0.55 else "dl",
+                g.integers(tr["packet_bytes_idle"][0], tr["packet_bytes_idle"][1] + 1),
+                "udp" if g.random() < 0.8 else "tcp", "dev-robot-0", {"kind": "idle"})
+
+    extra_rate = max(0.0, active_rate - idle_rate)
+    for j, e in enumerate(truth):
+        u = float(_rng(seed, "cue_reliability", int(e["onset_ns"])).random())
+        if not u < reliability:
+            continue
+        start = int(e["onset_ns"]) - lead_ns - jitter_ns
+        dur = (int(e["end_ns"]) - int(e["onset_ns"])) + nominal_lead_ns + jitter_ns
+        gb = _rng(seed, "cue_burst", int(e["onset_ns"]))
+        for rb in range(int(-(-dur // bin_ns))):
+            for _ in range(int(gb.poisson(extra_rate * bin_s))):
+                off = int(gb.integers(0, bin_ns))
+                obs = start + rb * bin_ns + off
+                avail = obs + delay_ns + int(gb.exponential(jitter_ns / 2))
+                if gb.random() < loss:
+                    continue
+                add(obs, avail, "ul" if gb.random() < 0.55 else "dl",
+                    gb.integers(tr["packet_bytes_active"][0], tr["packet_bytes_active"][1] + 1),
+                    "udp" if gb.random() < 0.8 else "tcp", "dev-robot-0",
+                    {"kind": "cue_burst", "event": int(j)})
+
+    windows = [(int(e["onset_ns"]) - nominal_lead_ns - jitter_ns, int(e["end_ns"])) for e in truth]
+    u_bins = _rng(seed, "false_cue_u").random(nbin)
+    for b in range(nbin):
+        tb = b * bin_ns
+        if any(lo <= tb <= hi for lo, hi in windows):
+            continue
+        if u_bins[b] < min(1.0, fc_rate * fc_mult * bin_s):
+            gf = _rng(seed, "false_cue_content", b)
+            base = int(tb + gf.integers(0, bin_ns))
+            for _ in range(int(gf.integers(3, 10))):
+                observed = int(base + gf.integers(0, 20 * NS_PER_MS))
+                available = observed + delay_ns + int(gf.exponential(jitter_ns / 2))
+                add(observed, available, "ul", gf.integers(80, 900), "udp", "dev-robot-0",
+                    {"kind": "false_cue", "burst": int(b)})
+
+    gbg = _rng(seed, "traffic_background")
+    for di in range(1, n_dev):
+        for b in range(nbin):
+            for _ in range(int(gbg.poisson(bg_rate * bin_s))):
+                obs = int(b * bin_ns + gbg.integers(0, bin_ns))
+                avail = obs + delay_ns + int(gbg.exponential(jitter_ns / 2))
+                add(obs, avail, "ul" if gbg.random() < 0.5 else "dl",
+                    gbg.integers(40, 1200), "udp", f"dev-bg-{di}", {"kind": "background"})
 
 
 def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = None) -> World:
@@ -252,20 +364,37 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
     jitter_ns = int(tr["cue_jitter_ms"] * NS_PER_MS)
     bin_ns = 10 * NS_PER_MS
     packets: list[dict[str, Any]] = []
+    pmeta: list[dict[str, Any]] = []     # offline provenance, parallel to `packets`
     nbin = duration_ns // bin_ns
     event_windows = [(e["onset_ns"], e["end_ns"]) for e in truth]
     simulation_mode = str(cfg["study"].get("simulation_mode", "CONTROLLED_CUE")).upper()
+    stream_version = int(tr.get("stream_version", 1))
+    added_delay_ns = int(float(tr.get("added_delay_ms", 0.0)) * NS_PER_MS)
+    if stream_version >= 2 and (simulation_mode != "CONTROLLED_CUE" or cue_mode != "useful"):
+        raise ValueError("traffic.stream_version 2 is defined for CONTROLLED_CUE with cue_mode useful")
     for b in range(nbin):
+        if stream_version >= 2:
+            break
         tb = b * bin_ns
+        src: dict[str, Any] = {"kind": "idle"}
         if simulation_mode == "TASK_DRIVEN":
             # Traffic follows observed command/transport windows, never future
             # motion labels.  Cancelled commands still produce traffic.
-            cue = any(c["issue_ns"] <= tb <= c["available_ns"] + int(tr["lead_ms"] * NS_PER_MS)
-                      for c in commands)
+            hit = [i for i, c in enumerate(commands)
+                   if c["issue_ns"] <= tb <= c["available_ns"] + int(tr["lead_ms"] * NS_PER_MS)]
+            cue = bool(hit)
+            if cue:
+                src = {"kind": "command_window", "command": int(hit[0])}
         elif cue_mode == "useful":
-            cue = any((on - lead_ns - jitter_ns) <= tb <= en for on, en in event_windows)
+            hit = [j for j, (on, en) in enumerate(event_windows)
+                   if (on - lead_ns - jitter_ns) <= tb <= en]
+            cue = bool(hit)
+            if cue:
+                src = {"kind": "cue_burst", "event": int(hit[0])}
         elif cue_mode == "delayed":
             cue = any((on + 50 * NS_PER_MS) <= tb <= en for on, en in event_windows)
+            if cue:
+                src = {"kind": "cue_burst", "event": None}
         else:
             cue = False
         lam = (active_rate if cue else idle_rate) * bin_ns / NS_PER_S
@@ -275,6 +404,7 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
             avail = obs + int(tr["delay_ms"] * NS_PER_MS) + int(pkt_rng.exponential(jitter_ns / 2))
             if pkt_rng.random() < loss:
                 continue
+            pmeta.append(src)
             packets.append({
                 "issue_ns": int(obs), "observed_ns": int(obs),
                 "available_ns": int(max(obs, avail)),
@@ -291,6 +421,8 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
     # independent false cues during idle periods
     fc_rate = tr["false_cue_rate_hz"]
     for b in range(nbin):
+        if stream_version >= 2:
+            break
         tb = b * bin_ns
         if any(on - lead_ns <= tb <= en for on, en in event_windows):
             continue
@@ -299,6 +431,7 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
             for _ in range(int(pkt_rng.integers(3, 10))):
                 observed = int(base + pkt_rng.integers(0, 20 * NS_PER_MS))
                 available = observed + int(tr["delay_ms"] * NS_PER_MS) + int(pkt_rng.exponential(jitter_ns / 2))
+                pmeta.append({"kind": "false_cue", "burst": int(b)})
                 packets.append({
                     "issue_ns": observed, "observed_ns": observed,
                     "available_ns": int(available), "feature_ready_ns": int(available),
@@ -310,11 +443,14 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
     n_dev = max(1, int(tr.get("n_devices", 1)))
     bg_rate = float(tr.get("background_hz", 2.0)) * float(tr.get("load_multiplier", 1.0))
     for di in range(1, n_dev):
+        if stream_version >= 2:
+            break
         for b in range(nbin):
             lam_bg = bg_rate * bin_ns / NS_PER_S
             for _ in range(int(pkt_rng.poisson(lam_bg))):
                 obs = int(b * bin_ns + pkt_rng.integers(0, bin_ns))
                 avail = obs + int(tr["delay_ms"] * NS_PER_MS) + int(pkt_rng.exponential(jitter_ns / 2))
+                pmeta.append({"kind": "background"})
                 packets.append({
                     "issue_ns": obs, "observed_ns": obs,
                     "available_ns": int(max(obs, avail)),
@@ -324,11 +460,34 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
                     "protocol": "udp", "capture_point": "application_proxy",
                     "device_key": f"dev-bg-{di}", "payload_stripped": True,
                 })
+    if stream_version >= 2:
+        _packets_v2(seed, tr, truth, nbin, bin_ns, idle_rate, active_rate, loss, jitter_ns,
+                    n_dev, bg_rate, duration_ns, packets, pmeta)
+    if added_delay_ns:
+        # A pure delay of availability and feature readiness. Content, observation time and
+        # causal order are untouched; the earlier-than-available case is never produced.
+        for p in packets:
+            p["available_ns"] += added_delay_ns
+            p["feature_ready_ns"] += added_delay_ns
     for p in packets:
         if not (0 <= p["issue_ns"] <= p["observed_ns"] <= p["available_ns"] <=
                 p["feature_ready_ns"]):
             raise ValueError(f"packet time contract violated: {p}")
-    packets.sort(key=lambda x: (x["observed_ns"], x["available_ns"]))
+    order = sorted(range(len(packets)),
+                   key=lambda i: (packets[i]["observed_ns"], packets[i]["available_ns"]))
+    packets = [packets[i] for i in order]
+    pmeta = [pmeta[i] for i in order]
+
+    # Offline provenance of each detected event: which latent task, command and cue burst it
+    # belongs to. Used only by the evaluation audit, never by a policy.
+    ev_meta: list[dict[str, Any]] = []
+    for j, lab in enumerate(truth):
+        cand = [(lab["onset_ns"] - le["onset_hint_ns"], k) for k, le in enumerate(events)
+                if 0 <= lab["onset_ns"] - le["onset_hint_ns"] <= int(1.0 * NS_PER_S)]
+        k = min(cand)[1] if cand else None
+        ev_meta.append({"latent_index": k,
+                        "external": bool(events[k]["external"]) if k is not None else None,
+                        "command_ref": events[k]["command_ref"] if k is not None else None})
 
     slot_ns = int(tm["slot_duration_s"] * NS_PER_S)
     n_slots = duration_ns // slot_ns
@@ -342,7 +501,7 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
         seed=seed, duration_ns=duration_ns, dt_ns=dt_ns, speed_mps=speed,
         position_m=pos, events=truth, commands=commands, packets=packets,
         opportunities=opportunities, slot_duration_ns=slot_ns, cue_mode=cue_mode,
-        simulation_mode=simulation_mode,
+        simulation_mode=simulation_mode, packet_meta=pmeta, event_meta=ev_meta,
         geometry={
             "tx_position_m": rf["tx_position_m"], "rx_position_m": rf["rx_position_m"],
             "fc_hz": rf["fc_hz"], "association": "robot-0 -> dev-robot-0 known",

@@ -1,0 +1,6 @@
+tag,arm,eligible_events,timing_missing,timing_late,timing_early_or_on_time,path_missing,path_below_threshold,path_ignored_cooldown,path_displaced,path_denied,path_unscored,path_completed,path_cue_disabled,path_no_trigger_unresolved,timely,failed,path_missing_timely,path_below_threshold_timely,path_ignored_cooldown_timely,path_displaced_timely,path_denied_timely,path_unscored_timely,path_completed_timely,triggered_events,late_and_triggered
+task_driven_50pm,A,170,36,0,134,0,0,0,0,0,0,0,170,0,80,90,0,0,0,0,0,0,0,0,0
+task_driven_50pm,B,170,36,0,134,36,0,0,0,13,8,56,0,57,69,101,15,0,0,0,3,1,24,77,0
+task_driven_50pm,C,170,36,0,134,0,0,0,0,0,0,0,170,0,80,90,0,0,0,0,0,0,0,0,0
+task_driven_50pm,D,170,36,0,134,36,0,0,0,13,7,57,0,57,70,100,13,0,0,0,7,1,23,77,0
+task_driven_50pm,S,170,36,0,134,36,0,0,0,0,0,0,0,134,80,90,13,0,0,0,0,0,0,0,0

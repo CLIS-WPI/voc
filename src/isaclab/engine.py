@@ -142,6 +142,7 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
                     cap=int(det_cfg.get("bank_cap", 16)),
                     sigma2=sigma2,
                     bank_span_s=bank_span,
+                    compensation=str(det_cfg.get("compensation", "none")),
                 )
                 z = scored.nlp if str(det_cfg.get("statistic", "nlp")) == "nlp" else scored.value
                 score_reason = scored.reason
@@ -149,6 +150,7 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
                 z = motion_score([s for _, s in samples], [t for t, _ in samples],
                                  sigma2=sigma2, min_samples=max(2, policy.L // 3))
             meta["n_samples"] = len(samples)
+            meta["sample_times_ns"] = [int(t) for t, _ in samples]
             meta["score"] = z
             meta["score_reason"] = score_reason
             meta["complete_ns"] = int(t_ns)
@@ -294,6 +296,8 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
             "denied": denied, "applied": int(meta.get("applied", 0)),
             "busy_wasted": int(meta.get("applied", 0)) - n_used if done else None,
             "samples_used": n_used,
+            "granted_ns": sorted(int(a.slot * world.slot_duration_ns) for a in adm if a.granted),
+            "sample_times_ns": [int(x) for x in meta.get("sample_times_ns", [])],
             "complete_ns": int(meta["complete_ns"]) if done else None,
             "outcome": outcome,
             "score": None if meta.get("score") is None else float(meta["score"]),
@@ -314,6 +318,7 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
         "n_refractory_suppressed": policy.det.refractory_suppressed,
         "n_infeasible_proposals": int(getattr(policy, "infeasible", 0)),
         "placement_log": list(getattr(policy, "placement_log", [])),
+        "cue_log": list(getattr(policy, "cue_log", [])),
         "look_ledger": look_ledger,
         "n_unfinished_looks": int(sum(1 for r in look_ledger if r["outcome"] == "expired_at_episode_end")),
         "discarded_stale": policy.det.discarded,

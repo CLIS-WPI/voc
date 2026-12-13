@@ -630,6 +630,7 @@ class GlrtGeometryPolicy(BasePolicy):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.placement_log: list[dict] = []
+        self.cue_log: list[dict] = []
         self.infeasible = 0
         # A cue-triggered look must be allowed to precede the max-gap fallback, so the
         # cue cooldown is its own setting (default: the historical burst cooldown).
@@ -686,15 +687,36 @@ class GlrtGeometryPolicy(BasePolicy):
             self.infeasible += 1
             return []
         look = self._register_look(list(placed.slots), self.geometry)
+        row["gid"] = look.gid if look else None
         return [look] if look else []
 
+    def _log_cue(self, t_ns: int, reason: str, p: float) -> None:
+        """Run-length log of decision ticks at which a usable cue was present, with what became
+        of it. Evaluation only: nothing reads it back into a decision."""
+        tick_ns = int(self.cfg["time"]["tick_slots"] * float(self.cfg["time"]["slot_duration_s"]) * 1e9)
+        last = self.cue_log[-1] if self.cue_log else None
+        if (last is not None and last["reason"] == reason
+                and t_ns - last["end_ns"] <= tick_ns):
+            last["end_ns"] = int(t_ns)
+            last["n_ticks"] += 1
+            last["p_max"] = max(last["p_max"], float(p))
+        else:
+            self.cue_log.append({"start_ns": int(t_ns), "end_ns": int(t_ns), "reason": reason,
+                                 "n_ticks": 1, "p_max": float(p)})
+
     def decide(self, t_ns, slot, ctx):
-        if self.pending is not None:
-            return []
         det = self.cfg.get("detector", {})
         cue, p, age = self._cue(ctx)
+        if self.pending is not None:
+            if cue:
+                self._log_cue(t_ns, "ignored_pending", p)
+            return []
         cooled = (t_ns - self.last_complete_ns) >= self.cooldown_ns
+        if cue and not cooled:
+            self._log_cue(t_ns, "ignored_cooldown", p)
         trigger = bool(cue and cooled)
+        if trigger:
+            self._log_cue(t_ns, "triggered", p)
         if self.last_complete_ns < 0:
             stale = t_ns >= self.phase_ns
         else:

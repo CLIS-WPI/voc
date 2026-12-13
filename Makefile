@@ -5,12 +5,12 @@ export ISAC_IMAGE ?= $(IMAGE)
 export ISAC_SOURCE_SHA := $(shell git rev-parse HEAD)
 export ISAC_TREE_HASH := $(shell bash scripts/source_tree_hash.sh)
 export ISAC_IMAGE_ID := $(shell docker image inspect --format '{{.Id}}' $(IMAGE) 2>/dev/null)
-COMPOSE ?= docker compose -f compose.yaml -f compose.integration.yaml
+COMPOSE ?= docker compose -p $(COMPOSE_PROJECT_NAME) -f compose.yaml -f compose.integration.yaml
 RUN = $(COMPOSE) run --rm -T isac
 GPU ?= 0
 TRACE_BYTES ?= 0
 
-.PHONY: dev-aliasing help preflight lock build doctor test-cpu test-gpu test-failure test-all \
+.PHONY: dev-aliasing help preflight lock build doctor test-select p2-prior test-cpu test-gpu test-failure test-all \
 	smoke audit-sources fetch verify-data replay pilot freeze evaluate report \
 	verify reproduce resume paired clean detector-check detector-unit detector-parity dev-pilot dev-compare \
 	phy-check verify-dev report-dev clean-preview dev-compare-task dev-compare-2p5 build-phy-host
@@ -42,6 +42,14 @@ doctor:
 test-cpu:
 	@echo "$(RUN) test --kind cpu"
 	@$(RUN) test --kind cpu
+
+test-select:  # make test-select TESTS="tests/test_phase2.py -x"; same container as test-cpu
+	@echo "$(COMPOSE) run --rm -T --entrypoint python isac -m pytest $(TESTS)"
+	@$(COMPOSE) run --rm -T --entrypoint python isac -m pytest -q -p no:cacheprovider --basetemp=/tmp/pytest $(TESTS)
+
+p2-prior:  # Phase 2 step 0/1: recompute the previous 5% tables and audit the lead join
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) output=evidence/phase2-20261212/prior_recompute"
+	@$(RUN) p2-prior
 
 test-gpu:
 	@echo "$(RUN) test --kind gpu --gpu $(GPU)"
