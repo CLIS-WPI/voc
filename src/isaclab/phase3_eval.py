@@ -465,3 +465,127 @@ def stage_eval_dryrun(root: Path, workers: int = 0) -> dict[str, Any]:
     out = analyse(rows, arms, th, lock, "tune_dryrun", out=root / P3.RAW / "dryrun")
     return {"events": out["n_events"], "contrast_rows": len(out["contrasts"]), "frontier": out["frontier"][:3],
             "first_contrasts": [(c["contrast"], c["estimate"], round(c["V_pp"], 2), c["wins"], c["losses"]) for c in out["contrasts"][:6]]}
+
+
+# ------------------------------------------------------------------------------------ figures
+
+def _read_csv(path: Path) -> list[dict]:
+    return G._read_csv(path)
+
+
+def _num(rows: list[dict]) -> list[dict]:
+    out = []
+    for r in rows:
+        d = {}
+        for k, v in r.items():
+            try:
+                d[k] = float(v)
+            except (TypeError, ValueError):
+                d[k] = v
+        out.append(d)
+    return out
+
+
+def stage_eval_report(root: Path, workers: int = 0) -> dict[str, Any]:
+    """Three vector figures (with source CSVs) from saved records only."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    matplotlib.rcParams.update({"pdf.fonttype": 42, "font.size": 8, "axes.grid": True, "grid.alpha": 0.25})
+    ev = root / P3.EVID
+    fig_dir = ev / "figures"
+    fig_dir.mkdir(parents=True, exist_ok=True)
+    lock = json.loads((ev / EVAL_DIR / "comparison_lock.json").read_text())
+    bf, so = lock["best_fixed_horizon"], lock["sensing_only"]
+
+    def save(fig, name, rows):
+        fig.savefig(fig_dir / f"{name}.pdf", bbox_inches="tight")
+        prev = root / P3.RAW / "preview"
+        prev.mkdir(parents=True, exist_ok=True)
+        fig.savefig(prev / f"{name}.png", dpi=110, bbox_inches="tight")
+        plt.close(fig)
+        P3.csv_out(fig_dir / f"{name}.csv", rows)
+
+    # 1. prediction vs baseline (Gate P)
+    scr = _num(_read_csv(ev / "gate" / "screen_contrasts.csv"))
+    clk = _num(_read_csv(ev / "gate" / "clock_contrasts.csv"))
+    loss = _num(_read_csv(ev / "gate" / "screen_mean_loss.csv"))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0))
+    names = ["pool", "age", "ctx", "traffic", "shuffled_traffic", "phase", "clock"]
+    lab = {"pool": "pooled law", "age": "cue age", "ctx": "cue age + load", "traffic": "all traffic (candidate)",
+           "shuffled_traffic": "shuffled traffic", "phase": "phase only (artefact)", "clock": "clock only (artefact)"}
+    vals = [next(r["timing_cond"] for r in loss if r["model"] == n) for n in names]
+    cols = ["0.6", "C0", "C0", "C3", "0.8", "C1", "C1"]
+    axes[0].barh([lab[n] for n in names], vals, color=cols)
+    axes[0].set_xlabel("conditional timing Brier loss, screening cohort (lower is better)"); axes[0].invert_yaxis()
+    want = [("timing: baseline - candidate", "timing: candidate vs best baseline (gate)"),
+            ("occurrence: baseline - candidate", "occurrence: candidate vs best baseline (gate)"),
+            ("timing: shuffled - candidate", "timing: candidate vs shuffled traffic"),
+            ("timing: pool - age (diagnostic)", "timing: cue age vs pooled (diagnostic)"),
+            ("timing: pool - clock-only (clock diagnostic)", "timing: clock only vs pooled (artefact)")]
+    rows1 = []
+    for i, (k, t) in enumerate(want):
+        for src, tag, off, col in ((scr, "screening", 0.15, "C0"), (clk, "clock-randomised", -0.15, "C2")):
+            r = next(r for r in src if r["contrast"] == k)
+            axes[1].errorbar(r["est"], i + off, xerr=[[r["est"] - r["lo"]], [r["hi"] - r["est"]]], fmt="o", ms=3, color=col, capsize=2,
+                             label=tag if i == 0 else None)
+            rows1.append({"contrast": k, "cohort": tag, "est": r["est"], "lo": r["lo"], "hi": r["hi"]})
+    axes[1].axvline(0, color="k", lw=0.6)
+    axes[1].set_yticks(range(len(want)), [t for _, t in want]); axes[1].invert_yaxis()
+    axes[1].set_xlabel("loss difference (positive favours the second model), 95% world bootstrap"); axes[1].legend(fontsize=6)
+    save(fig, "fig1_prediction_vs_baseline", rows1 + [{"model": r["model"], "timing_cond_loss": r["timing_cond"], "occ_loss": r["occurrence"]} for r in loss])
+
+    # 2. matched cost vs deadline failure (final cohort)
+    fin = _num(_read_csv(ev / EVAL_DIR / "final" / "arms_final.csv"))
+    pwf = _num(_read_csv(ev / EVAL_DIR / "final" / "per_world_final.csv"))
+    idx = np.random.default_rng(BOOT_SEED).integers(0, len(pwf), size=(2000, len(pwf)))
+    el = np.array([r["eligible_events"] for r in pwf], float)
+    rows2 = []
+    fig, ax = plt.subplots(figsize=(6.2, 3.4))
+    for r in fin:
+        a = r["arm"]
+        ti = np.array([w[f"{a}_timely"] for w in pwf], float)
+        b = 100 * (1 - ti[idx].sum(1) / np.maximum(el[idx].sum(1), 1))
+        lo, hi = np.quantile(b, [0.025, 0.975])
+        kind = r["role"] if a not in ("A", "S_best", "DX", bf, so) else a
+        rows2.append({"arm": a, "role": r["role"], "cost_pct": r["cost_pct"], "p_fail_pct": 100 * r["p_fail"], "ci_low": lo, "ci_high": hi})
+    sens = sorted([x for x in rows2 if x["role"] in ("curve", "core") or x["arm"] in ("A", so)], key=lambda x: x["cost_pct"])
+    ax.plot([x["cost_pct"] for x in sens], [x["p_fail_pct"] for x in sens], "k-o", ms=3, label="sensing-only frontier (A, P0..P360)")
+    for grp, col, mk, lab_ in (("cue", "C3", "s", "fixed-horizon cue arms"), ("sham", "0.5", "x", "sham (same placement)"), ("diagnostic", "C2", "*", "true-lead diagnostic")):
+        g = [x for x in rows2 if x["role"] == grp]
+        if g:
+            ax.errorbar([x["cost_pct"] for x in g], [x["p_fail_pct"] for x in g], yerr=[[x["p_fail_pct"] - x["ci_low"] for x in g], [x["ci_high"] - x["p_fail_pct"] for x in g]],
+                        fmt=mk, color=col, ms=4, lw=0.6, label=lab_, capsize=1.5)
+    for x in rows2:
+        if x["arm"] in ("H200", "H316", bf, "P0", "DX", "A"):
+            ax.annotate(x["arm"], (x["cost_pct"], x["p_fail_pct"]), fontsize=6, xytext=(3, 3), textcoords="offset points")
+    ax.set_xscale("log"); ax.set_xlabel("realized slot cost (% of slots, includes event-free worlds)"); ax.set_ylabel("deadline failure, 200 ms (%)")
+    ax.legend(fontsize=6)
+    save(fig, "fig2_cost_vs_failure", rows2)
+
+    # 3. paired gains across conditions
+    conds = [("final (primary)", ev / EVAL_DIR / "final" / "contrasts_final.csv")]
+    sec = ev / EVAL_DIR / "secondary"
+    for tag in ("nominal", "deadline100", "deadline300", "cap_2p5", "clock_randomised", "timing_shift_lag75", "false_cue_x3",
+                "lo_offset_p0.1Hz", "lo_offset_m0.1Hz", "queued_forecast_delay_100ms", "stale_feature_delay_100ms"):
+        p = sec / f"contrasts_{tag}.csv"
+        if p.exists():
+            conds.append((tag, p))
+    fig, ax = plt.subplots(figsize=(6.6, 3.6))
+    rows3 = []
+    for j, (cname, p) in enumerate(conds):
+        c = _num(_read_csv(p))
+        for k, (nm, col, off) in enumerate((("primary: best fixed vs best sensing-only", "C3", 0.18), ("H316 vs best sensing-only", "C0", 0.0),
+                                            ("H316 vs H200", "C2", -0.18))):
+            r = next((r for r in c if r["contrast"] == nm and r["estimate"] == "event-weighted"), None)
+            if r is None:
+                continue
+            ax.errorbar(r["V_pp"], j + off, xerr=[[r["V_pp"] - r["ci95_low"]], [r["ci95_high"] - r["V_pp"]]], fmt="o", ms=3, color=col, capsize=1.5,
+                        label=nm if j == 0 else None)
+            rows3.append({"condition": cname, "contrast": nm, "events": r["events"], "V_pp": r["V_pp"], "ci_low": r["ci95_low"], "ci_high": r["ci95_high"],
+                          "wins": r["wins"], "losses": r["losses"], "dcost_pp": r["dcost_pp"]})
+    ax.axvline(0, color="k", lw=0.6)
+    ax.set_yticks(range(len(conds)), [c for c, _ in conds]); ax.invert_yaxis()
+    ax.set_xlabel("V (pp): failure of comparator minus failure of candidate; paired 95% world bootstrap"); ax.legend(fontsize=6, loc="lower right")
+    save(fig, "fig3_paired_gains_across_conditions", rows3)
+    return {"figures": 3, "conditions": [c for c, _ in conds]}
