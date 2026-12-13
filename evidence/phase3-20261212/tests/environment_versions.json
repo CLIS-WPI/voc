@@ -1,0 +1,1 @@
+{"image": "isaclab:1.0.0", "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3", "python": "3.12.16", "numpy": "1.26.4", "scipy": "1.15.3", "scikit-learn": "1.7.2", "matplotlib": "3.10.7", "tex": "absent", "final_cohort_source_commit": "df947678fe6f5ffb84756f9cb096c83ed15236f6"}

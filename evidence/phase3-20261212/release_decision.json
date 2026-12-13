@@ -1,0 +1,20 @@
+{
+  "release": "HOLD",
+  "confirmatory_execution": "ON HOLD",
+  "phase": "VOC Phase 3 (development)",
+  "branch": "integration/voc-glrt-docker",
+  "gate_p": "failed: neither timing nor occurrence passes (branch: neither/inconclusive); no adaptive scheduler implemented",
+  "recommendation": "retain a fixed horizon",
+  "reasons": [
+    "Development study only; no confirmation freeze was created and none was executed.",
+    "Gate P: traffic detail adds no measurable timing or occurrence information beyond cue age and context (Holm p = 0.37).",
+    "Fixed-horizon H316 beat sensing-only by +8.2 pp [3.8, 12.7] on the locked final cohort but only +4.7 pp [-0.2, 9.7] on the secondary cohort, +3.6 pp [-1.1, 8.1] with clock-randomised onsets, and was negative under queued forecast delay.",
+    "The simulator draws a fixed fallback onset at 3.0 s in most worlds (clock artifact); results are bounded by that structure.",
+    "Q3 (adaptation versus tuned fixed horizon) was not tested."
+  ],
+  "closed_studies": ["study-68b55a0ec461da283d6b"],
+  "immutable_studies": ["study-d7cb97256544f7018e43", "study-0ba4f0ea665f4eb300d1"],
+  "reserved_seeds_untouched": "30000-31599; 10000-11499 excluded",
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "merge_to_main": false
+}

@@ -589,3 +589,22 @@ def stage_eval_report(root: Path, workers: int = 0) -> dict[str, Any]:
     ax.set_xlabel("V (pp): failure of comparator minus failure of candidate; paired 95% world bootstrap"); ax.legend(fontsize=6, loc="lower right")
     save(fig, "fig3_paired_gains_across_conditions", rows3)
     return {"figures": 3, "conditions": [c for c, _ in conds]}
+
+
+def stage_verify_replay(root: Path, workers: int = 4) -> dict[str, Any]:
+    """Deterministic replay: regenerate four locked final worlds from an empty directory and compare with the saved raw records."""
+    ev = root / P3.EVID / EVAL_DIR
+    lock = json.loads((ev / "comparison_lock.json").read_text())
+    arms = final_arms(BY_ID[lock["best_fixed_horizon"]], BY_ID.get(lock["sensing_only"]), _dx(lock))
+    seeds = P3.seeds("final")[:4]
+    d = _raw(root, "replay")
+    assert not d.exists() or not any(d.glob("seed_*.json.gz")), "replay directory must start empty"
+    st = _state(root)
+    S.run_cohort(seeds, arms, lock["thresholds"], d, workers, CAP, st, extra=PRIMARY_EXTRA)
+    same = {}
+    for s in seeds:
+        a, b = S._read_gz(_raw(root, "final", f"seed_{s}.json.gz")), S._read_gz(d / f"seed_{s}.json.gz")
+        same[str(s)] = json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+    out = {"seeds": seeds, "identical": same, "all_identical": all(same.values())}
+    S._write(ev / "replay_check.json", out)
+    return out

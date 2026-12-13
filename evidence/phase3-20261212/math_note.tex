@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Phase 3 mathematical note: what a decision-time traffic cue can and cannot be worth}
+\author{VOC development study (synthetic \textsc{task-driven} stream, 10~dB, 200~ms deadline)}
+\date{Development evidence only; confirmation remains on HOLD}
+\begin{document}
+\maketitle
+
+\section{Setting and notation}
+A cue run is a maximal chain of forecast vintages with $p\ge 0.55$ and age $\le 500$~ms. At the first usable
+vintage (decision time $t_0$) the scheduler observes a feature vector $X$ (the 31 decision-time features of the
+protocol; no label, onset or clock field). Let $T$ be the (unobserved) onset of the next eligible movement, $R=T-t_0$,
+and $K=g(R)\in\{1,\dots,11\}$ the timing class (``started'', nine 50~ms bins, ``none''). A policy $\pi$ maps
+the information available at $t_0$ to a look start $s=\pi(\cdot)\ge t_0$. Write $F(s\mid r)$ for the probability
+that a look started at $s$ fails to produce a timely alarm when the onset is at relative time $r$. At matched
+realized cost and a common false-alarm constraint the policy value over a comparator is
+\begin{equation}
+ V(\pi\,|\,\pi_0)=100\,\bigl(\mathbb E[F(\pi_0\mid R)]-\mathbb E[F(\pi\mid R)]\bigr)\quad[\text{pp}].
+\end{equation}
+The study estimates the empirical analogue $\hat V$ as a paired difference over whole worlds with a world
+bootstrap; $\hat V$ is a statement about the evaluated cohort, not about $V$ in a new environment.
+
+\section{Value of optional free information}
+Let $Z=\phi(X)$ be any function of decision-time information and $q(s\mid z)=\mathbb E[1-F(s\mid R)\mid Z=z]$ the
+conditional success probability of start $s$. A fixed horizon $h$ achieves $\mathbb E[q(h\mid Z)]$, whereas a policy that
+may use $Z$ at no cost achieves $\mathbb E[\max_s q(s\mid Z)]$. By $\max_s\mathbb E[\cdot]\le\mathbb E[\max_s\cdot]$,
+\begin{equation}
+ \max_h \mathbb E[q(h\mid Z)] \;\le\; \mathbb E\bigl[\max_s q(s\mid Z)\bigr],
+\end{equation}
+with equality iff a single start is optimal for almost every $z$. This is a statement about the true conditional
+law. It is not a promise about any fitted model: the bound is attained only if the conditional success curve is
+recovered, and with an estimated $\hat q$ the realized value can be negative. Free information therefore has
+non-negative \emph{theoretical} value and unknown \emph{empirical} value, which is what Gate~P measures.
+
+\section{What Gate P tests}
+For a probabilistic classifier with class probabilities $\hat p_k(x)$ the multiclass Brier score is
+$B=\mathbb E\sum_k(\hat p_k(X)-\mathbf 1\{K=k\})^2$. For a reference $\bar p$ (the pooled law, or the cue-age and
+context model) the Brier gain of a candidate is $B(\bar p)-B(\hat p)$. It is positive only if the candidate resolves
+information about $K$ that $\bar p$ does not; a world-shuffled control with the same marginal structure estimates how
+much of any apparent gain is fit noise. The decision rule was fixed before any screening outcome existed:
+a candidate passes a head only if the paired world-bootstrap interval of the gain excludes zero after Holm
+correction across \{timing, occurrence\}, it beats the shuffled control, and no phase or clock artifact explains it.
+
+\paragraph{Observed.} Timing Brier gain $-0.0038$ (candidate slightly worse than the baseline; interval
+$[-0.0094,+0.0018]$) and occurrence $-0.0018$ ($[-0.0047,+0.0012]$), Holm-adjusted $p=0.37$: neither head passes, so
+no adaptive scheduler was built. The cue age alone carries a small but real timing signal (about $2.8\%$ relative Brier
+gain over the pooled law); the traffic detail features add nothing measurable beyond it.
+
+\section{Why the fixed-horizon gain needs care}
+The comparison $H_{316}$ versus the sensing-only fixed schedule is a different, ungated object: it is a cue-triggered
+\emph{constant} delay, selected as the minimiser of the empirical failure over $m=8$ candidate horizons on the tuning
+worlds. If all horizons had the same true failure and each tuning estimate carried independent error with standard
+deviation $\sigma$, then $\mathbb E[\min_j \hat F_j]<F$ by a positive amount growing with $\sigma\sqrt{2\ln m}$ (winner's
+curse). The tuning gain therefore overstates the true gain, and the locked final cohort, which did not take part in the
+selection, is the unbiased test. The generator additionally places most onsets in a fixed 0.5\,s window after
+$3$~s (a simulator clock artifact), so a fixed delay can align with the clock rather than with the traffic. The
+clock-randomized and strata-split replicates in the evidence directory are the check on that aliasing; they are
+empirical checks, not a proof that the aliasing is absent.
+
+\section{Limits of this note}
+The model of Section~2 treats $F(s\mid r)$ as a property of the detector and ignores dependence between consecutive
+decisions in a world (handled empirically by the world bootstrap). Phase 2's deadline-shift analysis is not reused
+as a theorem here. No statement above extends beyond the stated synthetic scope or to field data.
+\end{document}

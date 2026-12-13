@@ -1,0 +1,15 @@
+{
+  "all_identical": true,
+  "identical": {
+    "56000": true,
+    "56001": true,
+    "56002": true,
+    "56003": true
+  },
+  "seeds": [
+    56000,
+    56001,
+    56002,
+    56003
+  ]
+}
