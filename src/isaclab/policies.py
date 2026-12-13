@@ -632,6 +632,12 @@ class GlrtGeometryPolicy(BasePolicy):
         self.placement_log: list[dict] = []
         self.cue_log: list[dict] = []
         self.infeasible = 0
+        # Phase 4 (age correction): counters and trace. Nothing here changes a default arm.
+        self.counters: dict[str, int] = {"skipped_remaining": 0, "skipped_timestamp": 0, "displaced_baseline": 0,
+                                         "cue_triggers": 0}
+        self._trace: dict = {}
+        self._last_created_ns = -1
+        self._age_rng = make_rng(int(kwargs.get("seed", 0)), "age_shuffle")
         # A cue-triggered look must be allowed to precede the max-gap fallback, so the
         # cue cooldown is its own setting (default: the historical burst cooldown).
         det = self.cfg.get("detector", {})
@@ -672,7 +678,7 @@ class GlrtGeometryPolicy(BasePolicy):
         n_slots = int(ctx["n_slots"])
         row = {"time_ns": int(t_ns), "trigger": bool(trigger), "shifted": bool(shifted),
                "cue_p": float(p), "cue_age_s": float(age), "requested_n": n_req,
-               "cue_placement": str(det.get("cue_placement", "horizon")), "note": note}
+               "cue_placement": str(det.get("cue_placement", "horizon")), "note": note, **self._trace}
         if not isinstance(view, TokenView) or start >= n_slots:
             self.infeasible += 1
             self.placement_log.append({**row, "reason": "no_token_view", "n_slots": 0,
@@ -715,12 +721,11 @@ class GlrtGeometryPolicy(BasePolicy):
         if cue and not cooled:
             self._log_cue(t_ns, "ignored_cooldown", p)
         trigger = bool(cue and cooled)
-        if trigger:
-            self._log_cue(t_ns, "triggered", p)
         if self.last_complete_ns < 0:
             stale = t_ns >= self.phase_ns
         else:
             stale = (t_ns - self.last_complete_ns) >= self.max_gap_ns
+        self._trace = self._forecast_trace(t_ns, ctx) if cue else {}
         if not trigger and not stale:
             return []
         ctrl = int(self.cfg["time"]["ctrl_delay_slots"])
@@ -729,14 +734,74 @@ class GlrtGeometryPolicy(BasePolicy):
         start = slot + ctrl + lead
         shifted = False
         if trigger and str(det.get("cue_placement", "horizon")) == "horizon":
-            start = self._horizon_start(start, t_ns, ctx, det, aperture)
-            shifted = True
+            s2 = self._horizon_start(start, t_ns, ctx, det, aperture)
+            if s2 is None:
+                # The corrected horizon cannot be used causally (remaining time shorter than the look, or the
+                # forecast timestamps are not trustworthy): predeclared fallback to the sensing-only rule.
+                self._log_cue(t_ns, "skipped_" + self._trace.get("skip", "unusable"), p)
+                trigger = False
+                if not stale:
+                    return []
+            else:
+                start, shifted = s2, True
+        if trigger:
+            self._log_cue(t_ns, "triggered", p)
+            self.counters["cue_triggers"] += 1
+            if stale:
+                self.counters["displaced_baseline"] += 1     # a baseline look was due at this tick and is replaced
         return self._place(t_ns, slot, ctx, start, trigger, shifted, p, age)
+
+    def _forecast_trace(self, t_ns: int, ctx) -> dict:
+        """Observable clock fields of the forecast in view (evaluation log only; the decision reads none of them
+        unless `detector.age_correction` is set, and then only the enqueue and delivery stamps)."""
+        c, d = ctx.get("forecast_enqueued_ns"), ctx.get("forecast_delivered_ns")
+        ok = c is not None and d is not None
+        return {"forecast_id": ctx.get("forecast_id"), "enqueued_ns": c, "delivered_ns": d,
+                "residence_ms": (d - c) / 1e6 if ok else None,
+                "forecast_age_ms": (t_ns - c) / 1e6 if c is not None else None,
+                "sched_wait_ms": (t_ns - d) / 1e6 if d is not None else None}
+
+    def _extra_age_ms(self, t_ns: int, ctx, mode: str) -> float | None:
+        """Observable queue residence of the forecast in view, or None when its timestamps cannot be trusted.
+
+        `queue` reads the enqueue stamp and the delivery stamp; residence is delivery minus enqueue. Untrusted:
+        a stamp is absent, delivery precedes enqueue (negative), delivery is in the future of the decision, the
+        residence exceeds the cue TTL (a stale or corrupt stamp), or the forecast is older than one already seen
+        (reordered). `shuffled` ignores the forecast and draws an age from a pre-generated tuning stream."""
+        if mode == "shuffled":
+            stream = self.cfg["detector"].get("age_stream_ms")
+            if not stream:
+                return None
+            return float(stream[int(self._age_rng.integers(0, len(stream)))])
+        c, d = ctx.get("forecast_enqueued_ns"), ctx.get("forecast_delivered_ns")
+        if c is None or d is None:
+            self._trace["skip"] = "timestamp"
+            return None
+        c, d = int(c), int(d)
+        if d < c or d > t_ns or (d - c) > self.ttl_ns or c < self._last_created_ns:
+            self._trace["skip"] = "timestamp"
+            return None
+        self._last_created_ns = c
+        return (d - c) / 1e6
 
     def _horizon_start(self, start, t_ns, ctx, det, aperture):
         slot_s = float(self.cfg["time"]["slot_duration_s"])
         h_ms = det.get("cue_horizon_ms")
         h_ms = float(self.cfg["traffic"]["forecast_horizon_ms"]) if h_ms is None else float(h_ms)
+        mode = str(det.get("age_correction", "none"))
+        if mode != "none":
+            extra = self._extra_age_ms(t_ns, ctx, mode)
+            if extra is None:
+                self.counters["skipped_timestamp"] += 1
+                self._trace.setdefault("skip", "timestamp")
+                return None
+            h_eff = h_ms - extra
+            self._trace.update({"age_mode": mode, "extra_age_ms": extra, "h_base_ms": h_ms, "remaining_ms": h_eff})
+            if h_eff < aperture * slot_s * 1e3:        # the look cannot end at the target: never backdate samples
+                self.counters["skipped_remaining"] += 1
+                self._trace["skip"] = "remaining"
+                return None
+            h_ms = h_eff
         horizon = int(round(h_ms * 1e-3 / slot_s))
         return start + max(0, horizon - aperture)
 

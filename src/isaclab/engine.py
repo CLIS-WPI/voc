@@ -92,6 +92,22 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
         k = int(round(q_ms * 1e6 / step_ns))
         p_series = np.concatenate([np.zeros(k), np.asarray(p_series)[:-k]])
         age_series = np.concatenate([np.full(k, 1e9), np.asarray(age_series)[:-k]])
+    # Phase 4 forecast delivery queue (default absent: identical). Each forecast is delivered after an exogenous
+    # per-forecast delay; the scheduler's view at a slot is the newest-created forecast delivered by then. The view is
+    # expanded to slot resolution so the existing per-slot lookups (and the sham lookup) are unchanged.
+    fq = cfg.get("scheduler", {}).get("forecast_queue")
+    qinfo = None
+    base_step = step_ns
+    if fq and str(fq.get("law", "none")) != "none":
+        from . import forecast_queue as FQ
+        sch = FQ.schedule(int(world.seed), len(p_series), step_ns, int(world.slot_duration_ns), fq)
+        vidx = sch.view(np.arange(n_slots, dtype=np.int64) * int(world.slot_duration_ns))
+        have = vidx >= 0
+        safe = np.maximum(vidx, 0)
+        p_series = np.where(have, np.asarray(p_series)[safe], 0.0)
+        age_series = np.where(have, np.asarray(age_series)[safe], 1e9)
+        step_ns = int(world.slot_duration_ns)
+        qinfo = {"vidx": vidx, "sch": sch, "stats": FQ.stats(sch)}
     ticks = int(tm["tick_slots"])
     ctrl = int(tm["ctrl_delay_slots"])
     lead = int(tm["lead_slots"])
@@ -203,14 +219,24 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
             sham_t = max(0, t_ns - sham_shift_ns)
             i_sham = min(sham_t // step_ns, len(p_series) - 1)
             arrival_slot = slot + ctrl
+            if qinfo is None:
+                f_idx = int(i_series)                        # grid forecast in view; delivered when created
+                f_created = f_idx * int(step_ns)
+                f_deliv = f_created
+            else:
+                f_idx = int(qinfo["vidx"][i_series])
+                f_created = f_idx * int(base_step) if f_idx >= 0 else None
+                f_deliv = int(qinfo["sch"].delivered_ns[f_idx]) if f_idx >= 0 else None
             ctx = {
                 "n_slots": n_slots, "forecast": float(p_series[i_series]),
                 "age_s": float(age_series[i_series]), "oracle_onsets": ctx_onsets,
                 "slot": slot, "budget_tokens": float(scheduler.s.tokens),
                 "budget_capacity": float(scheduler.s.capacity),
                 "budget_remaining": int(scheduler.s.total_cap - scheduler.s.granted),
-                "forecast_id": f"{world.seed}:{world.cue_mode}:{step_ns}:{i_series}",
-                "forecast_created_ns": int(i_series * step_ns),
+                "forecast_id": f"{world.seed}:{world.cue_mode}:{base_step}:{f_idx}" if f_idx >= 0 else None,
+                "forecast_created_ns": f_created,
+                # integer timestamps a receiving scheduler can read in one clock domain (None = absent)
+                "forecast_enqueued_ns": f_created, "forecast_delivered_ns": f_deliv,
                 "forecast_sham": float(p_series[i_sham]),
                 "forecast_sham_age": float(age_series[i_sham]),
                 "token_view": scheduler.token_view(arrival_slot),
@@ -326,6 +352,8 @@ def run_episode(world, cfg: Mapping[str, Any], policy_name: str,
         "n_infeasible_proposals": int(getattr(policy, "infeasible", 0)),
         "placement_log": list(getattr(policy, "placement_log", [])),
         "cue_log": list(getattr(policy, "cue_log", [])),
+        "queue_stats": None if qinfo is None else qinfo["stats"],
+        "policy_counters": dict(getattr(policy, "counters", {})),
         "look_ledger": look_ledger,
         "n_unfinished_looks": int(sum(1 for r in look_ledger if r["outcome"] == "expired_at_episode_end")),
         "discarded_stale": policy.det.discarded,

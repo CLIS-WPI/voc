@@ -263,17 +263,41 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
     if shift_ms == "random":
         shift_ms = float(rng(seed, "task_lattice").uniform(0.0, 100.0))
     tcur += int(float(shift_ms) * NS_PER_MS / dt_ns)
-    while tcur < n - int(1.5 * NS_PER_S / dt_ns):
-        if task_rng.random() < rate * dt_ns / NS_PER_S * 2.0:
-            starts_idx.append(int(tcur))
+    # Task process (versioned; the default reproduces the historical stream bit for bit):
+    #   legacy           attempts on a 100 ms lattice with Bernoulli probability rate*dt*2 (about 0.006 per second, not the
+    #                    nominal 0.30), skips ahead by a duration that is redrawn when the motion is built, and inserts a
+    #                    fixed start at 3.0 s when no task was drawn;
+    #   no_forced_start  identical draws, but a world with no drawn task stays empty;
+    #   continuous_time  exponential waiting time on eligible time (intensity `task_rate_hz` per eligible second), then
+    #                    the busy interval and the same refractory gap; every duration is drawn once and reused, and
+    #                    each start is quantised once to the physical sample grid.
+    process = str(r.get("task_process", "legacy"))
+    if process not in ("legacy", "no_forced_start", "continuous_time"):
+        raise ValueError(f"robot.task_process {process!r} is not defined")
+    pre_dur: dict[int, int] = {}
+    end_lim = n - int(1.5 * NS_PER_S / dt_ns)
+    if process == "continuous_time":
+        lam = float(r["task_rate_hz"])
+        while True:
+            st = tcur + int(round(task_rng.exponential(1.0 / lam) * NS_PER_S / dt_ns))
+            if st >= end_lim:
+                break
             dur_idx = int(task_rng.uniform(r["event_min_s"], r["event_max_s"]) * NS_PER_S / dt_ns)
-            tcur += dur_idx + int((1.2 + task_rng.exponential(1.2)) * NS_PER_S / dt_ns)
-        else:
-            tcur += int(0.1 * NS_PER_S / dt_ns)
+            starts_idx.append(int(st))
+            pre_dur[int(st)] = dur_idx
+            tcur = st + dur_idx + int((1.2 + task_rng.exponential(1.2)) * NS_PER_S / dt_ns)
+    else:
+        while tcur < end_lim:
+            if task_rng.random() < rate * dt_ns / NS_PER_S * 2.0:
+                starts_idx.append(int(tcur))
+                dur_idx = int(task_rng.uniform(r["event_min_s"], r["event_max_s"]) * NS_PER_S / dt_ns)
+                tcur += dur_idx + int((1.2 + task_rng.exponential(1.2)) * NS_PER_S / dt_ns)
+            else:
+                tcur += int(0.1 * NS_PER_S / dt_ns)
     if bool(r.get("stationary", False)):
         # Null-motion control: no task starts, no events, only stationary jitter.
         starts_idx = []
-    elif not starts_idx:
+    elif not starts_idx and process == "legacy":
         starts_idx = [int(3.0 * NS_PER_S / dt_ns)]
     # Optional diagnostics (defaults 0: the historical stream is bit-identical). The task-start sequence is drawn exactly
     # as before and then translated in time: `task_lattice_shift_ms` moves the phase of the 100 ms task lattice,
@@ -287,6 +311,7 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
         origin_s = float(rng(seed, "task_clock_origin").uniform(0.0, 20.0))
     shift_idx = int((float(shift_ms) * NS_PER_MS + float(origin_s) * NS_PER_S) / dt_ns)
     if shift_idx:
+        pre_dur = {s + shift_idx: d for s, d in pre_dur.items()}
         starts_idx = [s + shift_idx for s in starts_idx if s + shift_idx < n - int(1.5 * NS_PER_S / dt_ns)]
     starts_idx = sorted(set(starts_idx))
 
@@ -295,7 +320,10 @@ def generate_world(seed: int, cfg: Mapping[str, Any], cue_mode: str | None = Non
     pos = np.tile(np.asarray(rf["target_start_m"], dtype=float), (n, 1))
     direction = 1.0
     for ev_i, st in enumerate(starts_idx):
-        dur_idx = int(task_rng.uniform(r["event_min_s"], r["event_max_s"]) * NS_PER_S / dt_ns)
+        if st in pre_dur:
+            dur_idx = pre_dur[st]                  # continuous_time: the duration drawn once is the duration used
+        else:
+            dur_idx = int(task_rng.uniform(r["event_min_s"], r["event_max_s"]) * NS_PER_S / dt_ns)
         dur_idx = min(dur_idx, n - st - 10)
         if dur_idx < int(0.3 * NS_PER_S / dt_ns):
             continue

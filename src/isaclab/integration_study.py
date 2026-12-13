@@ -126,6 +126,8 @@ class Arm:
     role: str = "core"
     horizon_ms: float | None = None      # cue-placement horizon override (None: traffic forecast horizon)
     offset_ms: float | None = None       # true-lead diagnostic only: look start = true onset + offset
+    age_correction: str | None = None    # Phase 4: None | "queue" | "shuffled" (see policies.GlrtGeometryPolicy)
+    age_stream_ms: tuple | None = None   # Phase 4: pre-generated tuning ages for the shuffled control
 
     @property
     def geometry(self) -> str:
@@ -200,6 +202,10 @@ def arm_config(root: Path, arm: Arm, mode: str, threshold: float | None, budget:
         over["detector"]["cue_horizon_ms"] = float(arm.horizon_ms)
     if arm.offset_ms is not None:
         over["detector"]["true_lead_offset_ms"] = float(arm.offset_ms)
+    if arm.age_correction is not None:
+        over["detector"]["age_correction"] = str(arm.age_correction)
+    if arm.age_stream_ms is not None:
+        over["detector"]["age_stream_ms"] = [float(x) for x in arm.age_stream_ms]
     for key, val in (extra or {}).items():
         over.setdefault(key, {}).update(val)
     return load_config(Path(root) / CONFIG_REL, overrides=over)
@@ -263,6 +269,7 @@ def _execute(task: dict[str, Any]) -> dict[str, Any]:
             "scheduler": res.scheduler,
             "placements": d.get("placement_log", []),
             "cue_log": d.get("cue_log", []),
+            "queue_stats": d.get("queue_stats"), "policy_counters": d.get("policy_counters", {}),
             "look_ledger": d.get("look_ledger", []),
             "counters": {k: d.get(k) for k in (
                 "n_look_requests", "n_detector_attempted", "n_detector_invalid",
