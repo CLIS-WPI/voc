@@ -1,0 +1,86 @@
+group,covariate,bin,events,A_timely,N5_timely,A_only_timely,N5_only_timely,net_A_minus_N5,pp_A_minus_N5,N5_missed_when_A_timely,N5_late_when_A_timely,A_missed_when_N5_timely,A_late_when_N5_timely
+final,event position,first event in world,426,202,190,111,99,12,2.816901408,7,104,5,94
+final,event position,later event,149,85,74,45,34,11,7.382550336,7,38,1,33
+final,time since warm-up (s),"[0,10)",153,80,76,41,37,4,2.614379085,1,40,2,35
+final,time since warm-up (s),"[10,20)",156,74,77,42,45,-3,-1.923076923,1,41,2,43
+final,time since warm-up (s),"[20,30)",163,79,65,44,30,14,8.588957055,5,39,2,28
+final,time since warm-up (s),"[30,inf)",103,54,46,29,21,8,7.766990291,7,22,0,21
+final,onset phase after A's previous look (ms),"[0,45)",102,0,41,0,41,-41,-40.19607843,0,0,0,41
+final,onset phase after A's previous look (ms),"[135,inf)",259,112,123,57,68,-11,-4.247104247,5,52,3,65
+final,onset phase after A's previous look (ms),"[45,90)",118,87,59,48,20,28,23.72881356,6,42,2,18
+final,onset phase after A's previous look (ms),"[90,135)",96,88,41,51,4,47,48.95833333,3,48,1,3
+final,onset phase after N5_G140's previous look (ms),"[0,35)",104,51,54,26,29,-3,-2.884615385,3,23,0,29
+final,onset phase after N5_G140's previous look (ms),"[105,inf)",286,142,83,102,43,59,20.62937063,6,96,2,41
+final,onset phase after N5_G140's previous look (ms),"[35,70)",100,52,72,15,35,-20,-20,2,13,0,35
+final,onset phase after N5_G140's previous look (ms),"[70,105)",85,42,55,13,26,-13,-15.29411765,3,10,4,22
+final,N5_G140 looks completed in the 200 ms window,0,34,20,0,20,0,20,58.82352941,1,19,0,0
+final,N5_G140 looks completed in the 200 ms window,1,541,267,264,136,133,3,0.5545286506,13,123,6,127
+final,A looks completed in the 200 ms window,0,117,0,50,0,50,-50,-42.73504274,0,0,0,50
+final,A looks completed in the 200 ms window,1,458,287,214,156,83,73,15.93886463,14,142,6,77
+final,own prior alarm within 1 s before onset (A / N5),A=0 N5=0,567,283,260,153,130,23,4.05643739,14,139,5,125
+final,own prior alarm within 1 s before onset (A / N5),A=0 N5=1,6,4,2,3,1,2,33.33333333,0,3,0,1
+final,own prior alarm within 1 s before onset (A / N5),A=1 N5=0,2,0,2,0,2,-2,-100,0,0,1,1
+secondary,event position,first event in world,253,134,101,87,54,33,13.04347826,5,82,7,47
+secondary,event position,later event,109,59,46,32,19,13,11.9266055,1,31,1,18
+secondary,time since warm-up (s),"[0,10)",108,60,37,43,20,23,21.2962963,3,40,5,15
+secondary,time since warm-up (s),"[10,20)",105,53,39,35,21,14,13.33333333,1,34,1,20
+secondary,time since warm-up (s),"[20,30)",85,47,42,24,19,5,5.882352941,1,23,1,18
+secondary,time since warm-up (s),"[30,inf)",64,33,29,17,13,4,6.25,1,16,1,12
+secondary,onset phase after A's previous look (ms),"[0,45)",63,0,30,0,30,-30,-47.61904762,0,0,4,26
+secondary,onset phase after A's previous look (ms),"[135,inf)",167,82,67,49,34,15,8.982035928,4,45,1,33
+secondary,onset phase after A's previous look (ms),"[45,90)",66,51,20,35,4,31,46.96969697,1,34,1,3
+secondary,onset phase after A's previous look (ms),"[90,135)",66,60,30,35,5,30,45.45454545,1,34,2,3
+secondary,onset phase after N5_G140's previous look (ms),"[0,35)",61,29,31,17,19,-2,-3.278688525,0,17,0,19
+secondary,onset phase after N5_G140's previous look (ms),"[105,inf)",196,101,53,76,28,48,24.48979592,5,71,3,25
+secondary,onset phase after N5_G140's previous look (ms),"[35,70)",59,37,36,14,13,1,1.694915254,0,14,3,10
+secondary,onset phase after N5_G140's previous look (ms),"[70,105)",46,26,27,12,13,-1,-2.173913043,1,11,2,11
+secondary,N5_G140 looks completed in the 200 ms window,0,16,10,0,10,0,10,62.5,0,10,0,0
+secondary,N5_G140 looks completed in the 200 ms window,1,346,183,147,109,73,36,10.40462428,6,103,8,65
+secondary,A looks completed in the 200 ms window,0,68,0,31,0,31,-31,-45.58823529,0,0,4,27
+secondary,A looks completed in the 200 ms window,1,294,193,116,119,42,77,26.19047619,6,113,4,38
+secondary,own prior alarm within 1 s before onset (A / N5),A=0 N5=0,357,192,144,118,70,48,13.44537815,6,112,7,63
+secondary,own prior alarm within 1 s before onset (A / N5),A=0 N5=1,2,1,1,1,1,0,0,0,1,0,1
+secondary,own prior alarm within 1 s before onset (A / N5),A=1 N5=0,3,0,2,0,2,-2,-66.66666667,0,0,1,1
+tuning,event position,first event in world,370,154,175,77,98,-21,-5.675675676,11,66,8,90
+tuning,event position,later event,153,91,73,47,29,18,11.76470588,5,42,1,28
+tuning,time since warm-up (s),"[0,10)",119,52,54,28,30,-2,-1.680672269,2,26,2,28
+tuning,time since warm-up (s),"[10,20)",155,72,73,34,35,-1,-0.6451612903,4,30,4,31
+tuning,time since warm-up (s),"[20,30)",145,71,71,33,33,0,0,7,26,1,32
+tuning,time since warm-up (s),"[30,inf)",104,50,50,29,29,0,0,3,26,2,27
+tuning,onset phase after A's previous look (ms),"[0,45)",106,0,48,0,48,-48,-45.28301887,0,0,2,46
+tuning,onset phase after A's previous look (ms),"[135,inf)",228,86,114,40,68,-28,-12.28070175,5,35,5,63
+tuning,onset phase after A's previous look (ms),"[45,90)",100,80,44,43,7,36,36,4,39,1,6
+tuning,onset phase after A's previous look (ms),"[90,135)",89,79,42,41,4,37,41.57303371,7,34,1,3
+tuning,onset phase after N5_G140's previous look (ms),"[0,35)",79,36,46,17,27,-10,-12.65822785,2,15,1,26
+tuning,onset phase after N5_G140's previous look (ms),"[105,inf)",260,127,74,86,33,53,20.38461538,11,75,5,28
+tuning,onset phase after N5_G140's previous look (ms),"[35,70)",88,42,58,10,26,-16,-18.18181818,2,8,2,24
+tuning,onset phase after N5_G140's previous look (ms),"[70,105)",96,40,70,11,41,-30,-31.25,1,10,1,40
+tuning,N5_G140 looks completed in the 200 ms window,0,23,14,0,14,0,14,60.86956522,1,13,0,0
+tuning,N5_G140 looks completed in the 200 ms window,1,500,231,248,110,127,-17,-3.4,15,95,9,118
+tuning,A looks completed in the 200 ms window,0,115,0,50,0,50,-50,-43.47826087,0,0,2,48
+tuning,A looks completed in the 200 ms window,1,408,245,198,124,77,47,11.51960784,16,108,7,70
+tuning,own prior alarm within 1 s before onset (A / N5),A=0 N5=0,512,243,246,122,125,-3,-0.5859375,15,107,9,116
+tuning,own prior alarm within 1 s before onset (A / N5),A=0 N5=1,6,2,1,2,1,1,16.66666667,1,1,0,1
+tuning,own prior alarm within 1 s before onset (A / N5),A=1 N5=0,4,0,1,0,1,-1,-25,0,0,0,1
+tuning,own prior alarm within 1 s before onset (A / N5),A=1 N5=1,1,0,0,0,0,0,0,0,0,0,0
+final+secondary,event position,first event in world,679,336,291,198,153,45,6.627393225,12,186,12,141
+final+secondary,event position,later event,258,144,120,77,53,24,9.302325581,8,69,2,51
+final+secondary,time since warm-up (s),"[0,10)",261,140,113,84,57,27,10.34482759,4,80,7,50
+final+secondary,time since warm-up (s),"[10,20)",261,127,116,77,66,11,4.214559387,2,75,3,63
+final+secondary,time since warm-up (s),"[20,30)",248,126,107,68,49,19,7.661290323,6,62,3,46
+final+secondary,time since warm-up (s),"[30,inf)",167,87,75,46,34,12,7.185628743,8,38,1,33
+final+secondary,onset phase after A's previous look (ms),"[0,45)",165,0,71,0,71,-71,-43.03030303,0,0,4,67
+final+secondary,onset phase after A's previous look (ms),"[135,inf)",426,194,190,106,102,4,0.9389671362,9,97,4,98
+final+secondary,onset phase after A's previous look (ms),"[45,90)",184,138,79,83,24,59,32.06521739,7,76,3,21
+final+secondary,onset phase after A's previous look (ms),"[90,135)",162,148,71,86,9,77,47.5308642,4,82,3,6
+final+secondary,onset phase after N5_G140's previous look (ms),"[0,35)",165,80,85,43,48,-5,-3.03030303,3,40,0,48
+final+secondary,onset phase after N5_G140's previous look (ms),"[105,inf)",482,243,136,178,71,107,22.19917012,11,167,5,66
+final+secondary,onset phase after N5_G140's previous look (ms),"[35,70)",159,89,108,29,48,-19,-11.94968553,2,27,3,45
+final+secondary,onset phase after N5_G140's previous look (ms),"[70,105)",131,68,82,25,39,-14,-10.6870229,4,21,6,33
+final+secondary,N5_G140 looks completed in the 200 ms window,0,50,30,0,30,0,30,60,1,29,0,0
+final+secondary,N5_G140 looks completed in the 200 ms window,1,887,450,411,245,206,39,4.396843292,19,226,14,192
+final+secondary,A looks completed in the 200 ms window,0,185,0,81,0,81,-81,-43.78378378,0,0,4,77
+final+secondary,A looks completed in the 200 ms window,1,752,480,330,275,125,150,19.94680851,20,255,10,115
+final+secondary,own prior alarm within 1 s before onset (A / N5),A=0 N5=0,924,475,404,271,200,71,7.683982684,20,251,12,188
+final+secondary,own prior alarm within 1 s before onset (A / N5),A=0 N5=1,8,5,3,4,2,2,25,0,4,0,2
+final+secondary,own prior alarm within 1 s before onset (A / N5),A=1 N5=0,5,0,4,0,4,-4,-80,0,0,2,2

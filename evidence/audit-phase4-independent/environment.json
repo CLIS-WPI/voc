@@ -1,0 +1,80 @@
+{
+  "audit_plan_commit": "f2e92c1",
+  "audit_seeds": {
+    "cost_fa": "20261223 + n_worlds",
+    "cross_cohort": "20261221 (+1, +2)",
+    "final": 20261217,
+    "horizon_profile": "20261225 + n_worlds",
+    "original_replication": 20261216,
+    "pilot": 20261224,
+    "secondary": 20261218,
+    "selection": 20261222,
+    "sign_flip": 20261220,
+    "tuning": 20261219
+  },
+  "audited_snapshot_sha": "c90c6b8f4cac75d8b6f695593f29b3ec20b0b813",
+  "bootstrap_B": 10000,
+  "compose_project": "voc-glrt",
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONHASHSEED": "0"
+  },
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "matplotlib": "3.10.7",
+  "mount_tree_hashes": {
+    "audit-code": {
+      "bytes": 134593,
+      "files": 15,
+      "mount": "/audit_code",
+      "tree_sha256": "43a1690b94cde91c4d221c343941fdb74088fd3f208172ff77cb6c98fbae6e24"
+    },
+    "configs": {
+      "bytes": 19648,
+      "files": 4,
+      "mount": "/in/configs",
+      "tree_sha256": "50d874ef5338d96e31c8ce9357f5251a739ce704d426880279b012061e72d4b0"
+    },
+    "integration-evidence-phase4": {
+      "bytes": 1902565,
+      "files": 97,
+      "mount": "/in/integration-evidence-phase4",
+      "tree_sha256": "f77dd31638af3c999ffab95323f76545e27b5d6ddba85b1c3604e108cfb5e3ec"
+    },
+    "phase2-evidence": {
+      "bytes": 4773689,
+      "files": 77,
+      "mount": "/in/phase2-20261212",
+      "tree_sha256": "e01f0687fa29fa8261319a7c6780188833470f5e1e063c01a666f9b3da189c2d"
+    },
+    "phase3-evidence": {
+      "bytes": 3913125,
+      "files": 115,
+      "mount": "/in/phase3-20261212",
+      "tree_sha256": "bab99e36b6242e184ea28406243e47f3c94a3118561cf48fe57ac9cd132d8bcf"
+    },
+    "phase4-evidence": {
+      "bytes": 1902565,
+      "files": 97,
+      "mount": "/in/phase4-20261213",
+      "tree_sha256": "f77dd31638af3c999ffab95323f76545e27b5d6ddba85b1c3604e108cfb5e3ec"
+    },
+    "raw-phase4": {
+      "bytes": 1172225553,
+      "files": 7303,
+      "mount": "/in/raw-phase4",
+      "tree_sha256": "abd0e0b5c3ab79104f3ad40073774bb0ffe7f7ec767484d136bdfe8f600e2713"
+    },
+    "src": {
+      "bytes": 680673,
+      "files": 44,
+      "mount": "/workspace/src",
+      "tree_sha256": "b9b7d0d682064d793bf13009791e16d6473f6e1384184ed0e597a0c6f5a3e7af"
+    }
+  },
+  "mounts_read_only_except": "/audit",
+  "numpy": "1.26.4",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "python": "3.12.16 (main, Oct 26 2026, 15:28:01) [GCC 11.4.0]",
+  "scipy": "1.15.3"
+}

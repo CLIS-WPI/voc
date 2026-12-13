@@ -1,0 +1,7 @@
+check,worlds,events,V_pp,ci95_low,ci95_high,boot_seed,identical_worlds,worlds_compared
+"A -> H316, gen_legacy, zero delay",200,164,3.048780488,-6.395721527,12.34567901,20261224,,
+"A -> H316, gen_continuous, zero delay",200,175,-5.142857143,-12.99435028,3.125,20261224,,
+"A -> H316, gen_no_forced_start, zero delay",200,40,15,2.5,28.94736842,20261224,,
+AGE316 equals H316 per world (queue_zero),200,175,,,,,200,200
+AGE316 equals H266 per world (queue_const50),200,175,,,,,200,200
+AGE316 equals H216 per world (queue_const100),200,175,,,,,200,200

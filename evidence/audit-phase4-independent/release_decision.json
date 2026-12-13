@@ -1,0 +1,35 @@
+{
+  "release": "HOLD",
+  "confirmatory_execution": "ON HOLD",
+  "phase": "Independent retrospective audit of VOC Phase 4",
+  "audit_branch": "audit/voc-phase4-independent",
+  "snapshot_audited": "c90c6b8f4cac75d8b6f695593f29b3ec20b0b813",
+  "snapshot_branch": "integration/voc-glrt-docker",
+  "plan_commit": "f2e92c1",
+  "auditor": "AI coding agent, new session; independent computation, not an independent human review, not blinded",
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "compose_project": "voc-glrt",
+  "original_package_modified": false,
+  "new_simulation_or_training": false,
+  "confirmation_freeze_created": false,
+  "fresh_seeds_used": false,
+  "verdict": "arithmetic reproduced exactly; the locked sensing-only comparator is a weak, noise-selected baseline; no cue-assisted arm is shown to beat the uniform baseline A in the main cohort; age correction shows no gain over a tuned fixed horizon at a resolution of about 4 pp",
+  "reproduction": {
+    "contrasts_reconciled": "63/63 identical to the original with the original draws",
+    "ledgers_rescored": "73700 (world, arm) ledgers, zero disagreements"
+  },
+  "key_estimates_pp": {
+    "AGE266_vs_H116_final": {"V": 0.35, "ci95": [-3.96, 4.71], "wins_losses": [79, 77]},
+    "AGE266_vs_N5_G140_final": {"V": 6.61, "ci95": [0.70, 12.50], "holm_p_audit": 0.055, "holm_p_original": 0.059},
+    "AGE266_vs_A_final": {"V": 2.61, "ci95": [-1.23, 6.57]},
+    "N5_G140_vs_A_final": {"V": 4.00, "ci95": [-1.92, 9.84]},
+    "N5_G140_vs_A_secondary": {"V": 12.71, "ci95": [5.37, 19.82]},
+    "AGE266_vs_A_zero_delay": {"V": 1.93, "ci95": [-3.85, 7.71]},
+    "baseline_share_of_headline_final": 0.61
+  },
+  "claims": {"supported": 6, "supported_with_limits": 10, "inconclusive": 3, "not_supported": 3, "not_audited": 2},
+  "recommendation": "require one specific controlled comparison first: zero delay, uniform baseline A, a fixed cue-assisted horizon set before the run, and a matched sham-cue arm at identical scheduler geometry, about 2,100-2,500 eligible events for 80% power at +3 pp; claim distinguished: cue information versus schedule geometry. Not run.",
+  "alternatives_considered": ["narrowly scoped simulation paper (not yet: no cue arm beats A and no sham control exists)", "pause for synchronized real traffic and motion data (premature until the simulated effect is shown to exist)"],
+  "phase5": "not started",
+  "merge_to_main": false
+}

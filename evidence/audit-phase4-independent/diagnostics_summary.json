@@ -1,0 +1,153 @@
+{
+  "AGE266_vs_H116_placement_final": {
+    "common_triggers": 253,
+    "median_start_difference_ms": 127.5,
+    "q10": 91.7,
+    "q90": 146.0
+  },
+  "AGE266_vs_H116_placement_sec_two_state": {
+    "common_triggers": 145,
+    "median_start_difference_ms": 124.0,
+    "q10": -16.4,
+    "q90": 145.5
+  },
+  "AGE266_vs_H266_placement_final": {
+    "common_triggers": 258,
+    "max": 0.0,
+    "median_start_difference_ms": -22.25,
+    "min": -110.0,
+    "share_identical": 0.007751937984496124
+  },
+  "AGE266_vs_H266_placement_sec_zero": {
+    "common_triggers": 193,
+    "max": 0.0,
+    "median_start_difference_ms": 0.0,
+    "min": 0.0,
+    "share_identical": 1.0
+  },
+  "analytic_residence_ms_jitter_keep_newest": {
+    "mean": 26.467922930004487,
+    "q10": 3.7781581979233527,
+    "q25": 9.445395494808386,
+    "q50": 21.23469533185031,
+    "q75": 38.31495241768145,
+    "q90": 56.93665773356862
+  },
+  "candidate_fixed_horizons_ms": [
+    316,
+    266,
+    216,
+    166,
+    116
+  ],
+  "note_candidate_range": "H116 is the smallest positive horizon tested; 66 ms is the aperture, so horizons below 116 ms were never evaluated.",
+  "quantile_definition": "numpy.quantile(..., method='linear') over cue-triggered looks (one row per triggering placement)",
+  "shuffled_control_final": {
+    "AGE266_applied_equals_actual_share": 1.0,
+    "applied_age_equals_actual_residence_share": 0.01171875,
+    "applied_quantiles_AGE266_ms": {
+      "0.1": 4.0,
+      "0.25": 10.0,
+      "0.5": 22.0,
+      "0.75": 41.25,
+      "0.9": 59.39999999999999
+    },
+    "applied_quantiles_shuffled_ms": {
+      "0.1": 4.5,
+      "0.25": 11.5,
+      "0.5": 23.75,
+      "0.75": 39.5,
+      "0.9": 57.5
+    },
+    "ks_applied_shuffled_vs_AGE266_all_triggers": 0.08252156602521565,
+    "ks_applied_shuffled_vs_actual_residence_matched": 0.08203125,
+    "mean_abs_placement_difference_ms": 24.71875,
+    "median_abs_placement_difference_ms": 20.0,
+    "share_placements_changed_by_shuffle": 0.98828125,
+    "spearman_applied_vs_actual": -0.10366794868866913,
+    "triggers_AGE266": 275,
+    "triggers_AGESH266": 274,
+    "triggers_in_both": 256
+  },
+  "shuffled_control_sec_const100": {
+    "AGE266_applied_equals_actual_share": 1.0,
+    "applied_age_equals_actual_residence_share": 0.0,
+    "applied_quantiles_AGE266_ms": {
+      "0.1": 100.0,
+      "0.25": 100.0,
+      "0.5": 100.0,
+      "0.75": 100.0,
+      "0.9": 100.0
+    },
+    "applied_quantiles_shuffled_ms": {
+      "0.1": 4.5,
+      "0.25": 9.5,
+      "0.5": 22.5,
+      "0.75": 43.5,
+      "0.9": 57.0
+    },
+    "ks_applied_shuffled_vs_AGE266_all_triggers": 0.9947916666666666,
+    "ks_applied_shuffled_vs_actual_residence_matched": 0.9943820224719101,
+    "mean_abs_placement_difference_ms": 71.7752808988764,
+    "median_abs_placement_difference_ms": 77.5,
+    "share_placements_changed_by_shuffle": 1.0,
+    "spearman_applied_vs_actual": NaN,
+    "triggers_AGE266": 218,
+    "triggers_AGESH266": 192,
+    "triggers_in_both": 178
+  },
+  "shuffled_control_sec_two_state": {
+    "AGE266_applied_equals_actual_share": 1.0,
+    "applied_age_equals_actual_residence_share": 0.006896551724137931,
+    "applied_quantiles_AGE266_ms": {
+      "0.1": 4.5,
+      "0.25": 11.25,
+      "0.5": 28.75,
+      "0.75": 155.375,
+      "0.9": 167.0
+    },
+    "applied_quantiles_shuffled_ms": {
+      "0.1": 4.5,
+      "0.25": 9.0,
+      "0.5": 22.5,
+      "0.75": 40.5,
+      "0.9": 57.0
+    },
+    "ks_applied_shuffled_vs_AGE266_all_triggers": 0.38414634146341464,
+    "ks_applied_shuffled_vs_actual_residence_matched": 0.33793103448275863,
+    "mean_abs_placement_difference_ms": 57.42068965517242,
+    "median_abs_placement_difference_ms": 27.5,
+    "share_placements_changed_by_shuffle": 0.993103448275862,
+    "spearman_applied_vs_actual": 0.039027051327198,
+    "triggers_AGE266": 164,
+    "triggers_AGESH266": 163,
+    "triggers_in_both": 145
+  },
+  "shuffled_control_sec_zero": {
+    "AGE266_applied_equals_actual_share": 1.0,
+    "applied_age_equals_actual_residence_share": 0.00558659217877095,
+    "applied_quantiles_AGE266_ms": {
+      "0.1": 0.0,
+      "0.25": 0.0,
+      "0.5": 0.0,
+      "0.75": 0.0,
+      "0.9": 0.0
+    },
+    "applied_quantiles_shuffled_ms": {
+      "0.1": 4.5,
+      "0.25": 9.5,
+      "0.5": 23.5,
+      "0.75": 43.5,
+      "0.9": 57.0
+    },
+    "ks_applied_shuffled_vs_AGE266_all_triggers": 0.9948186528497409,
+    "ks_applied_shuffled_vs_actual_residence_matched": 0.994413407821229,
+    "mean_abs_placement_difference_ms": 28.905027932960895,
+    "median_abs_placement_difference_ms": 23.5,
+    "share_placements_changed_by_shuffle": 0.994413407821229,
+    "spearman_applied_vs_actual": NaN,
+    "triggers_AGE266": 193,
+    "triggers_AGESH266": 193,
+    "triggers_in_both": 179
+  }
+}

@@ -1,0 +1,3 @@
+contrast,p_unadjusted_audit_original_draws,p_unadjusted_reported,holm_audit,holm_reported,match
+PRIMARY: age correction vs distribution-tuned fixed (jitter),0.9092,0.9092,0.9092,0.9092,True
+PRIMARY: age correction vs best sensing-only,0.0294,0.0294,0.0588,0.0588,True

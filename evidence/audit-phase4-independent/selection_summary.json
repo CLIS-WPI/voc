@@ -1,0 +1,85 @@
+{
+  "A_is_N6_G180_same_configuration": true,
+  "N5_minus_A_timely_events_in_resamples": {
+    "P_A_more_timely": 0.4096,
+    "P_N5_strictly_more_timely_than_A": 0.5631,
+    "P_tie": 0.0273,
+    "mean": 2.906,
+    "q025": -27.0,
+    "q975": 32.024999999999636,
+    "sd": 15.357680483555564
+  },
+  "arms_searched": 43,
+  "candidate_tuning_table": {
+    "A": {
+      "cost_pct": 0.9585020833333333,
+      "timely": 245
+    },
+    "N4_G100": {
+      "cost_pct": 0.9384395833333331,
+      "timely": 178
+    },
+    "N5_G140": {
+      "cost_pct": 0.9505145833333346,
+      "timely": 248
+    },
+    "N6_G180": {
+      "cost_pct": 0.9585020833333333,
+      "timely": 245
+    },
+    "N8_G260": {
+      "cost_pct": 0.9672187500000002,
+      "timely": 226
+    }
+  },
+  "candidates": [
+    "A",
+    "N4_G100",
+    "N5_G140",
+    "N6_G180",
+    "N8_G260"
+  ],
+  "candidates_equal_protocol_text_list": true,
+  "cost_pct_A": 0.9585020833333333,
+  "cost_pct_N5_G140": 0.9505145833333346,
+  "lock_candidates": [
+    "A",
+    "N4_G100",
+    "N5_G140",
+    "N6_G180",
+    "N8_G260"
+  ],
+  "lock_winner": "N5_G140",
+  "locked_thresholds": {
+    "uniform_n5_g140": 3.334614388981651,
+    "uniform_n6_g180": 3.5251378143571994
+  },
+  "note_ties": "A and N6_G180 are the same configuration (identical ledgers); the original code resolves their tie by list order, so A is reported. An exact tie between A and N5_G140 on tuning failure is resolved by lower cost, which favours N5_G140 (cost 0.9505 vs 0.9585).",
+  "observed_margin_events_N5_vs_A": 3,
+  "observed_winner_margin_over_A_events": 3,
+  "reference_cost_pct": 0.9583816666666666,
+  "reproduced_winner": "N5_G140",
+  "saved_table_discrepancies": [],
+  "selection_frequency": {
+    "protocol_list_no_window": {
+      "A (=N6_G180)": 0.3986,
+      "N5_G140": 0.5717,
+      "N8_G260": 0.0297
+    },
+    "window_fixed_reference_cost": {
+      "A (=N6_G180)": 0.3986,
+      "N5_G140": 0.5717,
+      "N8_G260": 0.0297
+    },
+    "window_full_search": {
+      "A (=N6_G180)": 0.3986,
+      "N5_G140": 0.5717,
+      "N8_G260": 0.0297
+    }
+  },
+  "threshold_group_A": "uniform_n6_g180",
+  "threshold_group_N5_G140": "uniform_n5_g140",
+  "tuning_events": 523,
+  "tuning_worlds": 600,
+  "window_pp": 0.047919083333333334
+}

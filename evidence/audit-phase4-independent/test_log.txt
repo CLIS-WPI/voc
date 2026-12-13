@@ -1,0 +1,35 @@
+# pytest log, project image isaclab:1.0.0, Compose project voc-glrt (read-only root, no network)
+# command: bash evidence/audit-phase4-independent/run_audit.sh -m pytest /audit_code/test_audit.py -p no:cacheprovider --basetemp=/tmp/pytest -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /opt/venvs/core/bin/python
+/opt/venvs/core/lib/python3.12/site-packages/hypothesis/_settings.py:969: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('/workspace/.hypothesis/examples')
+  value = getattr(self, name)
+/opt/venvs/core/lib/python3.12/site-packages/hypothesis/_settings.py:970: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('/workspace/.hypothesis/examples')
+  if value != getattr(default, name):
+hypothesis profile 'default' -> database=InMemoryExampleDatabase({})
+rootdir: /audit_code
+plugins: hypothesis-6.145.0
+collecting ... collected 20 items
+
+../audit_code/test_audit.py::test_sign_reversal_swaps_wins_losses_and_flips_interval PASSED [  5%]
+../audit_code/test_audit.py::test_V_equals_100_wins_minus_losses_over_events PASSED [ 10%]
+../audit_code/test_audit.py::test_repeated_event_rows_are_rejected PASSED [ 15%]
+../audit_code/test_audit.py::test_one_event_per_world_is_earliest_regardless_of_row_order PASSED [ 20%]
+../audit_code/test_audit.py::test_scoring_counts_each_event_once_and_repeated_alarms_do_not_double_count PASSED [ 25%]
+../audit_code/test_audit.py::test_alarm_refractory_suppresses_repeats PASSED [ 30%]
+../audit_code/test_audit.py::test_missing_pair_is_rejected PASSED        [ 35%]
+../audit_code/test_audit.py::test_empty_worlds_do_not_enter_event_or_world_weighted_estimates PASSED [ 40%]
+../audit_code/test_audit.py::test_no_events_at_all_is_an_error_not_a_zero PASSED [ 45%]
+../audit_code/test_audit.py::test_world_without_events_is_scored_as_pure_idle_exposure PASSED [ 50%]
+../audit_code/test_audit.py::test_bootstrap_resamples_whole_worlds_with_a_common_index_for_both_arms PASSED [ 55%]
+../audit_code/test_audit.py::test_identical_arms_have_a_degenerate_interval_because_pairing_is_preserved PASSED [ 60%]
+../audit_code/test_audit.py::test_bootstrap_interval_contains_the_estimate_for_a_well_powered_contrast PASSED [ 65%]
+../audit_code/test_audit.py::test_holm_known_values_and_monotonicity PASSED [ 70%]
+../audit_code/test_audit.py::test_decomposition_identity_holds_for_the_point_estimate_and_every_draw PASSED [ 75%]
+../audit_code/test_audit.py::test_decomposition_file_identity_if_present PASSED [ 80%]
+../audit_code/test_audit.py::test_seeded_resampling_is_deterministic_and_seed_sensitive PASSED [ 85%]
+../audit_code/test_audit.py::test_mcnemar_and_signflip_basic_properties PASSED [ 90%]
+../audit_code/test_audit.py::test_poisson_upper_bound_matches_garwood_zero_count PASSED [ 95%]
+../audit_code/test_audit.py::test_sha256_file PASSED                     [100%]
+
+============================== 20 passed in 0.73s ==============================

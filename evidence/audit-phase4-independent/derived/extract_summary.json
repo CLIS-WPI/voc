@@ -1,0 +1,356 @@
+{
+  "final": {
+    "arms": [
+      "A",
+      "AGE266",
+      "AGE316",
+      "AGESH266",
+      "H116",
+      "H166",
+      "H216",
+      "H266",
+      "H316",
+      "Himm",
+      "N5_G140",
+      "P0",
+      "P100",
+      "P140",
+      "P250",
+      "P360",
+      "P60"
+    ],
+    "eligible_events": 575,
+    "empty_worlds": 274,
+    "event_bearing_worlds": 426,
+    "ok_alarms": 11900,
+    "ok_classes": 11900,
+    "ok_score": 11900,
+    "world_arm_pairs": 11900,
+    "worlds": 700
+  },
+  "pilot_gen_continuous": {
+    "arms": [
+      "A",
+      "H316"
+    ],
+    "eligible_events": 175,
+    "empty_worlds": 80,
+    "event_bearing_worlds": 120,
+    "ok_alarms": 400,
+    "ok_classes": 400,
+    "ok_score": 400,
+    "world_arm_pairs": 400,
+    "worlds": 200
+  },
+  "pilot_gen_legacy": {
+    "arms": [
+      "A",
+      "H316"
+    ],
+    "eligible_events": 164,
+    "empty_worlds": 38,
+    "event_bearing_worlds": 162,
+    "ok_alarms": 400,
+    "ok_classes": 400,
+    "ok_score": 400,
+    "world_arm_pairs": 400,
+    "worlds": 200
+  },
+  "pilot_gen_no_forced_start": {
+    "arms": [
+      "A",
+      "H316"
+    ],
+    "eligible_events": 40,
+    "empty_worlds": 162,
+    "event_bearing_worlds": 38,
+    "ok_alarms": 400,
+    "ok_classes": 400,
+    "ok_score": 400,
+    "world_arm_pairs": 400,
+    "worlds": 200
+  },
+  "pilot_queue_const100": {
+    "arms": [
+      "A",
+      "AGE316",
+      "H116",
+      "H166",
+      "H216",
+      "H266",
+      "H316"
+    ],
+    "eligible_events": 175,
+    "empty_worlds": 80,
+    "event_bearing_worlds": 120,
+    "ok_alarms": 1400,
+    "ok_classes": 1400,
+    "ok_score": 1400,
+    "world_arm_pairs": 1400,
+    "worlds": 200
+  },
+  "pilot_queue_const50": {
+    "arms": [
+      "A",
+      "AGE316",
+      "H116",
+      "H166",
+      "H216",
+      "H266",
+      "H316"
+    ],
+    "eligible_events": 175,
+    "empty_worlds": 80,
+    "event_bearing_worlds": 120,
+    "ok_alarms": 1400,
+    "ok_classes": 1400,
+    "ok_score": 1400,
+    "world_arm_pairs": 1400,
+    "worlds": 200
+  },
+  "pilot_queue_zero": {
+    "arms": [
+      "A",
+      "AGE316",
+      "H116",
+      "H166",
+      "H216",
+      "H266",
+      "H316"
+    ],
+    "eligible_events": 175,
+    "empty_worlds": 80,
+    "event_bearing_worlds": 120,
+    "ok_alarms": 1400,
+    "ok_classes": 1400,
+    "ok_score": 1400,
+    "world_arm_pairs": 1400,
+    "worlds": 200
+  },
+  "sec_const100": {
+    "arms": [
+      "A",
+      "AGE266",
+      "AGESH266",
+      "H216",
+      "H316",
+      "N5_G140",
+      "P0",
+      "P100",
+      "P140",
+      "P250",
+      "P360",
+      "P60"
+    ],
+    "eligible_events": 362,
+    "empty_worlds": 147,
+    "event_bearing_worlds": 253,
+    "ok_alarms": 4800,
+    "ok_classes": 4800,
+    "ok_score": 4800,
+    "world_arm_pairs": 4800,
+    "worlds": 400
+  },
+  "sec_two_state": {
+    "arms": [
+      "A",
+      "AGE266",
+      "AGESH266",
+      "H116",
+      "H316",
+      "N5_G140",
+      "P0",
+      "P100",
+      "P140",
+      "P250",
+      "P360",
+      "P60"
+    ],
+    "eligible_events": 362,
+    "empty_worlds": 147,
+    "event_bearing_worlds": 253,
+    "ok_alarms": 4800,
+    "ok_classes": 4800,
+    "ok_score": 4800,
+    "world_arm_pairs": 4800,
+    "worlds": 400
+  },
+  "sec_zero": {
+    "arms": [
+      "A",
+      "AGE266",
+      "AGESH266",
+      "H266",
+      "H316",
+      "N5_G140",
+      "P0",
+      "P100",
+      "P140",
+      "P250",
+      "P360",
+      "P60"
+    ],
+    "eligible_events": 362,
+    "empty_worlds": 147,
+    "event_bearing_worlds": 253,
+    "ok_alarms": 4800,
+    "ok_classes": 4800,
+    "ok_score": 4800,
+    "world_arm_pairs": 4800,
+    "worlds": 400
+  },
+  "tune_age_jitter": {
+    "arms": [
+      "AGE266",
+      "AGE316"
+    ],
+    "eligible_events": 523,
+    "empty_worlds": 230,
+    "event_bearing_worlds": 370,
+    "ok_alarms": 1200,
+    "ok_classes": 1200,
+    "ok_score": 1200,
+    "world_arm_pairs": 1200,
+    "worlds": 600
+  },
+  "tune_age_shuffled": {
+    "arms": [
+      "AGESH266"
+    ],
+    "eligible_events": 523,
+    "empty_worlds": 230,
+    "event_bearing_worlds": 370,
+    "ok_alarms": 600,
+    "ok_classes": 600,
+    "ok_score": 600,
+    "world_arm_pairs": 600,
+    "worlds": 600
+  },
+  "tune_const100": {
+    "arms": [
+      "H116",
+      "H166",
+      "H216",
+      "H266",
+      "H316",
+      "Himm"
+    ],
+    "eligible_events": 523,
+    "empty_worlds": 230,
+    "event_bearing_worlds": 370,
+    "ok_alarms": 3600,
+    "ok_classes": 3600,
+    "ok_score": 3600,
+    "world_arm_pairs": 3600,
+    "worlds": 600
+  },
+  "tune_jitter": {
+    "arms": [
+      "H116",
+      "H166",
+      "H216",
+      "H266",
+      "H316",
+      "Himm"
+    ],
+    "eligible_events": 523,
+    "empty_worlds": 230,
+    "event_bearing_worlds": 370,
+    "ok_alarms": 3600,
+    "ok_classes": 3600,
+    "ok_score": 3600,
+    "world_arm_pairs": 3600,
+    "worlds": 600
+  },
+  "tune_sensing": {
+    "arms": [
+      "A",
+      "N4_G100",
+      "N4_G120",
+      "N4_G140",
+      "N4_G160",
+      "N4_G180",
+      "N4_G200",
+      "N4_G220",
+      "N4_G240",
+      "N4_G260",
+      "N5_G100",
+      "N5_G120",
+      "N5_G140",
+      "N5_G160",
+      "N5_G180",
+      "N5_G200",
+      "N5_G220",
+      "N5_G240",
+      "N5_G260",
+      "N6_G100",
+      "N6_G120",
+      "N6_G140",
+      "N6_G160",
+      "N6_G180",
+      "N6_G200",
+      "N6_G220",
+      "N6_G240",
+      "N6_G260",
+      "N8_G100",
+      "N8_G120",
+      "N8_G140",
+      "N8_G160",
+      "N8_G180",
+      "N8_G200",
+      "N8_G220",
+      "N8_G240",
+      "N8_G260",
+      "P0",
+      "P100",
+      "P140",
+      "P250",
+      "P360",
+      "P60"
+    ],
+    "eligible_events": 523,
+    "empty_worlds": 230,
+    "event_bearing_worlds": 370,
+    "ok_alarms": 25800,
+    "ok_classes": 25800,
+    "ok_score": 25800,
+    "world_arm_pairs": 25800,
+    "worlds": 600
+  },
+  "tune_two_state": {
+    "arms": [
+      "H116",
+      "H166",
+      "H216",
+      "H266",
+      "H316",
+      "Himm"
+    ],
+    "eligible_events": 523,
+    "empty_worlds": 230,
+    "event_bearing_worlds": 370,
+    "ok_alarms": 3600,
+    "ok_classes": 3600,
+    "ok_score": 3600,
+    "world_arm_pairs": 3600,
+    "worlds": 600
+  },
+  "tune_zero": {
+    "arms": [
+      "H116",
+      "H166",
+      "H216",
+      "H266",
+      "H316",
+      "Himm"
+    ],
+    "eligible_events": 523,
+    "empty_worlds": 230,
+    "event_bearing_worlds": 370,
+    "ok_alarms": 3600,
+    "ok_classes": 3600,
+    "ok_score": 3600,
+    "world_arm_pairs": 3600,
+    "worlds": 600
+  }
+}

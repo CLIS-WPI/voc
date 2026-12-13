@@ -1,0 +1,9 @@
+cohort,condition,baseline,candidate,contrast_id,events,V_pp,ci95_low,ci95_high,wins,losses,p_orig_style,note
+final,"Final / jitter U(0,200) ms",N5_G140,AGE266,F2,575,6.608695652,0.6968338131,12.5,163,125,0.0276,
+final,"Final / jitter U(0,200) ms",A,AGE266,E1a,575,2.608695652,-1.22591944,6.565680255,76,61,0.2034,
+sec_zero,Secondary / zero delay,N5_G140,AGE266,S2,362,14.64088398,7.62195122,21.67124824,120,67,0,AGE266 equals fixed H266 exactly at zero delay
+sec_zero,Secondary / zero delay,A,AGE266,S3,362,1.933701657,-3.846439169,7.714285714,55,48,0.5202,AGE266 equals fixed H266 exactly at zero delay
+sec_const100,Secondary / constant 100 ms,N5_G140,AGE266,S2,362,18.50828729,11.66645078,25.13970426,130,63,0,
+sec_const100,Secondary / constant 100 ms,A,AGE266,S3,362,5.801104972,0.583090379,11.02155829,56,35,0.0336,
+sec_two_state,Secondary / two-state 25-175 ms,N5_G140,AGE266,S2,362,16.29834254,9.433962264,23.09782609,123,64,0,
+sec_two_state,Secondary / two-state 25-175 ms,A,AGE266,S3,362,3.591160221,-0.793703423,7.93662465,39,26,0.1228,

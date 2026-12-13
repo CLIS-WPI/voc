@@ -21,6 +21,7 @@ services:
       - OMP_NUM_THREADS=1
       - OPENBLAS_NUM_THREADS=1
       - AUDIT_SOURCE_SHA=${AUDIT_SOURCE_SHA:-unset}
+      - AUDIT_IMAGE_ID=${AUDIT_IMAGE_ID:-unset}
     volumes:
       - ./src:/workspace/src:ro
       - ./evidence/phase2-20261212:/in/phase2-20261212:ro
@@ -28,5 +29,7 @@ services:
       - ./evidence/phase4-20261213:/in/phase4-20261213:ro
       - ./configs:/in/configs:ro
       - ${RAW_DIR:-/nonexistent-raw-dir}:/in/raw-phase4:ro
+      - ${ARTIFACTS_DIR:-/nonexistent-artifacts-dir}:/in/artifacts:ro
       - ./evidence/audit-phase4-independent:/audit:rw
       - ./evidence/audit-phase4-independent/code:/audit_code:ro
+      - ${INTEG_EVIDENCE_DIR:-/nonexistent-evidence-dir}:/in/integration-evidence-phase4:ro

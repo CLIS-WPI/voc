@@ -1,0 +1,10 @@
+variant,configuration,selection_frequency,bootstrap_draws,seed
+window_full_search,N5_G140,0.5717,10000,20261222
+window_full_search,A (=N6_G180),0.3986,10000,20261222
+window_full_search,N8_G260,0.0297,10000,20261222
+window_fixed_reference_cost,N5_G140,0.5717,10000,20261222
+window_fixed_reference_cost,A (=N6_G180),0.3986,10000,20261222
+window_fixed_reference_cost,N8_G260,0.0297,10000,20261222
+protocol_list_no_window,N5_G140,0.5717,10000,20261222
+protocol_list_no_window,A (=N6_G180),0.3986,10000,20261222
+protocol_list_no_window,N8_G260,0.0297,10000,20261222
