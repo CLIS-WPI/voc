@@ -6,7 +6,7 @@
   "final": {"cpu": "118 passed, 1 skipped, 2 deselected", "gpu": "2 passed", "failure": "2 passed"},
   "new_tests": "23 tests in tests/test_phase2.py (stream v2, lead rows and edge cases, audit partition, no-prior and future/label invariance, drift models, compensation, threshold-independent scheduling, placement horizon override)",
   "no_existing_test_changed": true,
-  "skipped": "1 test skipped by the repository itself (an acceptance check reporting BLOCKED, or the packaged power table absent in this runtime); unchanged from baseline",
+  "skipped": "tests/test_power_consistency.py:13: packaged event table is not present in this runtime (repository-defined skip, unchanged from baseline)",
   "deselected": "2 tests carry the `gpu` marker and are deselected by `test --kind cpu`; they are executed by `make test-gpu` (2 passed)",
   "logs": "tests/*.log"
 }
