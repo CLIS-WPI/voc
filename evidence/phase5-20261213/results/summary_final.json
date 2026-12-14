@@ -1,0 +1,19 @@
+{
+  "lock_sha256": "937f49c065d635073dd5afd664be9703f282409c48812e0ea1998fcce22d2da5",
+  "summary_sha256": "74aa5331a92c96834c6f6b379b7868689bbf2bcd5a26a1aaa6b58a0a865c781d",
+  "verdict": {
+    "B_over_A_significant": true,
+    "B_over_C_significant": true,
+    "claim_after_qualifications": "evidence of useful cue alignment and net practical gain in this simulated setting",
+    "claims_withheld": [],
+    "failed_conditions": [],
+    "holm_adjusted": {
+      "B_over_A": 6.844150313313424e-05,
+      "B_over_C": 5.130194753724872e-06
+    },
+    "joint_advantage": true,
+    "no_equivalence_claim": "nonsignificance is not treated as absence of an effect",
+    "primary_table_row": "B beats A and C",
+    "primary_text": "evidence of useful cue alignment and net practical gain in this simulated setting"
+  }
+}

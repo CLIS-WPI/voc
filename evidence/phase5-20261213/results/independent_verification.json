@@ -1,0 +1,208 @@
+{
+  "all_ok": true,
+  "checks": [
+    {
+      "check": "manifest hashes equal the lock",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "pairing is one-to-one, donors unique, disjoint from recipients",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "pairing rows align",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "raw record checksums",
+      "ok": true,
+      "detail": {
+        "bad": [],
+        "files": 5922
+      }
+    },
+    {
+      "check": "stored classifications agree with stored score counts, manifest event counts",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "event counts",
+      "ok": true,
+      "detail": {
+        "events": 4807,
+        "selected": 3442
+      }
+    },
+    {
+      "check": "primary one-event recount B_over_A",
+      "ok": true,
+      "detail": {
+        "recount": {
+          "both_fail": 1242,
+          "comparator_fail_candidate_timely": 524,
+          "comparator_timely_candidate_fail": 402,
+          "both_timely": 1274,
+          "n": 3442,
+          "V_pp": 3.544450900639163,
+          "ci95_low_pp": 1.813702905191693,
+          "ci95_high_pp": 5.271105457854093,
+          "p_mcnemar_exact": 6.844150313313523e-05
+        },
+        "reported": {
+          "both_fail": 1242,
+          "comparator_fail_candidate_timely": 524,
+          "comparator_timely_candidate_fail": 402,
+          "both_timely": 1274,
+          "n": 3442,
+          "V_pp": 3.544450900639163,
+          "ci95_low_pp": 1.813702905191693,
+          "ci95_high_pp": 5.271105457854093,
+          "p_mcnemar_exact": 6.844150313313424e-05
+        }
+      }
+    },
+    {
+      "check": "primary one-event recount B_over_C",
+      "ok": true,
+      "detail": {
+        "recount": {
+          "both_fail": 1164,
+          "comparator_fail_candidate_timely": 638,
+          "comparator_timely_candidate_fail": 480,
+          "both_timely": 1160,
+          "n": 3442,
+          "V_pp": 4.590354445090064,
+          "ci95_low_pp": 2.68986977492696,
+          "ci95_high_pp": 6.485016316108115,
+          "p_mcnemar_exact": 2.5650973768624392e-06
+        },
+        "reported": {
+          "both_fail": 1164,
+          "comparator_fail_candidate_timely": 638,
+          "comparator_timely_candidate_fail": 480,
+          "both_timely": 1160,
+          "n": 3442,
+          "V_pp": 4.590354445090064,
+          "ci95_low_pp": 2.68986977492696,
+          "ci95_high_pp": 6.485016316108115,
+          "p_mcnemar_exact": 2.565097376862436e-06
+        }
+      }
+    },
+    {
+      "check": "primary one-event recount C_over_A",
+      "ok": true,
+      "detail": {
+        "recount": {
+          "both_fail": 1547,
+          "comparator_fail_candidate_timely": 219,
+          "comparator_timely_candidate_fail": 255,
+          "both_timely": 1421,
+          "n": 3442,
+          "V_pp": -1.0459035444509006,
+          "ci95_low_pp": -2.2853320262492467,
+          "ci95_high_pp": 0.1943842581914221,
+          "p_mcnemar_exact": 0.10782395354098818
+        },
+        "reported": {
+          "both_fail": 1547,
+          "comparator_fail_candidate_timely": 219,
+          "comparator_timely_candidate_fail": 255,
+          "both_timely": 1421,
+          "n": 3442,
+          "V_pp": -1.0459035444509006,
+          "ci95_low_pp": -2.2853320262492467,
+          "ci95_high_pp": 0.1943842581914221,
+          "p_mcnemar_exact": 0.10782395354098825
+        }
+      }
+    },
+    {
+      "check": "identity V(A,B) = V(C,B) + V(A,C) (net wins)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "all-event pooled recount B_over_A",
+      "ok": true,
+      "detail": {
+        "recount": [
+          3.2868733097566047,
+          1.7867870345920254,
+          4.800206823477024
+        ],
+        "reported": [
+          3.2868733097566047,
+          1.7867870345920254,
+          4.800206823477024
+        ]
+      }
+    },
+    {
+      "check": "all-event pooled recount B_over_C",
+      "ok": true,
+      "detail": {
+        "recount": [
+          4.743083003952569,
+          3.0912506936053523,
+          6.393950332772337
+        ],
+        "reported": [
+          4.743083003952569,
+          3.0912506936053523,
+          6.393950332772337
+        ]
+      }
+    },
+    {
+      "check": "all-event pooled recount C_over_A",
+      "ok": true,
+      "detail": {
+        "recount": [
+          -1.4562096941959641,
+          -2.5295850671239193,
+          -0.4177829521774444
+        ],
+        "reported": [
+          -1.4562096941959641,
+          -2.5295850671239193,
+          -0.4177829521774444
+        ]
+      }
+    },
+    {
+      "check": "trigger counts (balance gate)",
+      "ok": true,
+      "detail": {
+        "B": 2706.0,
+        "C": 2625.0
+      }
+    },
+    {
+      "check": "balance gate relative difference",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "realized cost mean A",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "realized cost mean B",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "realized cost mean C",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "records": 5922,
+  "note": "no isaclab import; classes from stored engine scoring"
+}

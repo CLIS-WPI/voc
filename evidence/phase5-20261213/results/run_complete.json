@@ -1,0 +1,11 @@
+{
+  "bytes": 246744826,
+  "executed_in_final_call": 5922,
+  "finished": "2026-12-14T01:11:07",
+  "lock_commit": "f692eda5c542576b209df37ce77be276659c7486",
+  "lock_sha256": "937f49c065d635073dd5afd664be9703f282409c48812e0ea1998fcce22d2da5",
+  "raw_manifest_sha256": "9519e7df99821c4d33f5112bd20648c1ad4047cce59377b010daba47e5e05b19",
+  "resumed": false,
+  "units": 5922,
+  "wall_s": 355.5991530418396
+}
