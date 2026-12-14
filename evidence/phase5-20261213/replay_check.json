@@ -1,0 +1,250 @@
+{
+  "all_identical": true,
+  "empty": 4,
+  "event_bearing": 20,
+  "locked_run_untouched": true,
+  "replayed_units": 24,
+  "selection_rule": "first 20 event-bearing and first 4 empty recipient worlds ordered by sha256('replay', seed) (deterministic, outcome-blind)",
+  "units": [
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 81797,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 71797,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 82340,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 72340,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 86737,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 76737,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 84238,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 74238,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 82950,
+      "eligible_events": 2,
+      "hashes": true,
+      "recipient_seed": 72950,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 86775,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 76775,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 83087,
+      "eligible_events": 2,
+      "hashes": true,
+      "recipient_seed": 73087,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 82874,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 72874,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 84608,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 74608,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 81393,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 71393,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 82705,
+      "eligible_events": 2,
+      "hashes": true,
+      "recipient_seed": 72705,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 86289,
+      "eligible_events": 2,
+      "hashes": true,
+      "recipient_seed": 76289,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 84249,
+      "eligible_events": 2,
+      "hashes": true,
+      "recipient_seed": 74249,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 82840,
+      "eligible_events": 2,
+      "hashes": true,
+      "recipient_seed": 72840,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 86518,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 76518,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 82021,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 72021,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 85329,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 75329,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 81442,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 71442,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 81139,
+      "eligible_events": 2,
+      "hashes": true,
+      "recipient_seed": 71139,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 86204,
+      "eligible_events": 1,
+      "hashes": true,
+      "recipient_seed": 76204,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 81171,
+      "eligible_events": 0,
+      "hashes": true,
+      "recipient_seed": 71171,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 84069,
+      "eligible_events": 0,
+      "hashes": true,
+      "recipient_seed": 74069,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 84882,
+      "eligible_events": 0,
+      "hashes": true,
+      "recipient_seed": 74882,
+      "streams": true
+    },
+    {
+      "A": true,
+      "B": true,
+      "C": true,
+      "donor_seed": 86140,
+      "eligible_events": 0,
+      "hashes": true,
+      "recipient_seed": 76140,
+      "streams": true
+    }
+  ]
+}

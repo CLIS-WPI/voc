@@ -1,0 +1,15 @@
+== cpu
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+175 passed, 1 skipped, 2 deselected, 4 warnings in 136.91s (0:02:16)
+== failure
+ Container voc-phase5-isac-run-08e34c54beaf Creating 
+ Container voc-phase5-isac-run-08e34c54beaf Created 
+..                                                                       [100%]
+2 passed in 0.62s
+== gpu
+ Container voc-phase5-isac-run-dbeb82c5a451 Creating 
+ Container voc-phase5-isac-run-dbeb82c5a451 Created 
+..                                                                       [100%]
+2 passed in 2.26s
