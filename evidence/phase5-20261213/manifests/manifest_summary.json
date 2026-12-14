@@ -1,0 +1,40 @@
+{
+  "donor_pairing_manifest_sha256": "5986a64258236fbf3978c0c0ed025f52dfe734b85923d6e17010965c42c85b46",
+  "donor_seed_range": [
+    81000,
+    86921
+  ],
+  "expected_prefix_from_historical_prevalence": 5656,
+  "freshness": {
+    "artifact_trees_scanned": [
+      "/workspace/artifacts",
+      "/hist/integration",
+      "/hist/integration-clean-p2",
+      "/hist/main",
+      "/hist/oracle-audit",
+      "/hist/phase4-audit"
+    ],
+    "evidence_csv_seeds": 3614,
+    "on_disk_max": 64399,
+    "on_disk_min": 21000,
+    "phase5_seeds": 16096,
+    "prior_registry_seeds": 17891,
+    "seed_files_on_disk_distinct": 8331
+  },
+  "manifest_eligible_events": 4807,
+  "manifest_empty_worlds": 2480,
+  "manifest_event_bearing_worlds": 3442,
+  "manifest_prefix_length": 5922,
+  "max_events_per_world": 5,
+  "protocol": "phase5-v1",
+  "recipient_manifest_sha256": "1f251aeb8384eb07ce0326ad0a404a1043a720d2001c8792dd19ad7976c1c5de",
+  "recipient_seed_range": [
+    71000,
+    76921
+  ],
+  "reserve_event_bearing": 4651,
+  "reserve_event_bearing_fraction": 0.581375,
+  "reserve_worlds": 8000,
+  "rule": "shortest prefix of the fixed recipient reserve sequence whose cumulative event-bearing world count >= target; empty worlds inside the prefix are kept; the count uses exogenous labels only",
+  "target_event_bearing_worlds": 3442
+}

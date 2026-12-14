@@ -1,0 +1,89 @@
+{
+  "calibration_freeze_sha256": "bf3b32703e71509d09862edcd7276815b5fc97f1220ee489248472683b86f014",
+  "configs": {
+    "A": {
+      "comms": false,
+      "config_sha256": "8ad75c620ea0bba115f1742342f98f42c1263c221252b518add052bb11f2ffe9",
+      "config_sha256_without_label": "8ad75c620ea0bba115f1742342f98f42c1263c221252b518add052bb11f2ffe9",
+      "cooldown_ms": 250.0,
+      "group": "uniform_n6_g180",
+      "horizon_ms": null,
+      "placement": "horizon",
+      "policy": "glrt_uniform",
+      "sham_flag": false,
+      "threshold": 3.5251378143571994
+    },
+    "A_equals_N6_G180": true,
+    "B": {
+      "comms": true,
+      "config_sha256": "1b0c93be70a287948a36e4061463946627b18181a7a7c9701f116c7fbb46717e",
+      "config_sha256_without_label": "1b0c93be70a287948a36e4061463946627b18181a7a7c9701f116c7fbb46717e",
+      "cooldown_ms": 0.0,
+      "group": "uniform_n6_g180",
+      "horizon_ms": 266.0,
+      "placement": "horizon",
+      "policy": "glrt_uniform",
+      "sham_flag": false,
+      "threshold": 3.5251378143571994
+    },
+    "B_equals_C": true,
+    "B_equals_phase4_H266": true,
+    "C": {
+      "comms": true,
+      "config_sha256": "1b0c93be70a287948a36e4061463946627b18181a7a7c9701f116c7fbb46717e",
+      "config_sha256_without_label": "1b0c93be70a287948a36e4061463946627b18181a7a7c9701f116c7fbb46717e",
+      "cooldown_ms": 0.0,
+      "group": "uniform_n6_g180",
+      "horizon_ms": 266.0,
+      "placement": "horizon",
+      "policy": "glrt_uniform",
+      "sham_flag": false,
+      "threshold": 3.5251378143571994
+    },
+    "N6_G180_audit_label": {
+      "config_sha256": "8ad75c620ea0bba115f1742342f98f42c1263c221252b518add052bb11f2ffe9"
+    }
+  },
+  "h266_anchor_engineering_worlds": {
+    "first_sample_minus_decision_ms": {
+      "max": 201.0,
+      "median": 201.0,
+      "min": 201.0
+    },
+    "last_sample_minus_decision_ms": {
+      "max": 267.0,
+      "median": 267.0,
+      "min": 267.0
+    },
+    "phase4_reference": "evidence/phase4-20261213/clock/anchor_table.csv: H316 at zero delay has last-sample median 317.0 ms; AGE316 under a 50 ms constant delay (= H266) has last-sample median 267.0 ms after the decision",
+    "reading": "H266 targets the final aperture sample at horizon + native rounding after the decision anchor (start = decision + control/lead delays + max(0, round(266 ms / slot) - aperture))",
+    "triggered_looks": 2,
+    "worlds": 6
+  },
+  "model_hash_matches": true,
+  "model_hash_phase3_freeze": "d19750e7f73987e3c36f161f9f16b02b36d5c21e6923d4cee71d41abb81b38fa",
+  "model_hash_refit": "d19750e7f73987e3c36f161f9f16b02b36d5c21e6923d4cee71d41abb81b38fa",
+  "phase4_A_note": "Phase 4 A is `phase3_eval.A0` = Arm('A', glrt_uniform, comms=False, n=6, gap=180 ms); the audit label is N6_G180",
+  "phase4_lock_best_fixed_zero_delay": "H266",
+  "phase4_lock_sensing_only_choice": "N5_G140",
+  "seed_roles": {
+    "donor": [
+      81000,
+      88999
+    ],
+    "recipient": [
+      71000,
+      78999
+    ],
+    "smoke_donor": [
+      70100,
+      70147
+    ],
+    "smoke_recipient": [
+      70000,
+      70047
+    ]
+  },
+  "threshold_used": 3.5251378143571994,
+  "thresholds_sha256": "6d9901d3cc49c212081748fbb65fb1a3678268db50bf448c83577d95cd209f3b"
+}

@@ -1,0 +1,27 @@
+== cpu
+docker compose -p voc-phase5 -f compose.yaml -f compose.integration.yaml run --rm -T isac test --kind cpu
+ Container voc-phase5-isac-run-1d4c0b919dc4 Creating 
+ Container voc-phase5-isac-run-1d4c0b919dc4 Created 
+........................................................................ [ 47%]
+.................................................s...................... [ 94%]
+.........                                                                [100%]
+=============================== warnings summary ===============================
+tests/test_study_atomicity.py::test_study_lock_serializes_concurrent_writers
+tests/test_study_atomicity.py::test_study_lock_serializes_concurrent_writers
+  /usr/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=73) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+152 passed, 1 skipped, 2 deselected, 2 warnings in 53.48s
+== failure
+docker compose -p voc-phase5 -f compose.yaml -f compose.integration.yaml run --rm -T isac test --kind failure
+ Container voc-phase5-isac-run-9d6d4871831a Creating 
+ Container voc-phase5-isac-run-9d6d4871831a Created 
+..                                                                       [100%]
+2 passed in 0.62s
+== gpu
+docker compose -p voc-phase5 -f compose.yaml -f compose.integration.yaml run --rm -T isac test --kind gpu --gpu 0
+ Container voc-phase5-isac-run-61465502c9f8 Creating 
+ Container voc-phase5-isac-run-61465502c9f8 Created 
+..                                                                       [100%]
+2 passed in 2.27s

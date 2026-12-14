@@ -1,0 +1,25 @@
+== cpu
+
+tests/test_phase5.py::test_balance_gate_alignment_histogram_and_zero_rate_is_uninformative
+  /workspace/src/isaclab/phase5_eval.py:153: RuntimeWarning: Mean of empty slice
+    return float(np.nanpercentile(r, 2.5)), float(np.nanpercentile(r, 97.5)), float(np.nanmean(r))
+
+tests/test_study_atomicity.py::test_study_lock_serializes_concurrent_writers
+tests/test_study_atomicity.py::test_study_lock_serializes_concurrent_writers
+  /usr/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=73) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+175 passed, 1 skipped, 2 deselected, 4 warnings in 137.23s (0:02:17)
+== failure
+docker compose -p voc-phase5 -f compose.yaml -f compose.integration.yaml run --rm -T isac test --kind failure
+ Container voc-phase5-isac-run-c9489ca7627d Creating 
+ Container voc-phase5-isac-run-c9489ca7627d Created 
+..                                                                       [100%]
+2 passed in 0.62s
+== gpu
+docker compose -p voc-phase5 -f compose.yaml -f compose.integration.yaml run --rm -T isac test --kind gpu --gpu 0
+ Container voc-phase5-isac-run-d97731b86871 Creating 
+ Container voc-phase5-isac-run-d97731b86871 Created 
+..                                                                       [100%]
+2 passed in 2.25s

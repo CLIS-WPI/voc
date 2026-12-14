@@ -10,7 +10,7 @@ RUN = $(COMPOSE) run --rm -T isac
 GPU ?= 0
 TRACE_BYTES ?= 0
 
-.PHONY: dev-aliasing help preflight lock build doctor test-select p2-prior p2-smoke p2-gate-a p2-grid p3 p4 test-cpu test-gpu test-failure test-all \
+.PHONY: dev-aliasing help preflight lock build doctor test-select p2-prior p2-smoke p2-gate-a p2-grid p3 p4 p5 p5-run p5-verify test-p5 test-cpu test-gpu test-failure test-all \
 	smoke audit-sources fetch verify-data replay pilot freeze evaluate report \
 	verify reproduce resume paired clean detector-check detector-unit detector-parity dev-pilot dev-compare \
 	phy-check verify-dev report-dev clean-preview dev-compare-task dev-compare-2p5 build-phy-host
@@ -205,3 +205,26 @@ P4_ARGS ?=
 p4:  # make p4 P4_ARGS="<stage>" (Phase 4 stages; see evidence/phase4-20261213/protocol.md)
 	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) cmd=p4 $(P4_ARGS)"
 	@$(RUN) p4 $(P4_ARGS)
+
+# Phase 5 (cue-control study; see evidence/phase5-20261213/protocol.md). Always an explicit Compose project name.
+P5_ARGS ?=
+COMPOSE5 = docker compose -p $(COMPOSE_PROJECT_NAME) -f compose.yaml -f compose.integration.yaml -f compose.phase5.yaml
+export P5_LOCK_COMMIT := $(shell git log -1 --format=%H -- evidence/phase5-20261213/lock.json 2>/dev/null)
+p5:  # make p5 P5_ARGS="<stage> [--workers N]"
+	@echo "project=$(COMPOSE_PROJECT_NAME) service=isac image=$(ISAC_IMAGE) id=$(ISAC_IMAGE_ID) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) lock_commit=$(P5_LOCK_COMMIT) cmd=p5 $(P5_ARGS)"
+	@$(COMPOSE5) run --rm -T isac p5 $(P5_ARGS)
+
+PYTEST_ARGS ?= tests/test_phase5.py
+test-p5:  # make test-p5 PYTEST_ARGS="tests/test_phase5.py -k adapter" (selected tests, inside the container)
+	@$(COMPOSE5) run --rm -T --entrypoint python isac -m pytest -q -p no:cacheprovider --basetemp=/tmp/pytest $(PYTEST_ARGS)
+
+p5-verify:  # standalone recount of the paired results from the raw records (imports nothing from isaclab)
+	@$(COMPOSE5) run --rm -T --entrypoint python isac /workspace/scripts/p5_independent_verify.py \
+	  --raw /workspace/artifacts/phase5-20261213/eval/records --evidence /workspace/evidence/phase5-20261213 \
+	  --out /workspace/evidence/phase5-20261213/results/independent_verification.json
+
+p5-run:  # the one locked evaluation: requires a clean tree and a committed lock
+	@test -z "$$(git status --porcelain)" || { echo "refusing: working tree is not clean"; exit 1; }
+	@test -n "$(P5_LOCK_COMMIT)" || { echo "refusing: lock.json is not committed"; exit 1; }
+	@echo "project=$(COMPOSE_PROJECT_NAME) sha=$(ISAC_SOURCE_SHA) tree=$(ISAC_TREE_HASH) lock_commit=$(P5_LOCK_COMMIT) cmd=p5 run"
+	@$(COMPOSE5) run --rm -T isac p5 run --workers 56

@@ -1,0 +1,16 @@
+# Phase 5 override: read-only mounts of every earlier artifact tree (for the on-disk seed freshness scan and the clean-checkout
+# replay). Use together with compose.yaml and compose.integration.yaml and an explicit project name.
+services:
+  isac:
+    environment:
+      - P5_HIST=/hist
+      - P5_LOCKED_RAW=/locked
+      - P5_LOCK_COMMIT=${P5_LOCK_COMMIT:-}
+      - P5_REPLAY_N=${P5_REPLAY_N:-24}
+    volumes:
+      - ${HIST_ROOT:-/home/tanglab/Desktop}/TheVOC-integration/artifacts:/hist/integration:ro
+      - ${HIST_ROOT:-/home/tanglab/Desktop}/TheVOC-integration-clean-p2/artifacts:/hist/integration-clean-p2:ro
+      - ${HIST_ROOT:-/home/tanglab/Desktop}/TheVOC-oracle-audit/artifacts:/hist/oracle-audit:ro
+      - ${HIST_ROOT:-/home/tanglab/Desktop}/TheVOC-phase4-audit/artifacts:/hist/phase4-audit:ro
+      - ${HIST_ROOT:-/home/tanglab/Desktop}/TheVOC/artifacts:/hist/main:ro
+      - ${P5_LOCKED:-./artifacts}:/locked:ro

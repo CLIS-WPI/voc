@@ -1,0 +1,132 @@
+{
+  "alpha": 0.05,
+  "b_vs_c_discordance": "unknown before the run (no B-vs-C data exist); q=0.35 is the sensitivity case",
+  "conjunction": {
+    "joint_power_if_independent": 0.81,
+    "joint_power_lower_bound_frechet": 0.8,
+    "marginal_power_each": 0.9,
+    "note": "B-vs-A and B-vs-C share the candidate arm, so the outcomes are positively dependent; the Frechet bound holds regardless."
+  },
+  "delta": 0.03,
+  "design_effect_note": "3 pp is the design effect size for planning; it is not an equivalence margin and no equivalence claim is made.",
+  "minimum_event_bearing_worlds": 2500,
+  "n_exact_mcnemar_power_90pct_planning": 3442,
+  "n_normal_approx_planning": 3387,
+  "n_rule": "target = max(2,500, smallest n whose exact two-sided McNemar power at q=0.29, delta=0.03 is >= 90% and stays >= 90% for the next 25 sample sizes); the normal-approximation value (3,387) gives exact power 89.5%, so the exact-power value is used",
+  "n_target_event_bearing_worlds": 3442,
+  "n_with_exact_normal_quantiles": 3386,
+  "planning_q": 0.29,
+  "rows": [
+    {
+      "discordance_q": 0.24,
+      "exact_mcnemar_power": 0.8570281748942618,
+      "n_event_worlds": 2500,
+      "n_required_normal_approx_90pct": 2803,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.85975,
+        "candidate_fail_0.50": 0.8555
+      }
+    },
+    {
+      "discordance_q": 0.24,
+      "exact_mcnemar_power": 0.8944266125585278,
+      "n_event_worlds": 2803,
+      "n_required_normal_approx_90pct": 2803,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.89575,
+        "candidate_fail_0.50": 0.8965
+      }
+    },
+    {
+      "discordance_q": 0.24,
+      "exact_mcnemar_power": 0.9424951170366447,
+      "n_event_worlds": 3387,
+      "n_required_normal_approx_90pct": 2803,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.94075,
+        "candidate_fail_0.50": 0.944
+      }
+    },
+    {
+      "discordance_q": 0.24,
+      "exact_mcnemar_power": 0.9458101729614349,
+      "n_event_worlds": 3442,
+      "n_required_normal_approx_90pct": 2803,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.9365,
+        "candidate_fail_0.50": 0.94425
+      }
+    },
+    {
+      "discordance_q": 0.29,
+      "exact_mcnemar_power": 0.7857534908094521,
+      "n_event_worlds": 2500,
+      "n_required_normal_approx_90pct": 3387,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.781,
+        "candidate_fail_0.50": 0.78425
+      }
+    },
+    {
+      "discordance_q": 0.29,
+      "exact_mcnemar_power": 0.895335926769752,
+      "n_event_worlds": 3387,
+      "n_required_normal_approx_90pct": 3387,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.89175,
+        "candidate_fail_0.50": 0.88825
+      }
+    },
+    {
+      "discordance_q": 0.29,
+      "exact_mcnemar_power": 0.9000671905657294,
+      "n_event_worlds": 3442,
+      "n_required_normal_approx_90pct": 3387,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.90125,
+        "candidate_fail_0.50": 0.9
+      }
+    },
+    {
+      "discordance_q": 0.35,
+      "exact_mcnemar_power": 0.7069047918254276,
+      "n_event_worlds": 2500,
+      "n_required_normal_approx_90pct": 4088,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.702,
+        "candidate_fail_0.50": 0.707
+      }
+    },
+    {
+      "discordance_q": 0.35,
+      "exact_mcnemar_power": 0.8327465967972139,
+      "n_event_worlds": 3387,
+      "n_required_normal_approx_90pct": 4088,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.83975,
+        "candidate_fail_0.50": 0.82075
+      }
+    },
+    {
+      "discordance_q": 0.35,
+      "exact_mcnemar_power": 0.8386971807090011,
+      "n_event_worlds": 3442,
+      "n_required_normal_approx_90pct": 4088,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.82625,
+        "candidate_fail_0.50": 0.8435
+      }
+    },
+    {
+      "discordance_q": 0.35,
+      "exact_mcnemar_power": 0.896026945950315,
+      "n_event_worlds": 4088,
+      "n_required_normal_approx_90pct": 4088,
+      "newcombe_and_mcnemar_power_mc": {
+        "candidate_fail_0.40": 0.8965,
+        "candidate_fail_0.50": 0.89525
+      }
+    }
+  ],
+  "target_marginal_power": 0.9
+}

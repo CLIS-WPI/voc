@@ -1,0 +1,76 @@
+{
+  "audit_commit": "770c404cc0ce3a641263e71f991981aba004065d",
+  "base_commit": "c90c6b8f4cac75d8b6f695593f29b3ec20b0b813",
+  "bootstrap_namespace": {
+    "note": "RNG seed of the paired world bootstrap; not a world seed",
+    "seed": 20261301
+  },
+  "branch": "study/voc-phase5-cue-control",
+  "donor_rule": "donor seed of recipient position i = 81000 + i; one donor per recipient, never reused or swapped",
+  "freshness": {
+    "artifact_trees_scanned": [
+      "/workspace/artifacts",
+      "/hist/integration",
+      "/hist/integration-clean-p2",
+      "/hist/main",
+      "/hist/oracle-audit",
+      "/hist/phase4-audit"
+    ],
+    "evidence_csv_seeds": 3614,
+    "on_disk_max": 64399,
+    "on_disk_min": 21000,
+    "phase5_seeds": 16096,
+    "prior_registry_seeds": 17891,
+    "seed_files_on_disk_distinct": 8331
+  },
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "manifest_sha256": "f42460f920d8ba3006591b05b4c6d1a3072dbfe9da7372a9c4826769b5f83bd6",
+  "protocol": "phase5-v1",
+  "reserved_closed": [
+    [
+      30000,
+      31599
+    ],
+    [
+      10000,
+      11499
+    ]
+  ],
+  "roles": {
+    "donor": {
+      "range": [
+        81000,
+        88999
+      ],
+      "sha256_of_seed_list": "cd2934952fd66a82b295a1c2de348f52952696794dd83bcc89120fb666c90cbf",
+      "worlds": 8000
+    },
+    "recipient": {
+      "range": [
+        71000,
+        78999
+      ],
+      "sha256_of_seed_list": "bb0fd7747dfa7ba6c1a5757f2eb5326fb9a4cd6dd67fb3327222382736913865",
+      "worlds": 8000
+    },
+    "smoke_donor": {
+      "range": [
+        70100,
+        70147
+      ],
+      "sha256_of_seed_list": "89a80d02e1ceaba1cb9f188f389fa9baf3e3e535c60dba4e2138bce9c1d4e2c0",
+      "worlds": 48
+    },
+    "smoke_recipient": {
+      "range": [
+        70000,
+        70047
+      ],
+      "sha256_of_seed_list": "87ea5ae85a693d759dc247b7b6cb3651fd9069703b8a49624769d5b56eb7801d",
+      "worlds": 48
+    }
+  },
+  "source_sha": "c90c6b8f4cac75d8b6f695593f29b3ec20b0b813",
+  "study_never_run": "study-68b55a0ec461da283d6b",
+  "tree_hash": "fcd904d426925944170d302de4b5803a31f5431c54b5de51e49f0f37b1ffaa37"
+}

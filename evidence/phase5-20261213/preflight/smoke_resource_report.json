@@ -1,0 +1,36 @@
+{
+  "bytes_per_unit_max": 42636,
+  "bytes_per_unit_mean": 41644.8125,
+  "contract": {
+    "A_B_share_recipient_forecast": true,
+    "donor_stream_differs_from_recipient": true,
+    "donor_world_differs": true,
+    "event_bearing_smoke_worlds": 27,
+    "trigger_traces_present_B": 24,
+    "trigger_traces_present_C": 21
+  },
+  "cpu_count": 64,
+  "free_bytes_artifacts_fs": 281649696768,
+  "freshness": {
+    "artifact_trees_scanned": [
+      "/workspace/artifacts",
+      "/hist/integration",
+      "/hist/integration-clean-p2",
+      "/hist/main",
+      "/hist/oracle-audit",
+      "/hist/phase4-audit"
+    ],
+    "evidence_csv_seeds": 3614,
+    "on_disk_max": 64399,
+    "on_disk_min": 21000,
+    "phase5_seeds": 16096,
+    "prior_registry_seeds": 17891,
+    "seed_files_on_disk_distinct": 8331
+  },
+  "note": "runtime/storage/integrity only; no per-arm outcome is computed or inspected",
+  "per_unit_cpu_s_max": 3.906184434890747,
+  "per_unit_cpu_s_mean": 3.2029192497332892,
+  "smoke_units": 48,
+  "wall_s": 5.399639129638672,
+  "workers": 48
+}

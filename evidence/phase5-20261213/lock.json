@@ -1,0 +1,123 @@
+{
+  "analysis": {
+    "alpha": 0.05,
+    "balance_tolerance_relative": 0.05,
+    "bootstrap_b": 10000,
+    "bootstrap_seed": 20261301,
+    "cost_abs_pp": 0.1,
+    "cost_rel": 0.05,
+    "delta_pp": 3.0,
+    "effect_direction": "V(X,B) = 100 [P(fail X) - P(fail B)]; positive favours B",
+    "fa_limit_per_min": 1.0,
+    "select_salt": "phase5-v1-one-event"
+  },
+  "arms": {
+    "A": {
+      "comms": false,
+      "group": "uniform_n6_g180",
+      "horizon_ms": null,
+      "source": "recipient (unused: no-cue semantics)"
+    },
+    "B": {
+      "comms": true,
+      "group": "uniform_n6_g180",
+      "horizon_ms": 266.0,
+      "source": "recipient"
+    },
+    "C": {
+      "comms": true,
+      "group": "uniform_n6_g180",
+      "horizon_ms": 266.0,
+      "source": "donor"
+    }
+  },
+  "audit_commit": "770c404cc0ce3a641263e71f991981aba004065d",
+  "base_commit": "c90c6b8f4cac75d8b6f695593f29b3ec20b0b813",
+  "branch": "study/voc-phase5-cue-control",
+  "cap": 0.05,
+  "config_sha256": {
+    "A": "8ad75c620ea0bba115f1742342f98f42c1263c221252b518add052bb11f2ffe9",
+    "B": "1b0c93be70a287948a36e4061463946627b18181a7a7c9701f116c7fbb46717e",
+    "C": "1b0c93be70a287948a36e4061463946627b18181a7a7c9701f116c7fbb46717e"
+  },
+  "deadline_ms": 200.0,
+  "event_bearing_recipient_worlds": 3442,
+  "extra": {
+    "robot": {
+      "task_process": "continuous_time",
+      "task_rate_hz": 0.03
+    },
+    "traffic": {
+      "added_delay_ms": 0.0
+    }
+  },
+  "files": {
+    "donor_pairing_manifest": "5986a64258236fbf3978c0c0ed025f52dfe734b85923d6e17010965c42c85b46",
+    "manifest_summary": "815d38eb652113bd5bbfa2884f18710d07ea8ed32b3cb73348d96112db2ff52b",
+    "power": "762a377ff097424936044f3d131d300290b23da1d8acf851713cebdb172a56b8",
+    "preflight_checks": "838b7194040550a4deda01d8ef55e6660df5ba70426535d2abf56f15a203972c",
+    "protocol_md": "1dbf9e73cc7ade2508c83a25ef753fdfbc3832461ab5d2cbafaac2d8f8ab85f7",
+    "recipient_manifest": "1f251aeb8384eb07ce0326ad0a404a1043a720d2001c8792dd19ad7976c1c5de",
+    "seed_manifest": "af67b05c2eb9a89ed99b066584ad1472a8a4e1fa7805beef79d48ae86318cd5b",
+    "smoke_resource_report": "f501362a50fa04bea8f15d3cdffb9afdbdb4c2e8563bcbcd9969bc51d9a5f138"
+  },
+  "image_id": "sha256:75b5cad677816ae533cc16e01832f97a7cd4972f32ade4a46b3732ce3e7989f3",
+  "mode": "TASK_DRIVEN",
+  "model_hash": "d19750e7f73987e3c36f161f9f16b02b36d5c21e6923d4cee71d41abb81b38fa",
+  "projected_resources": {
+    "smoke": {
+      "bytes_per_unit_mean": 41644.8125,
+      "free_bytes_artifacts_fs": 281649696768,
+      "per_unit_cpu_s_mean": 3.2029192497332892
+    }
+  },
+  "protocol": "phase5-v1",
+  "sha256": "937f49c065d635073dd5afd664be9703f282409c48812e0ea1998fcce22d2da5",
+  "source_sha_at_lock_preparation": "c90c6b8f4cac75d8b6f695593f29b3ec20b0b813",
+  "stopping_rules": "run once; resume only incomplete shards with identical lock/thresholds/pairing; no interim analysis; no extension, replacement, tuning, rematching or second evaluation; integrity failure => label invalid/incomplete",
+  "thresholds": {
+    "uniform_n4_g100": 3.0559355475792986,
+    "uniform_n4_g120": 3.0110720958263757,
+    "uniform_n4_g140": 2.9368506202003393,
+    "uniform_n4_g160": 2.9060227495826387,
+    "uniform_n4_g180": 2.9262572220367216,
+    "uniform_n4_g200": 2.918911682804673,
+    "uniform_n4_g220": 2.7629434006677798,
+    "uniform_n4_g240": 2.807310768280472,
+    "uniform_n4_g260": 2.7356754611018372,
+    "uniform_n5_g100": 3.4673299666110173,
+    "uniform_n5_g120": 3.3503814260434055,
+    "uniform_n5_g140": 3.334614388981651,
+    "uniform_n5_g160": 3.3353514240401,
+    "uniform_n5_g180": 3.2113185415692795,
+    "uniform_n5_g200": 3.223706799666114,
+    "uniform_n5_g220": 3.224402570951585,
+    "uniform_n5_g240": 3.2043048681135233,
+    "uniform_n5_g260": 3.114558891485814,
+    "uniform_n6_g0": 4.0276392878130505,
+    "uniform_n6_g100": 3.628317295492486,
+    "uniform_n6_g120": 3.5997692913188737,
+    "uniform_n6_g140": 3.5526547595993287,
+    "uniform_n6_g160": 3.516364538063452,
+    "uniform_n6_g180": 3.5251378143571994,
+    "uniform_n6_g200": 3.4541865395659457,
+    "uniform_n6_g220": 3.384828805342238,
+    "uniform_n6_g240": 3.3807464808013354,
+    "uniform_n6_g250": 3.3693183228714525,
+    "uniform_n6_g260": 3.3803188447412356,
+    "uniform_n6_g360": 3.186424405342237,
+    "uniform_n6_g60": 3.7333958848080098,
+    "uniform_n8_g100": 3.750040560267135,
+    "uniform_n8_g120": 3.6811375141902984,
+    "uniform_n8_g140": 3.6634605091819705,
+    "uniform_n8_g160": 3.5812797652754598,
+    "uniform_n8_g180": 3.548940692821372,
+    "uniform_n8_g200": 3.5662884173622795,
+    "uniform_n8_g220": 3.487721741903178,
+    "uniform_n8_g240": 3.4434994457429053,
+    "uniform_n8_g260": 3.4612054808013526
+  },
+  "thresholds_sha256": "6d9901d3cc49c212081748fbb65fb1a3678268db50bf448c83577d95cd209f3b",
+  "tree_hash": "e11c6ace1df1808cf7173e4728bb32255d1fc5d39c551a2e84164fd8c60f211d",
+  "units": 5922
+}
